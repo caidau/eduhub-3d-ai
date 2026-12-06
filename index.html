@@ -1403,10 +1403,13 @@ window.scanFromFile = function (e) {
     img.src = URL.createObjectURL(f);
 };
 window.scanFromText = function () {
-    const t = $('scan-text').value.trim(); if (!t) { setStatus('Hãy gõ hoặc dán đề bài / đoạn trích trước.', 'err'); return; }
+    const t = $('scan-text').value.trim();
+    if (!t) { if (pending?.image) { analyze(pending); return; } setStatus('Hãy gõ hoặc dán đề bài / đoạn trích, hoặc chụp / chọn ảnh trang SGK trước.', 'err'); return; }
     stopCamera(); analyze({ text: t });
 };
-function showPreview(url) { const p = $('scan-preview'); p.classList.remove('hidden'); p.innerHTML = `<img src="${url}" class="max-h-64 rounded-xl object-contain mx-auto">`; }
+function showPreview(url, withBtn) { const p = $('scan-preview'); p.classList.remove('hidden'); p.innerHTML = `<img src="${url}" class="max-h-64 rounded-xl object-contain mx-auto">` + (withBtn ? '<button id="scan-go" onclick="scanAnalyzePending()" class="mt-3 bg-amber-400 hover:bg-amber-300 text-slate-900 px-5 py-2.5 rounded-xl font-extrabold text-sm shadow"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Phân tích ảnh này</button>' : ''); }
+let pending = null; // ảnh/văn bản đang chờ phân tích (giữ lại khi chưa có khóa hoặc bị lỗi)
+window.scanAnalyzePending = () => { if (pending) analyze(pending); };
 function setStatus(msg, kind = 'info') {
     const el = $('scan-status'); if (!el) return;
     el.className = 'text-xs font-semibold ' + (kind === 'err' ? 'text-rose-600' : kind === 'ok' ? 'text-emerald-700' : 'text-indigo-600');
@@ -1414,8 +1417,11 @@ function setStatus(msg, kind = 'info') {
 }
 
 async function analyze({ image, text, from }) {
+    pending = { image, text, from };
+    if (image) showPreview(image, true);
     const key = localStorage.getItem(KEY_STORE);
     if (!key) {
+        if (!IS_PHONE) { window.openApiModal?.(); const st = $('api-test-status'); if (st) st.innerHTML = '<span class="text-amber-700">Ảnh trang SGK đang chờ. Dán khóa → <b>Kiểm tra khóa</b> → <b>Lưu cấu hình</b>, hệ thống sẽ tự phân tích ngay.</span>'; }
         setStatus('Chưa có khóa Gemini API nên AI chưa đọc được ảnh thật. Bấm <b>Cấu hình API Key</b>, hoặc bấm một <b>Ví dụ mẫu</b> bên dưới để xem cách hệ thống hoạt động.', 'err');
         remoteReply(from, { type: 'status', kind: 'err', msg: 'Màn hình lớp chưa cấu hình khóa API — nhờ giáo viên bấm "API Key" trên máy tính.' });
         return;
@@ -1433,6 +1439,7 @@ async function analyze({ image, text, from }) {
         const ms = Math.round(performance.now() - t0);
         setStatus(`✔ Đã phân tích xong sau ${(ms / 1000).toFixed(1)} giây (model ${m.text}). Chọn định dạng muốn xem bên dưới.`, 'ok');
         const logId = logScan({ mon: data.mon, chu_de: data.chu_de, source: image ? 'anh' : 'van_ban', model: m.text, ms, ai_conf: data.do_tin_cay ?? '' });
+        pending = null; if (image) showPreview(image, false);
         renderResult(data, { imageModel: m.image, source: 'ai', logId, image, from: from?.label });
         remoteReply(from, { type: 'result', data, ms });
         runVerification(key, m.text, data, image, text, logId);
@@ -2267,7 +2274,7 @@ async function runQueue() {
         const tab = window.__eduhubTab;
         if (!SEL[tab] && tab !== 'scanner') switchTab('scanner');
         if (msg.mon) $('scan-subject').value = msg.mon;
-        stopCamera(); showPreview(msg.image);
+        stopCamera();
         setStatus(`<i class="fa-solid fa-mobile-screen-button mr-1"></i> Nhận ảnh từ <b>${esc(ph.label)}</b>...`);
         await analyze({ image: msg.image, from: ph });
     } finally { busy = false; updateHostUI(); runQueue(); }
@@ -2382,6 +2389,10 @@ function setupDevice() {
     if (PHONE_CODE) { switchTab('scanner'); window.phoneConnect(); }
 }
 setupDevice();
+
+// lưu khóa xong thì tự phân tích ảnh/văn bản đang chờ
+const _saveKey = window.saveApiKey;
+window.saveApiKey = function () { _saveKey(); if (pending && localStorage.getItem(KEY_STORE)) analyze(pending); };
 
 // ------------------------------------------------------------------
 // 12. TRÌNH CHIẾU TV & GỬI BÀI CHO HỌC SINH XEM Ở NHÀ (link Zalo, không cần máy chủ, không cần khóa API)
