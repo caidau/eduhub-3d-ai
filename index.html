@@ -89,7 +89,8 @@
         <!-- VIEW 0: ON-DEMAND TEXTBOOK SCANNER (CHỌN GÌ XUẤT NẤY) -->
         <section id="view-scanner" class="hidden space-y-6">
           <div id="scan-ui" class="space-y-4">
-            <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-indigo-200">
+            <div id="phone-banner" class="hidden"></div>
+            <div id="scan-card" class="bg-white rounded-2xl p-6 shadow-sm border-2 border-indigo-200">
                 <button id="scan-back" onclick="switchTab('home')" class="text-sm text-indigo-600 hover:underline font-semibold mb-3 inline-block">
                     <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học
                 </button>
@@ -98,8 +99,12 @@
                         <span class="text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">1 Điểm Chạm Tĩnh &rarr; Đa Lựa Chọn Động</span>
                         <h2 id="scan-ui-title" class="text-2xl font-bold text-slate-900">Soi Trang SGK — AI Tạo 3D, Hình Chiếu, Video, Cách Giải</h2>
                         <p class="text-sm text-slate-600">Đưa camera điện thoại vào trang sách (hình vẽ, bài toán, đoạn thơ, chân dung tác giả, lược đồ trận đánh...). AI nhận diện môn học và tự tạo các định dạng phù hợp: mô hình 3D bóc tách, 3 hình chiếu, mặt cắt, dựng hình, hướng giải, ý chính văn bản, tác giả, sa bàn trận đánh, video ngắn và câu hỏi ôn tập.</p>
+                        <div class="only-desktop grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button onclick="remoteHost()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 rounded-xl font-bold text-sm shadow text-left"><i class="fa-solid fa-qrcode mr-1"></i> Kết nối điện thoại HS<span class="block text-[11px] font-medium opacity-90">Hiện mã QR — HS quét, chụp SGK, ảnh gửi lên màn hình lớp</span></button>
+                            <button onclick="scanScreen()" class="bg-violet-600 hover:bg-violet-700 text-white px-4 py-3 rounded-xl font-bold text-sm shadow text-left"><i class="fa-solid fa-display mr-1"></i> Soi SGK điện tử trên màn hình<span class="block text-[11px] font-medium opacity-90">Mở SGK điện tử ở tab khác → bấm → chọn tab đó (hoặc Ctrl+V ảnh)</span></button>
+                        </div>
                         <div class="flex flex-wrap gap-2">
-                            <button onclick="scanStartCamera()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 rounded-xl font-bold text-sm shadow flex items-center gap-2"><i class="fa-solid fa-video"></i> Bật camera soi SGK</button>
+                            <button onclick="scanStartCamera()" class="bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50 px-4 py-3 rounded-xl font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-video"></i> <span class="only-phone">Bật camera soi SGK</span><span class="only-desktop">Camera máy tính</span></button>
                             <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-xl font-bold text-sm shadow flex items-center gap-2">
                                 <i class="fa-solid fa-camera"></i> Chụp / chọn ảnh
                                 <input type="file" accept="image/*" capture="environment" onchange="scanFromFile(event)" class="hidden">
@@ -1377,7 +1382,7 @@ window.scanStartCamera = async function () {
         const v = $('scan-video'); v.srcObject = camStream; await v.play();
         $('scan-cam-box').classList.remove('hidden'); $('scan-preview').classList.add('hidden');
     } catch (e) {
-        setStatus('Không mở được camera (' + e.name + '). Hãy dùng nút "Chọn ảnh" — trên điện thoại nút này cũng mở camera.', 'err');
+        setStatus(IS_PHONE ? 'Không mở được camera (' + e.name + '). Hãy bấm <b>Chụp / chọn ảnh</b> — nút này mở camera sau của điện thoại.' : 'Máy tính không mở được camera (' + e.name + '). Trên lớp nên dùng <b>Kết nối điện thoại HS</b> (quét mã QR) hoặc <b>Soi SGK điện tử trên màn hình</b>.', 'err');
     }
 };
 function stopCamera() { camStream?.getTracks().forEach(t => t.stop()); camStream = null; $('scan-cam-box')?.classList.add('hidden'); }
@@ -1385,7 +1390,7 @@ window.scanCapture = function () {
     const v = $('scan-video'); if (!v.videoWidth) return;
     const c = document.createElement('canvas'); const s = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
     c.width = v.videoWidth * s; c.height = v.videoHeight * s; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-    const url = c.toDataURL('image/jpeg', 0.85); stopCamera(); showPreview(url); analyze({ image: url });
+    const url = c.toDataURL('image/jpeg', 0.85); stopCamera(); submitImage(url);
 };
 window.scanFromFile = function (e) {
     const f = e.target.files[0]; if (!f) return; e.target.value = '';
@@ -1393,7 +1398,7 @@ window.scanFromFile = function (e) {
     img.onload = () => {
         const s = Math.min(1, 1280 / Math.max(img.width, img.height)); const c = document.createElement('canvas');
         c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        const url = c.toDataURL('image/jpeg', 0.85); stopCamera(); showPreview(url); analyze({ image: url });
+        const url = c.toDataURL('image/jpeg', 0.85); stopCamera(); submitImage(url);
     };
     img.src = URL.createObjectURL(f);
 };
@@ -1408,15 +1413,17 @@ function setStatus(msg, kind = 'info') {
     el.innerHTML = msg;
 }
 
-async function analyze({ image, text }) {
+async function analyze({ image, text, from }) {
     const key = localStorage.getItem(KEY_STORE);
     if (!key) {
         setStatus('Chưa có khóa Gemini API nên AI chưa đọc được ảnh thật. Bấm <b>Cấu hình API Key</b>, hoặc bấm một <b>Ví dụ mẫu</b> bên dưới để xem cách hệ thống hoạt động.', 'err');
+        remoteReply(from, { type: 'status', kind: 'err', msg: 'Màn hình lớp chưa cấu hình khóa API — nhờ giáo viên bấm "API Key" trên máy tính.' });
         return;
     }
     const hint = $('scan-subject').value;
     try {
         setStatus('<i class="fa-solid fa-spinner fa-spin mr-1"></i> AI đang đọc trang SGK và chuẩn bị 3D, hình chiếu, video... (10–30 giây)');
+        remoteReply(from, { type: 'status', msg: 'Màn hình lớp đã nhận ảnh, AI đang phân tích (10–30 giây)...' });
         const m = await getModels(key);
         const parts = [{ text: PROMPT + (hint ? `\nGợi ý: nội dung thuộc môn "${hint}".` : '') + (text ? `\n\nVĂN BẢN HỌC SINH NHẬP:\n${text}` : '') }];
         if (image) parts.push({ inline_data: { mime_type: 'image/jpeg', data: image.split(',')[1] } });
@@ -1426,10 +1433,12 @@ async function analyze({ image, text }) {
         const ms = Math.round(performance.now() - t0);
         setStatus(`✔ Đã phân tích xong sau ${(ms / 1000).toFixed(1)} giây (model ${m.text}). Chọn định dạng muốn xem bên dưới.`, 'ok');
         const logId = logScan({ mon: data.mon, chu_de: data.chu_de, source: image ? 'anh' : 'van_ban', model: m.text, ms, ai_conf: data.do_tin_cay ?? '' });
-        renderResult(data, { imageModel: m.image, source: 'ai', logId, image });
+        renderResult(data, { imageModel: m.image, source: 'ai', logId, image, from: from?.label });
+        remoteReply(from, { type: 'result', data, ms });
         runVerification(key, m.text, data, image, text, logId);
     } catch (e) {
-        setStatus('✘ ' + (e instanceof SyntaxError ? 'AI trả kết quả sai định dạng, hãy bấm phân tích lại.' : e.message), 'err');
+        const em = e instanceof SyntaxError ? 'AI trả kết quả sai định dạng, hãy bấm phân tích lại.' : e.message;
+        setStatus('✘ ' + em, 'err'); remoteReply(from, { type: 'status', kind: 'err', msg: em });
     }
 }
 
@@ -1468,6 +1477,7 @@ function renderResult(d, opt = {}) {
       </div>
       <div id="scan-panel" class="mt-4"></div>`;
     renderChecks(d, opt);
+    renderShareBar(d, opt);
     mathify($('scan-result'));
     if (tabs.length) window.scanShow(tabs[0][0]);
     $('scan-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1842,10 +1852,10 @@ function panelQuiz(P, qs) {
     P.innerHTML = `<div class="space-y-3">${qs.map((q, i) => `<div class="p-4 rounded-xl bg-white border border-slate-200"><b class="text-sm">Câu ${i + 1}. ${esc(q.hoi)}</b>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">${(q.lua_chon || []).map((c, j) => `<button onclick="scanAnswer(${i},${j})" class="qz-${i} p-2 rounded-lg border border-slate-300 text-left text-sm hover:bg-slate-50">${'ABCD'[j]}. ${esc(c)}</button>`).join('')}</div>
       <div id="qz-fb-${i}" class="text-xs mt-2"></div></div>`).join('')}</div>`;
-    const answered = new Set();
+    const answered = new Set(); let nOk = 0;
     window.scanAnswer = (i, j) => {
         const q = qs[i], ok = +q.dap_an === j;
-        if (!answered.has(i)) { answered.add(i); logQuiz({ mon: current?.d?.mon, chu_de: current?.d?.chu_de, cau: i + 1, dung: ok ? 1 : 0, nguon: current?.opt?.source || 'mau' }); }
+        if (!answered.has(i)) { answered.add(i); if (ok) nOk++; if (answered.size === qs.length) onQuizDone(nOk, qs.length); logQuiz({ mon: current?.d?.mon, chu_de: current?.d?.chu_de, cau: i + 1, dung: ok ? 1 : 0, nguon: current?.opt?.source || 'mau' }); }
         document.querySelectorAll('.qz-' + i).forEach((b, k) => { b.classList.toggle('bg-emerald-100', k === +q.dap_an); b.classList.toggle('bg-rose-100', k === j && !ok); });
         $('qz-fb-' + i).innerHTML = (ok ? '<b class="text-emerald-700">✔ Chính xác!</b> ' : '<b class="text-rose-700">✘ Chưa đúng.</b> ') + esc(q.giai_thich || ''); mathify($('qz-fb-' + i));
     };
@@ -2054,6 +2064,8 @@ function renderChecks(d, opt) {
     const src = opt.source;
     const t2 = src === 'ai' ? '<div id="verify-box">Đang chờ...</div>'
         : src === 'library' ? `<div class="text-emerald-700 font-bold">✔ Học liệu đã được GV duyệt ngày ${esc(opt.item?.approvedAt || '')}${opt.item?.verify ? ' • điểm phản biện ' + esc(opt.item.verify.diem_tin_cay) + '/100' : ''}</div>`
+        : src === 'shared' ? '<div class="text-slate-600">Đã kiểm tra trên máy của giáo viên.</div>'
+        : src === 'remote' ? '<div class="text-indigo-700">AI phản biện đang chạy trên màn hình lớp.</div>'
         : '<div class="text-slate-500">Ví dụ mẫu do nhóm soạn sẵn, không gọi AI phản biện.</div>';
     const t3 = src === 'ai' ? `<div class="flex flex-wrap gap-1.5 mt-1">
             <button onclick="scanReview('dung')" class="rv-btn px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold" data-v="dung">✔ Đúng</button>
@@ -2061,6 +2073,8 @@ function renderChecks(d, opt) {
             <button onclick="scanReview('sai')" class="rv-btn px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 font-bold" data-v="sai">✘ Sai</button></div>
           <input id="rv-note" placeholder="Ghi chú của GV (lỗi gì, sửa thế nào)..." class="w-full mt-1.5 p-1.5 rounded-lg border border-slate-300" onchange="scanReviewNote(this.value)">
           <button id="rv-save" onclick="scanSaveLib()" class="mt-1.5 w-full px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-bold disabled:opacity-40" disabled><i class="fa-solid fa-book-bookmark mr-1"></i> Lưu vào Thư viện đã duyệt</button>`
+        : src === 'shared' ? ({ dung: '<div class="text-emerald-700 font-bold">✔ Cô đã duyệt: đúng</div>', mot_phan: '<div class="text-amber-800 font-bold">◐ Cô đã duyệt: đúng một phần</div>', mau: '<div class="text-emerald-700 font-bold">✔ Bài mẫu của nhóm</div>' }[SHARED?.r] || '<div class="text-amber-700">Chưa được cô duyệt — đọc kĩ phần giải thích.</div>') + (SHARED?.n ? `<div class="mt-1 p-2 rounded bg-amber-50 border border-amber-200"><b>Ghi chú của cô:</b> ${esc(SHARED.n)}</div>` : '')
+        : src === 'remote' ? '<div class="text-indigo-700">Giáo viên duyệt trên màn hình lớp.</div>'
         : src === 'library' ? (opt.item?.review === 'mot_phan' ? '<div class="text-amber-800 font-bold">◐ GV duyệt: đúng một phần</div>' : '<div class="text-emerald-700 font-bold">✔ GV duyệt: đúng</div>') + (opt.item?.note ? `<div class="mt-1 p-2 rounded bg-amber-50 border border-amber-200"><b>Ghi chú GV:</b> ${esc(opt.item.note)}</div>` : '') : '<div class="text-slate-500">Dành cho kết quả soi thật.</div>';
     box.innerHTML = `<div class="mt-2 pt-3 border-t border-slate-200">
       <div class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2"><i class="fa-solid fa-shield-halved text-indigo-600 mr-1"></i> Kiểm chứng 3 tầng</div>
@@ -2188,6 +2202,311 @@ const _mount = window.mountScanner;
 window.mountScanner = function (tab) { _mount(tab); if (tab === 'research') renderResearch(); renderLibList(); };
 window.EduResearch = { autoCheck, renderResearch, logScan, load };
 if (window.__eduhubTab) window.mountScanner(window.__eduhubTab); else renderLibList();
+
+// ------------------------------------------------------------------
+// 11. KẾT NỐI ĐIỆN THOẠI HỌC SINH ↔ MÀN HÌNH LỚP (QR + WebRTC/PeerJS, không cần máy chủ riêng)
+//   Máy tính GV: bấm "Kết nối điện thoại HS" → hiện mã QR trên máy chiếu.
+//   Điện thoại HS: quét QR → mở web ở chế độ điện thoại → chụp trang SGK (giấy hoặc ảnh SGK điện tử)
+//   → ảnh gửi thẳng lên máy tính GV → AI phân tích, chiếu cho cả lớp → kết quả gửi lại điện thoại HS.
+// ------------------------------------------------------------------
+function IS_PHONE_FN() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (matchMedia('(pointer:coarse)').matches && innerWidth < 900); }
+var IS_PHONE = IS_PHONE_FN();
+const PEER_PREFIX = 'eduhub-caidau-';
+const PHONE_CODE = new URLSearchParams(location.search).get('phone');
+let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
+
+function loadScript(src) {
+    return new Promise((res, rej) => { if ([...document.scripts].some(s => s.src === src)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Không tải được thư viện kết nối (kiểm tra Internet).')); document.head.appendChild(s); });
+}
+const loadPeer = () => loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
+const loadQR = () => loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
+
+// Ảnh từ camera/tệp/màn hình đi qua đây: đang nối với màn hình lớp thì gửi đi, không thì tự phân tích
+function submitImage(url) {
+    showPreview(url);
+    if (PHONE_CODE && phoneConn?.open) {
+        phoneConn.send({ type: 'image', image: url, mon: $('scan-subject').value || '' });
+        setStatus('<i class="fa-solid fa-paper-plane mr-1"></i> Đã gửi ảnh lên màn hình lớp, chờ AI phân tích...', 'info');
+        phoneBanner();
+        return;
+    }
+    analyze({ image: url });
+}
+function remoteReply(from, msg) { try { if (from?.conn?.open) from.conn.send(msg); } catch (e) { } }
+
+// ---------- MÁY TÍNH GIÁO VIÊN (host) ----------
+window.remoteHost = async function () {
+    openPhoneModal();
+    if (peer && !peer.destroyed && peer.open) return drawQR();
+    try {
+        $('pm-status').innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang tạo phòng kết nối...';
+        await Promise.all([loadPeer(), loadQR()]);
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        peer = new window.Peer(PEER_PREFIX + code);
+        peer.code = code;
+        peer.on('open', () => drawQR());
+        peer.on('connection', conn => {
+            const ph = { conn, label: 'Điện thoại ' + (++phoneSeq) };
+            conn.on('open', () => { hostConns.push(ph); conn.send({ type: 'hello', label: ph.label }); updateHostUI(); });
+            conn.on('data', msg => {
+                if (msg?.type === 'image' && typeof msg.image === 'string' && msg.image.startsWith('data:image/')) { queue.push({ ph, msg }); conn.send({ type: 'status', msg: queue.length > 1 || busy ? `Đã nhận ảnh. Đang xếp hàng (thứ ${queue.length + (busy ? 1 : 0)}).` : 'Đã nhận ảnh.' }); runQueue(); }
+            });
+            conn.on('close', () => { hostConns = hostConns.filter(x => x !== ph); updateHostUI(); });
+        });
+        peer.on('error', e => {
+            if (e.type === 'unavailable-id') { peer.destroy(); peer = null; return window.remoteHost(); }
+            $('pm-status').innerHTML = `<span class="text-rose-600">Lỗi kết nối (${esc(e.type || e.message)}). Kiểm tra Internet rồi bấm lại.</span>`;
+        });
+    } catch (e) { $('pm-status').innerHTML = `<span class="text-rose-600">${esc(e.message)}</span>`; }
+};
+async function runQueue() {
+    if (busy || !queue.length) return; busy = true;
+    const { ph, msg } = queue.shift();
+    try {
+        closePhoneModal();
+        const tab = window.__eduhubTab;
+        if (!SEL[tab] && tab !== 'scanner') switchTab('scanner');
+        if (msg.mon) $('scan-subject').value = msg.mon;
+        stopCamera(); showPreview(msg.image);
+        setStatus(`<i class="fa-solid fa-mobile-screen-button mr-1"></i> Nhận ảnh từ <b>${esc(ph.label)}</b>...`);
+        await analyze({ image: msg.image, from: ph });
+    } finally { busy = false; updateHostUI(); runQueue(); }
+}
+function phoneURL() { return location.origin + location.pathname + '?phone=' + peer.code; }
+function drawQR() {
+    const url = phoneURL();
+    const qr = window.qrcode(0, 'M'); qr.addData(url); qr.make();
+    $('pm-qr').innerHTML = qr.createSvgTag({ cellSize: 7, margin: 2, scalable: true });
+    $('pm-qr').querySelector('svg')?.setAttribute('style', 'width:100%;height:auto');
+    $('pm-code').innerText = peer.code.replace(/(\d{3})(\d{3})/, '$1 $2');
+    $('pm-url').innerText = url;
+    updateHostUI();
+}
+function updateHostUI() {
+    const n = hostConns.length;
+    if ($('pm-status')) $('pm-status').innerHTML = n ? `<span class="text-emerald-700">✔ ${n} điện thoại đã kết nối: ${hostConns.map(x => esc(x.label)).join(', ')}</span>` : 'Chờ học sinh quét mã... (điện thoại và máy tính cần có Internet, tốt nhất cùng Wi-Fi)';
+    const chip = $('phone-chip');
+    if (chip) { chip.classList.toggle('hidden', !peer); chip.innerHTML = `<i class="fa-solid fa-mobile-screen-button mr-1"></i> ${n} ĐT${busy ? ' • đang phân tích' : ''}${queue.length ? ' • chờ ' + queue.length : ''}`; }
+}
+function openPhoneModal() {
+    let m = $('phone-modal');
+    if (!m) {
+        m = document.createElement('div'); m.id = 'phone-modal';
+        m.className = 'fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4';
+        m.innerHTML = `<div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl grid md:grid-cols-2 gap-6 items-center">
+          <div id="pm-qr" class="bg-white rounded-xl border-4 border-indigo-600 p-2 aspect-square flex items-center justify-center text-slate-400 text-sm">Đang tạo mã QR...</div>
+          <div class="space-y-3">
+            <h3 class="text-xl font-extrabold text-slate-900"><i class="fa-solid fa-mobile-screen-button text-indigo-600 mr-2"></i>Kết nối điện thoại học sinh</h3>
+            <ol class="text-sm text-slate-700 list-decimal pl-5 space-y-1">
+              <li>Học sinh mở <b>Camera</b> (hoặc Zalo → Quét mã QR) và quét mã bên trái.</li>
+              <li>Trên điện thoại bấm <b>Chụp trang SGK</b>, hoặc chọn ảnh chụp màn hình <b>SGK điện tử</b>.</li>
+              <li>Ảnh hiện lên màn hình lớp, AI phân tích và chiếu cho cả lớp; kết quả gửi lại điện thoại HS.</li>
+            </ol>
+            <div class="p-3 rounded-xl bg-indigo-50 text-center"><div class="text-[11px] font-bold text-indigo-700 uppercase">Mã phòng</div><div id="pm-code" class="text-4xl font-extrabold tracking-widest text-indigo-900">------</div></div>
+            <div id="pm-url" class="text-[11px] text-slate-500 break-all"></div>
+            <div id="pm-status" class="text-xs font-semibold text-slate-600"></div>
+            <p class="text-[11px] text-slate-500">Nhiều điện thoại có thể kết nối cùng lúc; ảnh được phân tích lần lượt. Đóng hộp này vẫn giữ kết nối (xem chip 📱 trên thanh đầu trang).</p>
+            <button onclick="closePhoneModal()" class="w-full px-4 py-2 rounded-xl bg-slate-800 text-white font-bold text-sm">Đóng — tiếp tục dạy</button>
+          </div></div>`;
+        m.addEventListener('click', e => { if (e.target === m) closePhoneModal(); });
+        document.body.appendChild(m);
+    }
+    m.classList.remove('hidden');
+}
+window.closePhoneModal = () => $('phone-modal')?.classList.add('hidden');
+
+// ---------- ĐIỆN THOẠI HỌC SINH ----------
+function phoneBanner(state) {
+    const b = $('phone-banner'); if (!b) return;
+    const ok = phoneConn?.open;
+    b.classList.remove('hidden');
+    b.innerHTML = `<div class="rounded-2xl p-4 ${ok ? 'bg-emerald-600' : state === 'err' ? 'bg-rose-600' : 'bg-indigo-600'} text-white shadow">
+        <div class="text-xs font-bold uppercase tracking-wider opacity-90"><i class="fa-solid fa-mobile-screen-button mr-1"></i> Chế độ điện thoại • phòng ${esc(PHONE_CODE)}</div>
+        <div class="font-extrabold text-lg">${ok ? 'Đã kết nối với màn hình lớp' + (phoneConn.label ? ' — ' + esc(phoneConn.label) : '') : state === 'err' ? 'Chưa kết nối được' : 'Đang kết nối với màn hình lớp...'}</div>
+        ${state === 'err' ? '<div class="text-xs mt-1">Kiểm tra Internet, nhờ GV mở lại mã QR, rồi bấm <button onclick="phoneConnect()" class="underline font-bold">Thử lại</button>. Vẫn có thể tự phân tích trên điện thoại nếu có khóa API.</div>' : ''}
+      </div>
+      <label class="mt-3 cursor-pointer w-full bg-amber-400 active:bg-amber-300 text-slate-900 py-4 rounded-2xl font-extrabold text-lg shadow flex items-center justify-center gap-2">
+        <i class="fa-solid fa-camera"></i> Chụp trang SGK<input type="file" accept="image/*" capture="environment" onchange="scanFromFile(event)" class="hidden"></label>
+      <label class="mt-2 cursor-pointer w-full bg-white border-2 border-indigo-200 text-indigo-700 py-3 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
+        <i class="fa-solid fa-tablet-screen-button"></i> Chọn ảnh SGK điện tử / ảnh có sẵn<input type="file" accept="image/*" onchange="scanFromFile(event)" class="hidden"></label>
+      <p class="text-[11px] text-slate-500 mt-2">SGK điện tử: mở trang sách trên điện thoại, chụp màn hình, rồi bấm nút trên để chọn ảnh đó. Mẹo: chụp thẳng, đủ sáng, lấy trọn hình hoặc đoạn cần hỏi.</p>`;
+}
+window.phoneConnect = async function () {
+    phoneBanner();
+    try {
+        await loadPeer();
+        if (!peer || peer.destroyed) peer = new window.Peer();
+        const go = () => {
+            phoneConn = peer.connect(PEER_PREFIX + PHONE_CODE, { reliable: true });
+            const fail = setTimeout(() => { if (!phoneConn.open) phoneBanner('err'); }, 12000);
+            phoneConn.on('open', () => { clearTimeout(fail); phoneBanner(); setStatus('Đã kết nối. Hãy chụp trang SGK.', 'ok'); });
+            phoneConn.on('data', msg => {
+                if (msg?.type === 'hello') { phoneConn.label = msg.label; phoneBanner(); }
+                if (msg?.type === 'status') setStatus(esc(msg.msg), msg.kind === 'err' ? 'err' : 'info');
+                if (msg?.type === 'result' && msg.data) { setStatus(`✔ Màn hình lớp đã phân tích xong (${(msg.ms / 1000).toFixed(1)} giây). Xem kết quả bên dưới.`, 'ok'); renderResult(msg.data, { source: 'remote' }); }
+            });
+            phoneConn.on('close', () => phoneBanner('err'));
+        };
+        if (peer.open) go(); else peer.on('open', go);
+        peer.on('error', () => phoneBanner('err'));
+    } catch (e) { phoneBanner('err'); setStatus(esc(e.message), 'err'); }
+};
+
+// ---------- SOI SGK ĐIỆN TỬ NGAY TRÊN MÀN HÌNH MÁY TÍNH ----------
+window.scanScreen = async function () {
+    if (!navigator.mediaDevices?.getDisplayMedia) { setStatus('Trình duyệt này không hỗ trợ chụp màn hình. Hãy chụp màn hình (Windows: Win+Shift+S) rồi bấm Ctrl+V tại đây.', 'err'); return; }
+    try {
+        const st = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        const v = document.createElement('video'); v.srcObject = st; v.muted = true; await v.play();
+        await new Promise(r => setTimeout(r, 400));
+        const s = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)); const c = document.createElement('canvas');
+        c.width = v.videoWidth * s; c.height = v.videoHeight * s; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        st.getTracks().forEach(t => t.stop());
+        stopCamera(); submitImage(c.toDataURL('image/jpeg', 0.85));
+    } catch (e) { if (e.name !== 'NotAllowedError') setStatus('Không chụp được màn hình (' + esc(e.name) + ').', 'err'); }
+};
+// Dán ảnh (Ctrl+V) — ví dụ ảnh chụp màn hình SGK điện tử bằng Win+Shift+S
+document.addEventListener('paste', e => {
+    const ui = $('scan-ui'); if (!ui || ui.offsetParent === null) return;
+    const it = [...(e.clipboardData?.items || [])].find(x => x.type.startsWith('image/')); if (!it) return;
+    e.preventDefault();
+    window.scanFromFile({ target: { files: [it.getAsFile()], set value(v) { } } });
+});
+
+// ---------- khởi động theo thiết bị ----------
+function setupDevice() {
+    document.querySelectorAll('.only-desktop').forEach(x => x.classList.toggle('hidden', IS_PHONE || !!PHONE_CODE));
+    document.querySelectorAll('.only-phone').forEach(x => x.classList.toggle('hidden', !IS_PHONE && !PHONE_CODE));
+    const hdr = document.querySelector('header .flex.flex-wrap.items-center.gap-2');
+    if (hdr && !$('phone-chip')) { const b = document.createElement('button'); b.id = 'phone-chip'; b.className = 'hidden px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold shadow'; b.onclick = () => window.remoteHost(); hdr.prepend(b); }
+    if (PHONE_CODE) { switchTab('scanner'); window.phoneConnect(); }
+}
+setupDevice();
+
+// ------------------------------------------------------------------
+// 12. TRÌNH CHIẾU TV & GỬI BÀI CHO HỌC SINH XEM Ở NHÀ (link Zalo, không cần máy chủ, không cần khóa API)
+//   Toàn bộ bài (JSON) được nén gzip → base64url → đặt sau dấu # của đường link.
+//   Phần sau # không gửi lên máy chủ nào; HS bấm link là trình duyệt tự dựng lại 3D, video, câu hỏi.
+// ------------------------------------------------------------------
+const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = str => { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+async function packLesson(obj) {
+    const raw = new TextEncoder().encode(JSON.stringify(obj));
+    if (window.CompressionStream) { const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); return 'z' + b64u(z); }
+    return 'p' + b64u(raw);
+}
+async function unpackLesson(code) {
+    const bytes = unb64u(code.slice(1));
+    const raw = code[0] === 'z' ? new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : bytes;
+    return JSON.parse(new TextDecoder().decode(raw));
+}
+let SHARED = null; // bài HS đang xem từ link
+
+function renderShareBar(d, opt) {
+    const box = $('check-box'); if (!box) return;
+    const bar = document.createElement('div'); bar.className = 'flex flex-wrap gap-2 pt-3';
+    const teacher = opt.source !== 'shared' && opt.source !== 'remote';
+    bar.innerHTML = `<button onclick="scanTV()" class="only-desktop px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-700"><i class="fa-solid fa-tv mr-1"></i> Trình chiếu lên TV</button>
+      ${teacher ? `<button onclick="shareLesson()" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white hover:bg-sky-700"><i class="fa-solid fa-share-nodes mr-1"></i> Gửi bài cho HS xem ở nhà (Zalo)</button>` : ''}
+      ${opt.source === 'shared' ? `<span class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-50 text-sky-800"><i class="fa-solid fa-house mr-1"></i> Bài cô gửi${SHARED?.t ? ' ngày ' + esc(SHARED.t) : ''}${SHARED?.g ? ' — ' + esc(SHARED.g) : ''}</span>` : ''}`;
+    box.prepend(bar);
+    document.querySelectorAll('.only-desktop').forEach(x => x.classList.toggle('hidden', IS_PHONE || !!PHONE_CODE));
+}
+
+// ---------- TRÌNH CHIẾU TV ----------
+(function () { const st = document.createElement('style'); st.textContent = `
+  #scan-result.tv-mode{position:fixed;inset:0;z-index:60;background:#f1f5f9;overflow:auto;padding:28px 40px;zoom:1.25}
+  #scan-result.tv-mode .scan-tab{font-size:15px;padding:10px 16px}
+  #tv-exit{position:fixed;top:12px;right:16px;z-index:70}`; document.head.appendChild(st); })();
+window.scanTV = function () {
+    const el = $('scan-result'); const on = !el.classList.contains('tv-mode');
+    el.classList.toggle('tv-mode', on);
+    let x = $('tv-exit');
+    if (on) {
+        if (!x) { x = document.createElement('button'); x.id = 'tv-exit'; x.className = 'px-4 py-2 rounded-xl bg-slate-900/90 text-white font-bold text-sm shadow-lg'; x.innerHTML = '<i class="fa-solid fa-xmark mr-1"></i> Thoát trình chiếu (Esc)'; x.onclick = () => window.scanTV(); document.body.appendChild(x); }
+        x.classList.remove('hidden'); document.documentElement.requestFullscreen?.().catch(() => { });
+    } else { x?.classList.add('hidden'); if (document.fullscreenElement) document.exitFullscreen?.(); }
+    window.dispatchEvent(new Event('resize'));
+};
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('scan-result')?.classList.contains('tv-mode')) window.scanTV(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('scan-result')?.classList.contains('tv-mode')) window.scanTV(); });
+
+// ---------- GV: GỬI BÀI ----------
+window.shareLesson = async function () {
+    if (!current) return;
+    const it = current.opt.item;
+    const reviewed = current.opt.source === 'library' ? (it?.review || 'dung') : current.opt.source === 'ai' ? current.opt.review : 'mau';
+    if (current.opt.source === 'ai' && !reviewed && !confirm('Kết quả này chưa được giáo viên duyệt (Tầng 3). Vẫn gửi cho học sinh?')) return;
+    if (reviewed === 'sai' && !confirm('Kết quả này đã bị đánh giá SAI. Chắc chắn gửi?')) return;
+    const note = prompt('Lời dặn gửi kèm cho học sinh (không bắt buộc):', 'Các em xem mô hình, video rồi làm phần Câu hỏi ôn tập nhé.');
+    if (note === null) return;
+    const payload = { v: 1, d: current.d, t: new Date().toLocaleDateString('vi-VN'), g: (note || '').slice(0, 200), r: reviewed || '', n: it?.note || '' };
+    const url = location.origin + location.pathname + '#bai=' + await packLesson(payload);
+    const title = 'EduHub – ' + (current.d.chu_de || 'Bài học');
+    let m = $('share-modal');
+    if (!m) { m = document.createElement('div'); m.id = 'share-modal'; m.className = 'fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4'; m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); }); document.body.appendChild(m); }
+    m.classList.remove('hidden');
+    m.innerHTML = `<div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-3">
+      <h3 class="text-lg font-extrabold text-slate-900"><i class="fa-solid fa-share-nodes text-sky-600 mr-2"></i>Gửi bài cho học sinh xem ở nhà</h3>
+      <p class="text-sm text-slate-600">Học sinh bấm link là xem được ngay trên điện thoại: mô hình 3D, hình chiếu, cách giải, video, câu hỏi — <b>không cần khóa API, không cần đăng nhập</b>. Làm xong câu hỏi, HS bấm “Gửi kết quả cho cô”.</p>
+      <div class="flex flex-wrap gap-2">
+        <button id="sh-copy" class="px-4 py-2.5 rounded-xl bg-sky-600 text-white font-bold text-sm"><i class="fa-solid fa-copy mr-1"></i> Sao chép link (dán vào nhóm Zalo lớp)</button>
+        ${navigator.share ? '<button id="sh-native" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm"><i class="fa-solid fa-paper-plane mr-1"></i> Chia sẻ (Zalo, Messenger...)</button>' : ''}
+        <button id="sh-open" class="px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-sm">Xem thử như học sinh</button>
+      </div>
+      <div id="sh-qr" class="flex justify-center"></div>
+      <textarea readonly class="w-full h-20 p-2 text-[11px] rounded-lg border border-slate-200 text-slate-500">${esc(url)}</textarea>
+      <p class="text-[11px] text-slate-500">Độ dài link: ${url.length.toLocaleString('vi-VN')} kí tự. Nội dung bài nằm ngay trong link nên link không bao giờ hết hạn và không lưu trên máy chủ nào.</p>
+      <button onclick="document.getElementById('share-modal').classList.add('hidden')" class="w-full px-4 py-2 rounded-xl bg-slate-800 text-white font-bold text-sm">Đóng</button></div>`;
+    $('sh-copy').onclick = async () => { try { await navigator.clipboard.writeText(url); } catch (e) { m.querySelector('textarea').select(); document.execCommand('copy'); } $('sh-copy').innerHTML = '✔ Đã sao chép — dán vào Zalo'; };
+    if ($('sh-native')) $('sh-native').onclick = () => navigator.share({ title, text: title + (payload.g ? ' — ' + payload.g : ''), url }).catch(() => { });
+    $('sh-open').onclick = () => window.open(url, '_blank');
+    if (url.length <= 2200) { try { await loadQR(); const q = window.qrcode(0, 'L'); q.addData(url); q.make(); $('sh-qr').innerHTML = q.createSvgTag({ cellSize: 3, margin: 2 }); $('sh-qr').insertAdjacentHTML('beforeend', '<p class="text-[11px] text-slate-500 self-end ml-2">Hoặc chiếu mã này<br>để HS quét tại lớp</p>'); } catch (e) { } }
+};
+
+// ---------- HS: MỞ BÀI TỪ LINK ----------
+async function openSharedFromHash() {
+    const m = location.hash.match(/^#bai=([zp][A-Za-z0-9_-]+)$/); if (!m) return;
+    try {
+        SHARED = await unpackLesson(m[1]);
+        const d = SHARED.d; if (!d || typeof d !== 'object') throw 0;
+        switchTab(SEL[d.mon] ? d.mon : 'scanner');
+        const b = $('phone-banner'); b.classList.remove('hidden');
+        b.innerHTML = `<div class="rounded-2xl p-4 bg-sky-600 text-white shadow">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-90"><i class="fa-solid fa-house mr-1"></i> Bài học cô gửi${SHARED.t ? ' • ' + esc(SHARED.t) : ''}</div>
+          <div class="font-extrabold text-lg">${esc(d.chu_de || 'Bài học')} — ${esc(MON[d.mon] || '')}</div>
+          ${SHARED.g ? `<div class="text-sm mt-1 bg-white/15 rounded-lg p-2"><i class="fa-solid fa-comment-dots mr-1"></i>${esc(SHARED.g)}</div>` : ''}
+          <div class="text-xs mt-1 opacity-90">Xem lần lượt các mục bên dưới, làm phần <b>Câu hỏi ôn tập</b> rồi gửi kết quả cho cô.</div>
+          <button onclick="this.remove(); document.getElementById('scan-card')?.classList.remove('hidden')" class="mt-2 text-xs font-bold underline">Muốn tự soi trang SGK khác? Bấm đây</button></div>`;
+        $('scan-card')?.classList.add('hidden');
+        setStatus('Đang xem bài cô gửi — không cần khóa API.', 'ok');
+        renderResult(d, { source: 'shared' });
+    } catch (e) { setStatus('Link bài học bị lỗi hoặc bị cắt mất một phần. Hãy nhờ cô gửi lại link.', 'err'); }
+}
+
+// ---------- HS: GỬI KẾT QUẢ CÂU HỎI CHO CÔ ----------
+function onQuizDone(ok, total) {
+    const P = $('scan-panel'); if (!P || $('quiz-done')) return;
+    const box = document.createElement('div'); box.id = 'quiz-done';
+    box.className = 'mt-4 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 space-y-2';
+    box.innerHTML = `<div class="font-extrabold text-emerald-900 text-lg">Em đúng ${ok}/${total} câu ${ok === total ? '🎉' : ok * 2 >= total ? '👍' : '— xem lại phần giải thích nhé'}</div>
+      ${current?.opt?.source === 'shared' ? `<input id="qd-name" placeholder="Họ tên, lớp (ví dụ: Nguyễn Văn A – 9A1)" class="w-full p-2.5 rounded-xl border border-emerald-300 text-sm">
+      <button id="qd-send" class="w-full px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold"><i class="fa-solid fa-paper-plane mr-1"></i> Gửi kết quả cho cô (Zalo)</button>` : ''}`;
+    P.appendChild(box);
+    const btn = $('qd-send'); if (!btn) return;
+    btn.onclick = async () => {
+        const name = $('qd-name').value.trim(); if (!name) { $('qd-name').focus(); $('qd-name').classList.add('ring-2', 'ring-rose-400'); return; }
+        const txt = `[EduHub] ${name}\nBài: ${current.d.chu_de || ''} (${MON[current.d.mon] || ''})\nKết quả: đúng ${ok}/${total} câu\nThời gian: ${new Date().toLocaleString('vi-VN')}`;
+        if (navigator.share) { navigator.share({ text: txt }).catch(() => { }); }
+        else { try { await navigator.clipboard.writeText(txt); btn.innerHTML = '✔ Đã sao chép — dán vào Zalo gửi cô'; } catch (e) { prompt('Sao chép nội dung này gửi cô:', txt); } }
+    };
+}
+
+openSharedFromHash();
+window.addEventListener('hashchange', openSharedFromHash);
+// rời khỏi bài được gửi (sang thẻ môn khác) thì hiện lại khung soi SGK
+const _mountShare = window.mountScanner;
+window.mountScanner = function (t) { _mountShare(t); if (SHARED && t !== (SEL[SHARED.d?.mon] ? SHARED.d.mon : 'scanner')) { $('scan-card')?.classList.remove('hidden'); $('phone-banner')?.classList.add('hidden'); } };
 
     </script>
 </body>
