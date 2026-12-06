@@ -3,9 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduHub 3D & AI v5.0 - Hệ sinh thái SGK Sống 12 Môn Học THCS</title>
+    <title>EduHub 3D & AI v6.0 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
@@ -32,7 +36,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg md:text-xl font-extrabold tracking-tight">EDUHUB 3D & AI</h1>
-                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v5.1 — 12 MÔN THCS (+ TIN HỌC)</span>
+                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v6.0 — 15 MÔN THCS • AI SOI SGK</span>
                     </div>
                     <p class="text-xs text-blue-100">Hệ sinh thái SGK Sống đa phương thức & Kho học liệu Google Drive Dự Án</p>
                 </div>
@@ -48,7 +52,7 @@
                     <i class="fa-solid fa-camera mr-1"></i> Quét trang SGK
                 </button>
                 <button onclick="switchTab('home')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs md:text-sm font-medium transition">
-                    <i class="fa-solid fa-border-all mr-1"></i> 12 Môn
+                    <i class="fa-solid fa-border-all mr-1"></i> 15 Môn
                 </button>
             </div>
         </div>
@@ -65,9 +69,12 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key:</label>
                 <input type="password" id="gemini-key-input" placeholder="AIzaSy..." class="w-full p-2.5 rounded-lg border border-slate-300 text-sm">
+                <p class="text-[11px] text-slate-500 mt-1">Lấy khóa miễn phí: vào <a href="https://aistudio.google.com/apikey" target="_blank" class="text-indigo-600 underline">aistudio.google.com/apikey</a> → Create API key → sao chép. Khóa chỉ lưu trên thiết bị này.</p>
+                <div id="api-test-status" class="text-xs font-semibold text-slate-500 mt-2"></div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeApiModal()" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Đóng</button>
+                <button onclick="testApiKey()" class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">Kiểm tra khóa</button>
                 <button onclick="saveApiKey()" class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Lưu cấu hình</button>
             </div>
         </div>
@@ -80,57 +87,64 @@
         <section id="view-scanner" class="hidden space-y-6">
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
                 <button onclick="switchTab('home')" class="text-sm text-indigo-600 hover:underline font-semibold mb-3 inline-block">
-                    <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 12 Thẻ Môn Học
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học
                 </button>
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
                     <div class="space-y-4">
-                        <span class="text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">1 Điểm Chạm Tĩnh $
-ightarrow$ Đa Lựa Chọn Động</span>
-                        <h2 class="text-2xl font-bold text-slate-900">Quét Trang SGK / Đoạn Trích — Chọn Gì Xuất Nấy</h2>
-                        <p class="text-sm text-slate-600">Chụp ảnh trang sách giáo khoa, hình vẽ hoặc đoạn trích. Hệ thống nhận diện ngữ cảnh và đề xuất menu định dạng (Mô hình 3D, 3 hình chiếu, Video kịch bản, Giọng đọc, Quiz) để bạn tự chọn.</p>
-                        
-                        <div class="flex flex-wrap gap-3">
-                            <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl font-bold text-sm shadow flex items-center gap-2">
-                                <i class="fa-solid fa-camera"></i> Chụp ảnh / Tải trang SGK
-                                <input type="file" accept="image/*" capture="environment" onchange="scanTextbookWithAI(event)" class="hidden">
+                        <span class="text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">1 Điểm Chạm Tĩnh &rarr; Đa Lựa Chọn Động</span>
+                        <h2 class="text-2xl font-bold text-slate-900">Soi Trang SGK — AI Tạo 3D, Hình Chiếu, Video, Cách Giải</h2>
+                        <p class="text-sm text-slate-600">Đưa camera điện thoại vào trang sách (hình vẽ, bài toán, đoạn thơ, chân dung tác giả, lược đồ trận đánh...). AI nhận diện môn học và tự tạo các định dạng phù hợp: mô hình 3D bóc tách, 3 hình chiếu, mặt cắt, dựng hình, hướng giải, ý chính văn bản, tác giả, sa bàn trận đánh, video ngắn và câu hỏi ôn tập.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="scanStartCamera()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 rounded-xl font-bold text-sm shadow flex items-center gap-2"><i class="fa-solid fa-video"></i> Bật camera soi SGK</button>
+                            <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-xl font-bold text-sm shadow flex items-center gap-2">
+                                <i class="fa-solid fa-camera"></i> Chụp / chọn ảnh
+                                <input type="file" accept="image/*" capture="environment" onchange="scanFromFile(event)" class="hidden">
                             </label>
-                            <button onclick="openApiModal()" class="px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
-                                <i class="fa-solid fa-key mr-1 text-amber-500"></i> Cấu hình API Key
-                            </button>
+                            <button onclick="openApiModal()" class="px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700"><i class="fa-solid fa-key mr-1 text-amber-500"></i> Cấu hình API Key</button>
                         </div>
-
-                        <div id="scanner-preview" class="bg-slate-900 rounded-2xl p-4 text-center text-white min-h-[200px] flex flex-col items-center justify-center border-2 border-dashed border-slate-700">
+                        <div class="flex items-center gap-2 text-xs">
+                            <label class="font-bold text-slate-600">Môn (không bắt buộc):</label>
+                            <select id="scan-subject" class="p-2 rounded-lg border border-slate-300 text-xs">
+                                <option value="">AI tự nhận diện</option><option>Công nghệ</option><option>Toán học</option><option>Vật lí</option><option>Hóa học</option><option>Sinh học</option><option>Ngữ văn</option><option>Lịch sử</option><option>Địa lí</option><option>Tiếng Anh</option><option>GD Công dân</option><option>Tin học</option><option>GD Địa phương An Giang</option><option>Nghệ thuật</option><option>GD Thể chất</option><option>HĐ Trải nghiệm, Hướng nghiệp</option>
+                            </select>
+                        </div>
+                        <div id="scan-cam-box" class="hidden bg-black rounded-2xl p-2 relative">
+                            <video id="scan-video" playsinline muted class="w-full rounded-xl max-h-80 object-contain"></video>
+                            <button onclick="scanCapture()" class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-amber-400 hover:bg-amber-300 text-slate-900 px-5 py-3 rounded-full font-extrabold text-sm shadow-lg"><i class="fa-solid fa-circle-dot mr-1"></i> Chụp & phân tích</button>
+                        </div>
+                        <div id="scan-preview" class="bg-slate-900 rounded-2xl p-4 text-center text-white min-h-[160px] flex flex-col items-center justify-center border-2 border-dashed border-slate-700">
                             <i class="fa-solid fa-book-open text-4xl text-amber-400 mb-2"></i>
-                            <span class="text-xs text-slate-300">Ảnh trang sách giáo khoa bạn chụp sẽ hiển thị tại đây</span>
+                            <span class="text-xs text-slate-300">Ảnh trang sách giáo khoa sẽ hiển thị tại đây</span>
                         </div>
                     </div>
-
-                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 space-y-4 min-h-[340px]">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-bold text-slate-900 text-base"><i class="fa-solid fa-wand-magic-sparkles text-indigo-600 mr-2"></i>Menu Đề Xuất Đa Phương Thức</h3>
-                            <span id="ai-scan-status" class="text-xs font-semibold text-slate-500">Sẵn sàng</span>
-                        </div>
-                        <div id="scanner-ai-output" class="text-sm text-slate-700 space-y-3 leading-relaxed">
-                            <p class="text-slate-500 italic">Hãy chụp ảnh một trang sách giáo khoa để AI phân tích ngữ cảnh, hoặc bấm chọn nhanh một phân hệ chuyên sâu bên dưới:</p>
-                            <div class="grid grid-cols-2 gap-2 pt-2 text-xs">
-                                <button onclick="switchTab('congnghe')" class="p-2.5 rounded-lg bg-blue-50 text-blue-700 font-bold text-left"><i class="fa-solid fa-cube mr-1"></i> Công nghệ: 3D & 3 Hình chiếu</button>
-                                <button onclick="switchTab('nguvan')" class="p-2.5 rounded-lg bg-pink-50 text-pink-700 font-bold text-left"><i class="fa-solid fa-feather mr-1"></i> Ngữ văn: Bối cảnh & Ngâm thơ</button>
-                                <button onclick="switchTab('tinhoc')" class="p-2.5 rounded-lg bg-teal-50 text-teal-800 font-bold text-left"><i class="fa-solid fa-laptop-code mr-1"></i> Tin học: Sơ đồ khối, Scratch & Python</button>
-                                <button onclick="switchTab('vatly')" class="p-2.5 rounded-lg bg-cyan-50 text-cyan-700 font-bold text-left"><i class="fa-solid fa-bolt mr-1"></i> Vật lí: Thí nghiệm Quang/Điện</button>
+                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 space-y-4">
+                        <h3 class="font-bold text-slate-900 text-base"><i class="fa-solid fa-keyboard text-indigo-600 mr-2"></i>Hoặc gõ / dán văn bản</h3>
+                        <textarea id="scan-text" rows="4" class="w-full p-3 rounded-xl border border-slate-300 text-sm" placeholder="Ví dụ: Cho hình chóp tứ giác đều có cạnh đáy 6 cm, chiều cao 4 cm. Tính thể tích...   hoặc dán một đoạn thơ, tên một trận đánh, một vật thể cần vẽ 3D..."></textarea>
+                        <button onclick="scanFromText()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> AI phân tích văn bản</button>
+                        <div id="scan-status" class="text-xs font-semibold text-slate-500">Sẵn sàng.</div>
+                        <div class="pt-2 border-t border-slate-200">
+                            <p class="text-xs font-bold text-slate-600 mb-2">Ví dụ mẫu (chạy ngay, không cần khóa API):</p>
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <button onclick="scanDemo('congnghe')" class="p-2.5 rounded-lg bg-blue-50 text-blue-700 font-bold text-left"><i class="fa-solid fa-gears mr-1"></i> Công nghệ: Gối đỡ — 3D, hình chiếu, mặt cắt</button>
+                                <button onclick="scanDemo('toan')" class="p-2.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-left"><i class="fa-solid fa-shapes mr-1"></i> Toán: Hình chóp — dựng hình & cách giải</button>
+                                <button onclick="scanDemo('nguvan')" class="p-2.5 rounded-lg bg-pink-50 text-pink-700 font-bold text-left"><i class="fa-solid fa-feather mr-1"></i> Ngữ văn: Qua Đèo Ngang — ý chính & tác giả</button>
+                                <button onclick="scanDemo('lichsu')" class="p-2.5 rounded-lg bg-red-50 text-red-700 font-bold text-left"><i class="fa-solid fa-chess-rook mr-1"></i> Lịch sử: Bạch Đằng 938 — sa bàn</button>
+                                <button onclick="scanDemo('hoahoc')" class="p-2.5 rounded-lg bg-amber-50 text-amber-800 font-bold text-left col-span-2"><i class="fa-solid fa-flask mr-1"></i> Hóa học: Phân tử nước H₂O — 3D quả cầu & que nối</button>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+            <div id="scan-result"></div>
         </section>
 
         <!-- VIEW 1: 11 SUBJECT CARDS HUB (MATCHING GOOGLE DRIVE FOLDERS 01 -> 11) -->
         <section id="view-home" class="space-y-6">
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">Trọn bộ Chương trình GDPT 2018 — 12 Môn học THCS</span>
-                    <h2 class="text-2xl md:text-3xl font-extrabold mt-2 text-slate-900">Hệ Sinh Thái 12 Thẻ Môn Học Tương Tác 3D & AI</h2>
-                    <p class="text-slate-600 mt-1 text-sm">Đồng bộ trực tiếp với kho lưu trữ đám mây Google Drive Dự Án (từ thư mục 01_CongNghe đến 12_TinHoc).</p>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">Trọn bộ Chương trình GDPT 2018 — 15 Môn học THCS</span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold mt-2 text-slate-900">Hệ Sinh Thái 15 Thẻ Môn Học Tương Tác 3D & AI</h2>
+                    <p class="text-slate-600 mt-1 text-sm">Đồng bộ trực tiếp với kho lưu trữ đám mây Google Drive Dự Án (từ thư mục 01_CongNghe đến 15_HDTN_HN).</p>
                 </div>
                 <div class="flex flex-wrap gap-2 shrink-0">
                     <a href="https://drive.google.com/drive/folders/1km8FB6dOiza2bdMtJK35WCXT4y3mL0j_?usp=sharing" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-xl font-bold text-xs md:text-sm shadow flex items-center gap-2">
@@ -227,8 +241,7 @@ ightarrow$ Đa Lựa Chọn Động</span>
                             <span class="text-[11px] font-bold bg-pink-600 text-white px-2.5 py-0.5 rounded-full">06 • AI Thơ</span>
                         </div>
                         <h3 class="text-lg font-bold text-slate-900">6. Ngữ văn</h3>
-                        <p class="text-xs text-slate-600 mt-1">Chọn đoạn trích/tựa bài $
-ightarrow$ xuất bối cảnh 3D chiều tà, kịch bản video hoặc ngâm thơ AI.</p>
+                        <p class="text-xs text-slate-600 mt-1">Chọn đoạn trích/tựa bài &rarr; xuất bối cảnh 3D chiều tà, kịch bản video hoặc ngâm thơ AI.</p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-pink-600 font-bold text-xs">
                         <span>Trải nghiệm bối cảnh & thơ</span><i class="fa-solid fa-arrow-right"></i>
@@ -318,10 +331,55 @@ ightarrow$ xuất bối cảnh 3D chiều tà, kịch bản video hoặc ngâm t
                             <span class="text-[11px] font-bold bg-teal-600 text-white px-2.5 py-0.5 rounded-full">12 • Lớp 6–9</span>
                         </div>
                         <h3 class="text-lg font-bold text-slate-900">12. Tin học</h3>
-                        <p class="text-xs text-slate-600 mt-1">Quét hình/sơ đồ SGK $\rightarrow$ xuất ứng dụng thực hành (Scratch, Python, Bảng tính, Đồ họa) & mô phỏng thuật toán.</p>
+                        <p class="text-xs text-slate-600 mt-1">Quét hình/sơ đồ SGK &rarr; xuất ứng dụng thực hành (Scratch, Python, Bảng tính, Đồ họa) & mô phỏng thuật toán.</p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-teal-700 font-bold text-xs">
                         <span>Mở không gian Tin học</span><i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- 13. Nghệ thuật -->
+                <div onclick="switchTab('nghethuat')" class="cursor-pointer bg-white rounded-2xl border-2 border-fuchsia-500/30 hover:border-fuchsia-600 p-5 shadow-sm card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-11 h-11 rounded-xl bg-fuchsia-100 text-fuchsia-700 flex items-center justify-center text-lg"><i class="fa-solid fa-palette"></i></div>
+                            <span class="text-[11px] font-bold bg-fuchsia-600 text-white px-2.5 py-0.5 rounded-full">13 • Âm nhạc & Mĩ thuật</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900">13. Nghệ thuật</h3>
+                        <p class="text-xs text-slate-600 mt-1">Bàn phím đàn ảo phát âm thanh 7 nốt nhạc và bánh xe pha màu: trộn màu cơ bản thành màu thứ cấp.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-fuchsia-700 font-bold text-xs">
+                        <span>Chơi đàn & Pha màu</span><i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- 14. Giáo dục thể chất -->
+                <div onclick="switchTab('gdtc')" class="cursor-pointer bg-white rounded-2xl border-2 border-orange-500/30 hover:border-orange-600 p-5 shadow-sm card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-11 h-11 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center text-lg"><i class="fa-solid fa-person-running"></i></div>
+                            <span class="text-[11px] font-bold bg-orange-600 text-white px-2.5 py-0.5 rounded-full">14 • Vận động</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900">14. Giáo dục thể chất</h3>
+                        <p class="text-xs text-slate-600 mt-1">Mô phỏng từng nhịp kĩ thuật xuất phát thấp chạy cự li ngắn và tính vùng nhịp tim tập luyện an toàn.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-orange-700 font-bold text-xs">
+                        <span>Vào sân tập ảo</span><i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- 15. Hoạt động trải nghiệm, hướng nghiệp -->
+                <div onclick="switchTab('hdtn')" class="cursor-pointer bg-white rounded-2xl border-2 border-violet-500/30 hover:border-violet-600 p-5 shadow-sm card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-11 h-11 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center text-lg"><i class="fa-solid fa-compass"></i></div>
+                            <span class="text-[11px] font-bold bg-violet-600 text-white px-2.5 py-0.5 rounded-full">15 • Hướng nghiệp</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900">15. HĐ Trải nghiệm, Hướng nghiệp</h3>
+                        <p class="text-xs text-slate-600 mt-1">Xử lý tình huống thoát hiểm khi cháy và khám phá nhóm sở thích nghề nghiệp (Holland) gợi ý ngành nghề.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-violet-700 font-bold text-xs">
+                        <span>Trải nghiệm & Chọn nghề</span><i class="fa-solid fa-arrow-right"></i>
                     </div>
                 </div>
 
@@ -333,7 +391,7 @@ ightarrow$ xuất bối cảnh 3D chiều tà, kịch bản video hoặc ngâm t
                             <span class="text-[11px] font-bold bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">Cloud Drive</span>
                         </div>
                         <h3 class="text-lg font-bold text-amber-300">Kho Học Liệu 5TB</h3>
-                        <p class="text-xs text-slate-300 mt-1">Truy cập trực tiếp 12 thư mục chứa file mô hình 3D (.glb), video AI và đề ôn tập trên Google Drive.</p>
+                        <p class="text-xs text-slate-300 mt-1">Truy cập trực tiếp 15 thư mục chứa file mô hình 3D (.glb), video AI và đề ôn tập trên Google Drive.</p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-700 flex items-center justify-between text-amber-300 font-bold text-xs">
                         <span>Mở Google Drive 5TB</span><i class="fa-solid fa-arrow-up-right-from-square"></i>
@@ -346,7 +404,7 @@ ightarrow$ xuất bối cảnh 3D chiều tà, kịch bản video hoặc ngâm t
         <section id="view-congnghe" class="hidden space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
                 <div>
-                    <button onclick="switchTab('home')" class="text-sm text-blue-600 hover:underline font-semibold mb-1 inline-block"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 12 Thẻ Môn Học</button>
+                    <button onclick="switchTab('home')" class="text-sm text-blue-600 hover:underline font-semibold mb-1 inline-block"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
                     <h2 class="text-xl md:text-2xl font-bold text-slate-900">01. Môn Công Nghệ THCS — Chọn Định Dạng Học Liệu</h2>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -439,7 +497,7 @@ ightarrow$ xuất bối cảnh 3D chiều tà, kịch bản video hoặc ngâm t
         <!-- VIEW 2: TIẾNG ANH AI (KIỂM CHỨNG 3 TẦNG + ĐA LỰA CHỌN) -->
         <section id="view-tienganh" class="hidden space-y-6">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
-                <button onclick="switchTab('home')" class="text-sm text-emerald-600 hover:underline font-semibold inline-block"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 12 Thẻ Môn Học</button>
+                <button onclick="switchTab('home')" class="text-sm text-emerald-600 hover:underline font-semibold inline-block"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h2 class="text-xl md:text-2xl font-bold text-slate-900">02. Môn Tiếng Anh AI — Nhận Diện Ảnh, Phiên Âm IPA & Kiểm Chứng Phát Âm</h2>
@@ -457,7 +515,7 @@ ightarrow$ xuất bối cảnh 3D chiều tà, kịch bản video hoặc ngâm t
                             <span class="text-xs font-bold text-slate-700">Mẫu chuẩn: Screwdriver</span>
                         </div>
                         <div class="bg-white p-3 rounded-xl border border-emerald-200 text-xs space-y-1">
-                            <div class="font-bold text-emerald-800">Kiểm chứng Tầng 1 (Top 3 AI $\ge 85\%$):</div>
+                            <div class="font-bold text-emerald-800">Kiểm chứng Tầng 1 (Top 3 AI &ge; 85%):</div>
                             <div class="flex justify-between"><span>1. screwdriver (SGK)</span><b>98.2%</b></div>
                             <div class="flex justify-between text-slate-400"><span>2. hand tool</span><span>1.2%</span></div>
                             <div class="flex justify-between text-slate-400"><span>3. wrench</span><span>0.6%</span></div>
@@ -486,7 +544,7 @@ ightarrow$ xuất bối cảnh 3D chiều tà, kịch bản video hoặc ngâm t
         <!-- VIEW 3: LỊCH SỬ -->
         <section id="view-lichsu" class="hidden space-y-6">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                <button onclick="switchTab('home')" class="text-sm text-red-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 12 Thẻ Môn Học</button>
+                <button onclick="switchTab('home')" class="text-sm text-red-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
                 <div class="flex flex-wrap justify-between items-center gap-3">
                     <h2 class="text-xl font-bold text-slate-900">03. Lịch Sử — Sa Bàn Động Trận Bạch Đằng (938 & 1288)</h2>
                     <div class="flex gap-2">
@@ -514,7 +572,7 @@ ightarrow$ xuất bối cảnh 3D chiều tà, kịch bản video hoặc ngâm t
         <!-- VIEW 4: ĐỊA LÍ -->
         <section id="view-dialy" class="hidden space-y-6">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                <button onclick="switchTab('home')" class="text-sm text-cyan-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 12 Thẻ Môn Học</button>
+                <button onclick="switchTab('home')" class="text-sm text-cyan-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
                 <h2 class="text-xl font-bold text-slate-900">04. Địa Lí — Mô Phỏng Hoàn Lưu Gió Mùa & Khí Hậu ĐBSCL</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="p-5 rounded-xl bg-cyan-50 border border-cyan-200"><h3 class="font-bold text-cyan-900">Gió mùa Đông Bắc (Tháng 11 – 4)</h3><p class="text-sm text-slate-700 mt-2">Miền Bắc lạnh khô/lạnh ẩm; Nam Bộ & An Giang bước vào <b>mùa khô</b>, nắng nhiều, thuận lợi thu hoạch lúa Đông Xuân.</p></div>
@@ -526,7 +584,7 @@ ightarrow$ xuất bối cảnh 3D chiều tà, kịch bản video hoặc ngâm t
         <!-- VIEW 5: TOÁN HỌC -->
         <section id="view-toan" class="hidden space-y-6">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                <button onclick="switchTab('home')" class="text-sm text-indigo-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 12 Thẻ Môn Học</button>
+                <button onclick="switchTab('home')" class="text-sm text-indigo-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
                 <h2 class="text-xl font-bold text-slate-900">05. Toán Học — Dựng Hình Không Gian 3D (Hình Chóp Tứ Giác Đều)</h2>
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
                     <div class="lg:col-span-2 bg-slate-900 rounded-2xl p-4 flex flex-col items-center">
@@ -551,11 +609,10 @@ ightarrow$ xuất bối cảnh 3D chiều tà, kịch bản video hoặc ngâm t
         <!-- VIEW 6: NGỮ VĂN (CHỌN TỰA BÀI / ĐOẠN TRÍCH -> XUẤT BỐI CẢNH / KỊCH BẢN / NGÂM THƠ) -->
         <section id="view-nguvan" class="hidden space-y-6">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
-                <button onclick="switchTab('home')" class="text-sm text-pink-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 12 Thẻ Môn Học</button>
+                <button onclick="switchTab('home')" class="text-sm text-pink-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
                 <div class="flex flex-wrap justify-between items-center gap-3">
                     <div>
-                        <h2 class="text-xl font-bold text-slate-900">06. Ngữ Văn — Chọn Tựa Bài / Đoạn Trích $
-ightarrow$ Xuất Bối Cảnh 3D, Video Kịch Bản & Ngâm Thơ</h2>
+                        <h2 class="text-xl font-bold text-slate-900">06. Ngữ Văn — Chọn Tựa Bài / Đoạn Trích &rarr; Xuất Bối Cảnh 3D, Video Kịch Bản & Ngâm Thơ</h2>
                         <p class="text-xs text-slate-600">Người dùng chọn tác phẩm và định dạng muốn trải nghiệm:</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
@@ -590,14 +647,12 @@ ightarrow$ Xuất Bối Cảnh 3D, Video Kịch Bản & Ngâm Thơ</h2>
         <!-- VIEW 7: HÓA HỌC (KHTN - HÓA) -->
         <section id="view-hoahoc" class="hidden space-y-6">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                <button onclick="switchTab('home')" class="text-sm text-amber-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 12 Thẻ Môn Học</button>
+                <button onclick="switchTab('home')" class="text-sm text-amber-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
                 <h2 class="text-xl font-bold text-slate-900">07. Hóa Học — Mô Hình Phân Tử 3D & Thí Nghiệm Phản Ứng Ảo</h2>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="p-4 rounded-xl bg-amber-50 border border-amber-200"><h3 class="font-bold text-amber-900">Phân tử Nước (H₂O)</h3><p class="text-xs text-slate-600 mt-1">Góc liên kết 104,5° giữa 1 nguyên tử Oxy (đỏ) và 2 nguyên tử Hydro (trắng).</p></div>
-                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200"><h3 class="font-bold text-amber-900">Phản ứng Kim loại + Axit</h3><p class="text-xs text-slate-600 mt-1">Zn + 2HCl $
-ightarrow$ ZnCl₂ + H₂↑ (Mô phỏng bọt khí Hydro thoát ra và thử bằng que đóm cháy).</p></div>
-                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200"><h3 class="font-bold text-amber-900">Nhận biết Dung dịch Bazơ</h3><p class="text-xs text-slate-600 mt-1">Nhỏ Phenolphthalein không màu vào NaOH $
-ightarrow$ chuyển sang màu hồng đặc trưng.</p></div>
+                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200"><h3 class="font-bold text-amber-900">Phản ứng Kim loại + Axit</h3><p class="text-xs text-slate-600 mt-1">Zn + 2HCl &rarr; ZnCl₂ + H₂↑ (Mô phỏng bọt khí Hydro thoát ra và thử bằng que đóm cháy).</p></div>
+                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200"><h3 class="font-bold text-amber-900">Nhận biết Dung dịch Bazơ</h3><p class="text-xs text-slate-600 mt-1">Nhỏ Phenolphthalein không màu vào NaOH &rarr; chuyển sang màu hồng đặc trưng.</p></div>
                 </div>
             </div>
         </section>
@@ -605,7 +660,7 @@ ightarrow$ chuyển sang màu hồng đặc trưng.</p></div>
         <!-- VIEW 8: GIÁO DỤC ĐỊA PHƯƠNG AN GIANG -->
         <section id="view-gddp" class="hidden space-y-6">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                <button onclick="switchTab('home')" class="text-sm text-purple-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 12 Thẻ Môn Học</button>
+                <button onclick="switchTab('home')" class="text-sm text-purple-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
                 <h2 class="text-xl font-bold text-slate-900">08. Giáo Dục Địa Phương Tỉnh An Giang</h2>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="p-4 rounded-xl bg-purple-50 border border-purple-200"><h3 class="font-bold text-purple-900">Khu di tích Núi Sam (Châu Đốc)</h3><p class="text-xs text-slate-600 mt-1">Di sản văn hóa phi vật thể Lễ hội Vía Bà Chúa Xứ Núi Sam và kiến trúc đình chùa vùng biên giới.</p></div>
@@ -618,7 +673,7 @@ ightarrow$ chuyển sang màu hồng đặc trưng.</p></div>
         <!-- VIEW 9: GIÁO DỤC CÔNG DÂN -->
         <section id="view-gdcd" class="hidden space-y-6">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                <button onclick="switchTab('home')" class="text-sm text-rose-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 12 Thẻ Môn Học</button>
+                <button onclick="switchTab('home')" class="text-sm text-rose-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
                 <h2 class="text-xl font-bold text-slate-900">09. Giáo Dục Công Dân — Xử Lý Tình Huống Pháp Luật & Kỹ Năng Số</h2>
                 <div class="p-5 rounded-2xl bg-rose-50 border border-rose-200 space-y-3">
                     <h3 class="font-bold text-rose-900">Tình huống tương tác: An toàn trên không gian mạng & Phòng chống bạo lực học đường</h3>
@@ -634,7 +689,7 @@ ightarrow$ chuyển sang màu hồng đặc trưng.</p></div>
         <!-- VIEW 10: VẬT LÍ (KHTN - LÍ) -->
         <section id="view-vatly" class="hidden space-y-6">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                <button onclick="switchTab('home')" class="text-sm text-sky-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 12 Thẻ Môn Học</button>
+                <button onclick="switchTab('home')" class="text-sm text-sky-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
                 <h2 class="text-xl font-bold text-slate-900">10. Vật Lí — Thí Nghiệm Ảo Quang Học, Cơ Học & Điện Từ</h2>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="p-4 rounded-xl bg-sky-50 border border-sky-200"><h3 class="font-bold text-sky-900">Thấu kính hội tụ & Phân kì</h3><p class="text-xs text-slate-600 mt-1">Mô phỏng đường truyền 3 tia sáng đặc biệt và sự tạo ảnh thật / ảnh ảo qua thấu kính.</p></div>
@@ -647,7 +702,7 @@ ightarrow$ chuyển sang màu hồng đặc trưng.</p></div>
         <!-- VIEW 11: SINH HỌC (KHTN - SINH) -->
         <section id="view-sinhhoc" class="hidden space-y-6">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                <button onclick="switchTab('home')" class="text-sm text-lime-700 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 12 Thẻ Môn Học</button>
+                <button onclick="switchTab('home')" class="text-sm text-lime-700 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
                     <div class="space-y-3">
                         <h2 class="text-xl font-bold text-slate-900">11. Sinh Học — Bóc Tách Cấu Tạo Tế Bào & Di Truyền 3D</h2>
@@ -668,12 +723,12 @@ ightarrow$ chuyển sang màu hồng đặc trưng.</p></div>
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
                     <div>
-                        <button onclick="switchTab('home')" class="text-sm text-teal-700 hover:underline font-semibold mb-1 inline-block"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 12 Thẻ Môn Học</button>
+                        <button onclick="switchTab('home')" class="text-sm text-teal-700 hover:underline font-semibold mb-1 inline-block"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
                         <h2 class="text-xl md:text-2xl font-bold text-slate-900">12. Môn Tin Học THCS — Quét Hình Đề Xuất Ứng Dụng & Mô Phỏng Thuật Toán</h2>
                         <p class="text-xs md:text-sm text-slate-600 mt-0.5">Chụp/chọn hình ảnh bài học trong SGK Tin học 6–9 để hệ thống đề xuất đúng các ứng dụng phần mềm liên quan, mô phỏng lưu đồ thuật toán và chạy thử mã lệnh.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="selectTinMode('apps')" id="tin-btn-apps" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-teal-600 text-white shadow">1. Quét hình $\rightarrow$ Ứng dụng Tin học</button>
+                        <button onclick="selectTinMode('apps')" id="tin-btn-apps" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-teal-600 text-white shadow">1. Quét hình &rarr; Ứng dụng Tin học</button>
                         <button onclick="selectTinMode('algo')" id="tin-btn-algo" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700">2. Mô phỏng Thuật toán & Cấu trúc rẽ nhánh</button>
                         <button onclick="selectTinMode('code')" id="tin-btn-code" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700">3. Trình chạy thử Python / Scratch</button>
                     </div>
@@ -720,7 +775,7 @@ ightarrow$ chuyển sang màu hồng đặc trưng.</p></div>
                             </div>
                             <h3 class="text-lg font-bold text-slate-900">Scratch 3.0 (MIT)</h3>
                             <p class="text-xs text-slate-600">Lập trình kéo thả trực quan các cấu trúc tuần tự, rẽ nhánh, lặp và tạo trò chơi tương tác chuẩn SGK Tin học 8.</p>
-                            <a href="https://scratch.mit.edu/projects/editor/" target="_blank" class="inline-block mt-2 text-xs font-bold text-orange-700 hover:underline">Mở trình lập trình Scratch $\rightarrow$</a>
+                            <a href="https://scratch.mit.edu/projects/editor/" target="_blank" class="inline-block mt-2 text-xs font-bold text-orange-700 hover:underline">Mở trình lập trình Scratch &rarr;</a>
                         </div>
                         <div class="p-5 rounded-2xl border-2 border-blue-200 bg-blue-50/40 space-y-2">
                             <div class="flex items-center justify-between">
@@ -729,7 +784,7 @@ ightarrow$ chuyển sang màu hồng đặc trưng.</p></div>
                             </div>
                             <h3 class="text-lg font-bold text-slate-900">Python Online / Thonny</h3>
                             <p class="text-xs text-slate-600">Chuyển đổi lưu đồ thuật toán sang ngôn ngữ lập trình bậc cao Python để giải các bài toán tính toán và xử lý dữ liệu.</p>
-                            <button onclick="selectTinMode('code')" class="inline-block mt-2 text-xs font-bold text-blue-700 hover:underline">Chạy thử code ngay trên web $\rightarrow$</button>
+                            <button onclick="selectTinMode('code')" class="inline-block mt-2 text-xs font-bold text-blue-700 hover:underline">Chạy thử code ngay trên web &rarr;</button>
                         </div>
                         <div class="p-5 rounded-2xl border-2 border-teal-200 bg-teal-50/40 space-y-2">
                             <div class="flex items-center justify-between">
@@ -738,7 +793,7 @@ ightarrow$ chuyển sang màu hồng đặc trưng.</p></div>
                             </div>
                             <h3 class="text-lg font-bold text-slate-900">Draw.io (Diagrams.net)</h3>
                             <p class="text-xs text-slate-600">Công cụ vẽ sơ đồ khối thuật toán và sơ đồ tư duy miễn phí chạy trực tiếp trên trình duyệt không cần cài đặt.</p>
-                            <a href="https://app.diagrams.net/" target="_blank" class="inline-block mt-2 text-xs font-bold text-teal-700 hover:underline">Mở công cụ vẽ sơ đồ khối $\rightarrow$</a>
+                            <a href="https://app.diagrams.net/" target="_blank" class="inline-block mt-2 text-xs font-bold text-teal-700 hover:underline">Mở công cụ vẽ sơ đồ khối &rarr;</a>
                         </div>
                     </div>
                 </div>
@@ -762,7 +817,7 @@ ightarrow$ chuyển sang màu hồng đặc trưng.</p></div>
                         </div>
                         <div class="p-4 rounded-xl bg-amber-500/20 border-2 border-amber-400">
                             <div class="font-bold text-amber-300 mb-1">2. Khối điều kiện (Hình thoi)</div>
-                            <div id="flow-cond">Kiểm tra: 8.5 >= 8.0 ? $\rightarrow$ <b>ĐÚNG (True)</b></div>
+                            <div id="flow-cond">Kiểm tra: 8.5 >= 8.0 ? &rarr; <b>ĐÚNG (True)</b></div>
                         </div>
                         <div id="flow-out-box" class="p-4 rounded-xl bg-emerald-500/20 border-2 border-emerald-400">
                             <div class="font-bold text-emerald-300 mb-1">3. Đầu ra (Output)</div>
@@ -797,10 +852,98 @@ Tổng tiền thanh toán: 155610 VNĐ
             </div>
         </section>
 
+        <!-- VIEW 13: NGHỆ THUẬT (ÂM NHẠC & MĨ THUẬT) -->
+        <section id="view-nghethuat" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+                <button onclick="switchTab('home')" class="text-sm text-fuchsia-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
+                <h2 class="text-xl font-bold text-slate-900">13. Nghệ Thuật — Âm Nhạc & Mĩ Thuật</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="p-5 rounded-2xl bg-fuchsia-50 border border-fuchsia-200 space-y-3">
+                        <h3 class="font-bold text-fuchsia-900"><i class="fa-solid fa-music mr-1"></i> Âm nhạc: Bàn phím đàn ảo 7 nốt</h3>
+                        <p class="text-xs text-slate-600">Chạm vào phím để nghe cao độ từng nốt trong gam Đô trưởng.</p>
+                        <div id="piano-keys" class="flex gap-1"></div>
+                        <div id="piano-note" class="p-3 rounded-xl bg-slate-900 text-amber-300 text-xs font-medium">Chưa chọn nốt nào.</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200 space-y-3">
+                        <h3 class="font-bold text-amber-900"><i class="fa-solid fa-paintbrush mr-1"></i> Mĩ thuật: Pha màu cơ bản</h3>
+                        <p class="text-xs text-slate-600">Chọn 2 màu cơ bản để xem màu thứ cấp được tạo thành.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="mixColor('do')" class="px-4 py-2 rounded-lg text-white text-xs font-bold" style="background:#dc2626">Đỏ</button>
+                            <button onclick="mixColor('vang')" class="px-4 py-2 rounded-lg text-slate-900 text-xs font-bold" style="background:#facc15">Vàng</button>
+                            <button onclick="mixColor('lam')" class="px-4 py-2 rounded-lg text-white text-xs font-bold" style="background:#2563eb">Lam</button>
+                            <button onclick="mixColor('reset')" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold">Làm lại</button>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div id="mix-swatch" class="w-20 h-20 rounded-full border-4 border-white shadow" style="background:#e2e8f0"></div>
+                            <div id="mix-result" class="text-sm text-slate-700">Đã chọn: (chưa có)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 14: GIÁO DỤC THỂ CHẤT -->
+        <section id="view-gdtc" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+                <button onclick="switchTab('home')" class="text-sm text-orange-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
+                <h2 class="text-xl font-bold text-slate-900">14. Giáo Dục Thể Chất — Sân Tập Ảo</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="p-5 rounded-2xl bg-orange-50 border border-orange-200 space-y-3">
+                        <h3 class="font-bold text-orange-900"><i class="fa-solid fa-flag-checkered mr-1"></i> Kĩ thuật xuất phát thấp (chạy cự li ngắn)</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="runStep(0)" class="px-3 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold">1. "Vào chỗ!"</button>
+                            <button onclick="runStep(1)" class="px-3 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold">2. "Sẵn sàng!"</button>
+                            <button onclick="runStep(2)" class="px-3 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold">3. "Chạy!"</button>
+                            <button onclick="runStep(3)" class="px-3 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold">4. Chạy lao</button>
+                        </div>
+                        <div class="text-6xl text-center py-2"><i id="run-icon" class="fa-solid fa-person text-orange-600"></i></div>
+                        <div id="run-detail" class="p-3 rounded-xl bg-slate-900 text-amber-300 text-xs font-medium">Bấm lần lượt từng khẩu lệnh để xem yêu cầu kĩ thuật.</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-rose-50 border border-rose-200 space-y-3">
+                        <h3 class="font-bold text-rose-900"><i class="fa-solid fa-heart-pulse mr-1"></i> Tính vùng nhịp tim tập luyện</h3>
+                        <label class="text-xs font-semibold text-slate-700">Tuổi của em: <span id="age-val">13</span></label>
+                        <input id="age-input" type="range" min="11" max="16" value="13" oninput="calcHeart()" class="w-full">
+                        <div id="heart-result" class="p-3 rounded-xl bg-white border border-rose-200 text-sm text-slate-700"></div>
+                        <p class="text-[11px] text-slate-500">Công thức ước lượng: Nhịp tim tối đa ≈ 220 − tuổi. Vùng tập vừa sức: 60% – 80% nhịp tim tối đa. Nếu thấy chóng mặt, khó thở phải dừng tập và báo giáo viên.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 15: HOẠT ĐỘNG TRẢI NGHIỆM, HƯỚNG NGHIỆP -->
+        <section id="view-hdtn" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+                <button onclick="switchTab('home')" class="text-sm text-violet-600 hover:underline font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học</button>
+                <h2 class="text-xl font-bold text-slate-900">15. Hoạt Động Trải Nghiệm, Hướng Nghiệp</h2>
+                <div class="p-5 rounded-2xl bg-red-50 border border-red-200 space-y-3">
+                    <h3 class="font-bold text-red-900"><i class="fa-solid fa-fire-extinguisher mr-1"></i> Tình huống: Phát hiện khói cháy trong lớp học</h3>
+                    <p class="text-sm text-slate-700">Khói dày đặc lan vào hành lang. Em nên làm gì đầu tiên?</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="alert('Chính xác! Hô to báo động, dùng khăn ướt che mũi miệng, cúi thấp người men theo lối thoát hiểm, không dùng thang máy, ra điểm tập trung và gọi 114.')" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">A. Báo động, che mũi, cúi thấp thoát theo lối hiểm</button>
+                        <button onclick="alert('Chưa đúng! Quay lại lấy đồ đạc làm mất thời gian thoát nạn và dễ ngạt khói.')" class="px-4 py-2 rounded-lg bg-white border border-red-300 text-red-800 text-xs font-bold">B. Quay lại lớp lấy cặp sách</button>
+                        <button onclick="alert('Chưa đúng! Khi cháy không được dùng thang máy vì có thể mất điện và kẹt lại.')" class="px-4 py-2 rounded-lg bg-white border border-red-300 text-red-800 text-xs font-bold">C. Chạy vào thang máy</button>
+                    </div>
+                </div>
+                <div class="p-5 rounded-2xl bg-violet-50 border border-violet-200 space-y-3">
+                    <h3 class="font-bold text-violet-900"><i class="fa-solid fa-briefcase mr-1"></i> Khám phá sở thích nghề nghiệp (6 nhóm Holland)</h3>
+                    <p class="text-xs text-slate-600">Em thích điều nào nhất? Chọn để xem nhóm nghề gợi ý.</p>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+                        <button onclick="holland('R')" class="p-2.5 rounded-lg bg-white border border-violet-200 font-bold text-left">🔧 Sửa chữa, lắp ráp, làm vườn</button>
+                        <button onclick="holland('I')" class="p-2.5 rounded-lg bg-white border border-violet-200 font-bold text-left">🔬 Tìm hiểu, thí nghiệm, giải toán</button>
+                        <button onclick="holland('A')" class="p-2.5 rounded-lg bg-white border border-violet-200 font-bold text-left">🎨 Vẽ, hát, viết, sáng tạo</button>
+                        <button onclick="holland('S')" class="p-2.5 rounded-lg bg-white border border-violet-200 font-bold text-left">🤝 Giúp đỡ, chăm sóc, dạy người khác</button>
+                        <button onclick="holland('E')" class="p-2.5 rounded-lg bg-white border border-violet-200 font-bold text-left">📢 Thuyết phục, lãnh đạo, kinh doanh</button>
+                        <button onclick="holland('C')" class="p-2.5 rounded-lg bg-white border border-violet-200 font-bold text-left">📋 Sắp xếp, tính toán, ghi chép</button>
+                    </div>
+                    <div id="holland-result" class="p-3 rounded-xl bg-slate-900 text-amber-300 text-xs font-medium">Chọn một ô phía trên.</div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <script>
-        const allViews = ['home', 'scanner', 'congnghe', 'tienganh', 'lichsu', 'dialy', 'toan', 'nguvan', 'hoahoc', 'gddp', 'gdcd', 'vatly', 'sinhhoc', 'tinhoc'];
+        const allViews = ['home', 'scanner', 'congnghe', 'tienganh', 'lichsu', 'dialy', 'toan', 'nguvan', 'hoahoc', 'gddp', 'gdcd', 'vatly', 'sinhhoc', 'tinhoc', 'nghethuat', 'gdtc', 'hdtn'];
         function switchTab(tab) {
             window.speechSynthesis && window.speechSynthesis.cancel();
             allViews.forEach(id => {
@@ -810,7 +953,77 @@ Tổng tiền thanh toán: 155610 VNĐ
             const target = document.getElementById('view-' + tab);
             if (target) target.classList.remove('hidden');
             if (tab === 'toan') setTimeout(draw3DPyramid, 50);
+            if (tab === 'nghethuat') buildPiano();
+            if (tab === 'gdtc') calcHeart();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+
+        // ===== 13. NGHỆ THUẬT =====
+        const NOTES = [['Đô', 'C4', 261.63], ['Rê', 'D4', 293.66], ['Mi', 'E4', 329.63], ['Fa', 'F4', 349.23], ['Son', 'G4', 392.00], ['La', 'A4', 440.00], ['Si', 'B4', 493.88]];
+        let audioCtx = null;
+        function buildPiano() {
+            const box = document.getElementById('piano-keys');
+            if (box.children.length) return;
+            NOTES.forEach(([vn, sci, f]) => {
+                const b = document.createElement('button');
+                b.className = 'flex-1 h-28 rounded-b-lg bg-white border-2 border-slate-300 hover:bg-fuchsia-100 text-xs font-bold text-slate-700 flex items-end justify-center pb-2';
+                b.textContent = vn;
+                b.onclick = () => playNote(vn, sci, f);
+                box.appendChild(b);
+            });
+        }
+        function playNote(vn, sci, f) {
+            audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = 'triangle'; o.frequency.value = f;
+            g.gain.setValueAtTime(0.4, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2);
+            o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 1.2);
+            document.getElementById('piano-note').innerText = 'Nốt ' + vn + ' (' + sci + ') — tần số ' + f + ' Hz. Nốt càng về bên phải càng cao.';
+        }
+        let mixPicked = [];
+        const MIX = { 'do+vang': ['Cam', '#f97316'], 'do+lam': ['Tím', '#7c3aed'], 'lam+vang': ['Lục (xanh lá)', '#16a34a'] };
+        const BASE = { do: 'Đỏ', vang: 'Vàng', lam: 'Lam' };
+        function mixColor(c) {
+            const sw = document.getElementById('mix-swatch'), out = document.getElementById('mix-result');
+            if (c === 'reset' || mixPicked.length >= 2) { mixPicked = []; sw.style.background = '#e2e8f0'; out.innerText = 'Đã chọn: (chưa có)'; if (c === 'reset') return; }
+            if (mixPicked.includes(c)) return;
+            mixPicked.push(c);
+            if (mixPicked.length === 1) { out.innerText = 'Đã chọn: ' + BASE[c] + ' + ...'; return; }
+            const r = MIX[[...mixPicked].sort().join('+')];
+            sw.style.background = r[1];
+            out.innerHTML = '<b>' + BASE[mixPicked[0]] + ' + ' + BASE[mixPicked[1]] + ' = ' + r[0] + '</b><br>Đây là màu thứ cấp.';
+        }
+
+        // ===== 14. GIÁO DỤC THỂ CHẤT =====
+        const RUN_STEPS = [
+            ['fa-person-praying', 'VÀO CHỖ: Đặt chân thuận ở bàn đạp trước, chân sau cách khoảng 1–1,5 bàn chân; hai tay chống sau vạch xuất phát, rộng bằng vai; gối chân sau chạm đất.'],
+            ['fa-person-hiking', 'SẴN SÀNG: Nâng hông cao hơn vai một chút, trọng tâm dồn về trước lên hai tay, mắt nhìn xuống đất cách vạch khoảng 40–50 cm, giữ yên.'],
+            ['fa-person-running', 'CHẠY: Hai chân đạp mạnh vào bàn đạp, tay đánh so le, thân người đổ về trước, bước đầu ngắn và nhanh.'],
+            ['fa-person-running', 'CHẠY LAO: Thân người nâng dần lên, bước chạy dài dần, giữ tốc độ cao đến đích, không giảm tốc trước vạch đích.']
+        ];
+        function runStep(i) {
+            document.getElementById('run-icon').className = 'fa-solid ' + RUN_STEPS[i][0] + ' text-orange-600';
+            document.getElementById('run-detail').innerText = RUN_STEPS[i][1];
+        }
+        function calcHeart() {
+            const a = +document.getElementById('age-input').value, max = 220 - a;
+            document.getElementById('age-val').innerText = a;
+            document.getElementById('heart-result').innerHTML = 'Nhịp tim tối đa ước lượng: <b>' + max + ' nhịp/phút</b><br>Vùng tập vừa sức (60–80%): <b>' + Math.round(max * 0.6) + ' – ' + Math.round(max * 0.8) + ' nhịp/phút</b>';
+        }
+
+        // ===== 15. HOẠT ĐỘNG TRẢI NGHIỆM, HƯỚNG NGHIỆP =====
+        const HOLLAND = {
+            R: 'Nhóm Kĩ thuật (R): kĩ thuật viên điện, cơ khí, nông nghiệp công nghệ cao, xây dựng, sửa chữa ô tô.',
+            I: 'Nhóm Nghiên cứu (I): nhà khoa học, kĩ sư phần mềm, bác sĩ, dược sĩ, kĩ sư môi trường.',
+            A: 'Nhóm Nghệ thuật (A): thiết kế đồ họa, kiến trúc sư, nhạc sĩ, nhà báo, dựng phim.',
+            S: 'Nhóm Xã hội (S): giáo viên, điều dưỡng, công tác xã hội, hướng dẫn viên du lịch.',
+            E: 'Nhóm Quản lí (E): kinh doanh, quản lí doanh nghiệp, tiếp thị, luật sư.',
+            C: 'Nhóm Nghiệp vụ (C): kế toán, thư kí, nhân viên ngân hàng, quản lí kho, nhập liệu.'
+        };
+        function holland(k) {
+            document.getElementById('holland-result').innerText = HOLLAND[k] + ' — Đây chỉ là gợi ý ban đầu; em nên trao đổi thêm với thầy cô và gia đình.';
         }
 
         function openApiModal() {
@@ -923,58 +1136,6 @@ Tổng tiền thanh toán: 155610 VNĐ
             for (let i=0;i<4;i++) { ctx.beginPath(); ctx.moveTo(proj[4].x,proj[4].y); ctx.lineTo(proj[i].x,proj[i].y); ctx.stroke(); }
         }
 
-        async function scanTextbookWithAI(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            document.getElementById('scanner-preview').innerHTML = `<img src="${URL.createObjectURL(file)}" class="max-h-48 rounded-xl object-contain">`;
-            const apiKey = localStorage.getItem('eduhub_gemini_key');
-            const out = document.getElementById('scanner-ai-output');
-            const status = document.getElementById('ai-scan-status');
-
-            if (!apiKey) {
-                status.innerText = "Đề xuất đa phương thức (Chế độ Demo)";
-                out.innerHTML = `
-                    <div class="p-3.5 rounded-xl bg-white border border-teal-200 space-y-2">
-                        <div class="text-xs font-bold text-teal-700 uppercase"><i class="fa-solid fa-laptop-code mr-1"></i> Phân tích ngữ cảnh ảnh & Đề xuất ứng dụng Tin học:</div>
-                        <p class="text-xs text-slate-600">Từ hình ảnh/sơ đồ vừa quét, chọn định dạng bạn muốn xuất ngay:</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
-                            <button onclick="switchTab('tinhoc'); selectTinMode('algo')" class="p-2.5 rounded-lg bg-teal-600 text-white font-bold text-left"><i class="fa-solid fa-diagram-project mr-1"></i> Chạy mô phỏng Thuật toán & Lưu đồ</button>
-                            <button onclick="switchTab('tinhoc'); selectTinMode('code')" class="p-2.5 rounded-lg bg-indigo-600 text-white font-bold text-left"><i class="fa-solid fa-code mr-1"></i> Xuất mã Scratch / Python tương ứng</button>
-                            <button onclick="switchTab('tinhoc'); selectTinMode('apps')" class="p-2.5 rounded-lg bg-emerald-600 text-white font-bold text-left"><i class="fa-solid fa-cubes mr-1"></i> Đề xuất phần mềm thực hành THCS</button>
-                            <button onclick="openApiModal()" class="p-2.5 rounded-lg bg-amber-100 text-amber-900 font-bold text-left"><i class="fa-solid fa-key mr-1"></i> Nhập API Key để AI đọc ảnh thật</button>
-                        </div>
-                    </div>`;
-                return;
-            }
-
-            try {
-                status.innerText = "AI đang phân tích trang SGK...";
-                out.innerHTML = `<div class="text-indigo-600 font-semibold text-xs"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang nhận diện nội dung và đề xuất ứng dụng thực hành...</div>`;
-                const reader = new FileReader();
-                reader.onload = async () => {
-                    const b64 = reader.result.split(',')[1];
-                    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            contents: [{
-                                parts: [
-                                    { text: "Bạn là trợ lý giáo dục THCS (đặc biệt chuyên sâu môn Tin học 6-9 và các môn CT GDPT 2018). Hãy phân tích hình ảnh này bằng tiếng Việt rõ ràng gồm: 1. Nhận diện môn học, chủ đề & kiến thức trọng tâm; 2. Đề xuất các ứng dụng/phần mềm liên quan cần dùng để thực hành (ví dụ: Scratch, Python, GeoGebra, Tinkercad, Excel/Calc, GIMP, Phần mềm mô phỏng mạng/phần cứng...); 3. Gợi ý 1 bài tập thực hành nhanh." },
-                                    { inline_data: { mime_type: file.type, data: b64 } }
-                                ]
-                            }]
-                        })
-                    });
-                    const data = await resp.json();
-                    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Không đọc được nội dung ảnh.";
-                    status.innerText = "Hoàn tất phân tích!";
-                    out.innerHTML = `<div class="whitespace-pre-line bg-white p-4 rounded-xl border border-slate-200 text-xs leading-relaxed">${reply}</div>`;
-                };
-                reader.readAsDataURL(file);
-            } catch (err) {
-                status.innerText = "Lỗi kết nối API";
-            }
-        }
         function handleEnglishImageAI(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -1059,6 +1220,698 @@ Tổng tiền thanh toán: 155610 VNĐ
 Tổng tiền thanh toán: ${tien.toLocaleString('vi-VN')} VNĐ
 [Thực thi thành công!]`;
         }
+    </script>
+    <script type="module">
+// ====================================================================
+// EDUHUB 3D & AI v6 — BỘ QUÉT SGK ĐA MÔN (Gemini + Three.js)
+// Ảnh/văn bản SGK -> AI trả JSON có cấu trúc -> trang tự dựng:
+// 3D bóc tách, 3 hình chiếu, mặt cắt, dựng hình, cách giải, ý chính văn học,
+// tác giả/nhân vật, sa bàn trận đánh, video ngắn (kịch bản + lời đọc), câu hỏi.
+// ====================================================================
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const API = 'https://generativelanguage.googleapis.com/v1beta';
+const KEY_STORE = 'eduhub_gemini_key';
+
+// ------------------------------------------------------------------
+// 1. KẾT NỐI GEMINI: tự chọn model còn hoạt động, báo lỗi dễ hiểu
+// ------------------------------------------------------------------
+function friendlyError(status, msg = '') {
+    const m = msg.toLowerCase();
+    if (m.includes('api key not valid') || m.includes('api_key_invalid')) return 'Khóa API không hợp lệ. Hãy sao chép lại khóa từ Google AI Studio (bắt đầu bằng AIza...).';
+    if (status === 403) return 'Khóa API bị từ chối (chưa bật Gemini API hoặc khóa bị giới hạn tên miền). Chi tiết: ' + msg;
+    if (status === 429) return 'Đã hết lượt dùng miễn phí trong phút/ngày. Đợi khoảng 1 phút rồi thử lại.';
+    if (status === 404) return 'Model AI không còn khả dụng, hệ thống sẽ tự chọn model khác ở lần sau.';
+    if (status >= 500) return 'Máy chủ Google đang bận, thử lại sau ít phút.';
+    return msg || ('Lỗi HTTP ' + status);
+}
+async function listModels(key) {
+    const r = await fetch(`${API}/models?pageSize=200&key=${encodeURIComponent(key)}`);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(friendlyError(r.status, j?.error?.message));
+    return (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''));
+}
+function pickModels(names) {
+    const bad = /(image|tts|audio|live|embedding|learnlm|gemma|robotics|computer|veo|imagen)/i;
+    const prefer = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+    let text = prefer.find(p => names.includes(p));
+    if (!text) text = names.filter(n => /flash/.test(n) && !bad.test(n) && !/lite/.test(n)).sort().reverse()[0]
+        || names.find(n => /gemini/.test(n) && !bad.test(n));
+    const image = names.filter(n => /image/.test(n) && /gemini/.test(n)).sort().reverse()[0] || null;
+    return { text, image };
+}
+async function getModels(key, force = false) {
+    const cacheKey = 'eduhub_models_' + key.slice(-6);
+    const c = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+    if (!force && c && Date.now() - c.t < 7 * 86400e3) return c;
+    const m = pickModels(await listModels(key));
+    if (!m.text) throw new Error('Khóa hợp lệ nhưng không tìm thấy model Gemini nào dùng được.');
+    const v = { ...m, t: Date.now() };
+    localStorage.setItem(cacheKey, JSON.stringify(v));
+    return v;
+}
+async function gemini(key, model, parts, json = true) {
+    const body = { contents: [{ role: 'user', parts }], generationConfig: json ? { responseMimeType: 'application/json', temperature: 0.4 } : { temperature: 0.7 } };
+    const r = await fetch(`${API}/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+        if (r.status === 404) localStorage.removeItem('eduhub_models_' + key.slice(-6));
+        throw new Error(friendlyError(r.status, j?.error?.message));
+    }
+    const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+    if (!txt) throw new Error('AI không trả lời (ảnh có thể bị bộ lọc an toàn chặn hoặc quá mờ). Hãy chụp lại rõ hơn.');
+    return txt;
+}
+function parseJSON(txt) {
+    let t = txt.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a >= 0 && b > a) t = t.slice(a, b + 1);
+    return JSON.parse(t);
+}
+
+window.testApiKey = async function () {
+    const key = ($('gemini-key-input')?.value || '').trim() || localStorage.getItem(KEY_STORE) || '';
+    const st = $('api-test-status');
+    if (!key) { st.className = 'text-xs font-semibold text-rose-600'; st.innerText = 'Chưa nhập khóa API.'; return; }
+    st.className = 'text-xs font-semibold text-slate-500'; st.innerText = 'Đang kiểm tra khóa...';
+    try {
+        const m = await getModels(key, true);
+        const reply = await gemini(key, m.text, [{ text: 'Trả lời đúng một từ: OK' }], false);
+        localStorage.setItem(KEY_STORE, key);
+        st.className = 'text-xs font-semibold text-emerald-700';
+        st.innerText = `✔ Khóa hoạt động tốt! Model đọc ảnh: ${m.text}` + (m.image ? ` • Model tạo ảnh: ${m.image}` : ' • (Khóa này chưa có model tạo ảnh)') + ` • AI trả lời: "${reply.trim().slice(0, 20)}". Đã lưu khóa.`;
+    } catch (e) {
+        st.className = 'text-xs font-semibold text-rose-600'; st.innerText = '✘ ' + e.message;
+    }
+};
+
+// ------------------------------------------------------------------
+// 2. LỜI NHẮC (PROMPT) — yêu cầu AI trả về đúng cấu trúc theo từng môn
+// ------------------------------------------------------------------
+const PROMPT = `Bạn là trợ lý dạy học THCS Việt Nam (Chương trình GDPT 2018, SGK lớp 6–9). Học sinh vừa chụp một trang/hình trong SGK hoặc gõ một đoạn văn bản. Hãy nhận diện nội dung và trả về DUY NHẤT một đối tượng JSON (không thêm chữ nào khác) theo cấu trúc dưới đây. Trường nào không phù hợp với nội dung thì để null. Viết tiếng Việt có dấu, ngắn gọn, đúng kiến thức SGK; công thức toán viết LaTeX trong $...$. Nếu không chắc chắn một thông tin, ghi "(cần đối chiếu SGK)". Không bịa số liệu, năm tháng.
+
+{
+ "mon": "một trong: congnghe|toan|vatly|hoahoc|sinhhoc|nguvan|lichsu|dialy|tienganh|gdcd|tinhoc|gddp|nghethuat|gdtc|hdtn",
+ "ten_mon": "Tên môn", "lop": "6|7|8|9 hoặc null", "chu_de": "Tên bài/chủ đề", "do_tin_cay": 0-100,
+ "tom_tat": ["3 ý cốt lõi"],
+ "kien_thuc_can_biet": ["kiến thức nền cần nắm trước khi học/giải"],
+ "vat_the_3d": null hoặc {"ten":"", "mo_ta":"", "bo_phan":[{"ten":"", "chuc_nang":"", "hinh":"box|cylinder|sphere|cone|torus|rod", "kich_thuoc":[...], "vi_tri":[x,y,z], "xoay":[độ x,độ y,độ z], "mau":"#rrggbb", "tu":[x,y,z], "den":[x,y,z]}]},
+ "dung_hinh": null hoặc {"loai":"3d|2d", "diem":[{"ten":"A","toa_do":[x,y,z]}], "canh":[["A","B"]], "net_dut":[["A","C"]], "thu_tu_dung":["Mô tả từng bước dựng"]},
+ "huong_giai": null hoặc {"de_bai":"", "phan_tich":"", "buoc":["Bước 1 ...","Bước 2 ..."], "dap_so":"", "luu_y":""},
+ "van_hoc": null hoặc {"the_loai":"", "y_chinh":[""], "diem_noi_bat":[""], "bien_phap_tu_tu":[{"bien_phap":"", "vi_du":"", "tac_dung":""}], "tac_gia":{"ten":"", "cuoc_doi":"", "su_nghiep":"", "dieu_thu_vi":""}},
+ "nhan_vat": null hoặc {"ten":"", "cuoc_doi":"", "su_nghiep":"", "dieu_thu_vi":""},
+ "tran_danh": null hoặc {"ten":"", "thoi_gian":"", "dia_hinh":[{"loai":"bien|song|nui|thanh|rung|coc","x":0-100,"y":0-100,"w":0-100,"h":0-100,"nhan":""}], "giai_doan":[{"tieu_de":"", "mo_ta":"", "don_vi":[{"id":"t1","phe":"ta|dich","nhan":"","x":0-100,"y":0-100}], "mui_ten":[{"phe":"ta|dich","tu":[x,y],"den":[x,y]}]}], "y_nghia":""},
+ "tu_vung": null hoặc [{"tu":"", "phien_am":"/IPA/", "tu_loai":"", "nghia":"", "vi_du":""}],
+ "kich_ban_video": {"tieu_de":"", "canh":[{"bieu_tuong":"1 emoji", "loi_dan":"1–2 câu đọc lời", "mo_ta_hinh":"mô tả hình ảnh cảnh quay"}]},
+ "cau_hoi": [{"hoi":"", "lua_chon":["A","B","C","D"], "dap_an":0, "giai_thich":""}]
+}
+
+QUY TẮC THEO MÔN:
+- Công nghệ, Vật lí, Sinh học, Hóa học, Địa lí, GD địa phương, hoặc khi ảnh có một VẬT THỂ: điền "vat_the_3d" từ 3–14 bộ phận ghép từ khối cơ bản (trục y hướng lên; mặt trước nhìn từ phía +z; vật nằm trong khoảng -5..5). kich_thuoc: box=[rộng x, cao y, sâu z]; cylinder=[bán kính trên, bán kính dưới, cao]; sphere=[bán kính]; cone=[bán kính, cao]; torus=[bán kính, bán kính ống]; rod (thanh nối, liên kết hóa học, dây) dùng "tu","den" và kich_thuoc=[bán kính]. Phân tử dùng sphere cho nguyên tử + rod cho liên kết, màu nguyên tử theo quy ước (O đỏ, H trắng, C đen xám, N xanh).
+- Toán hình học: điền "dung_hinh" (tọa độ thật của hình, ví dụ hình chóp, lăng trụ, tam giác...) và "huong_giai". Toán đại số/số học: chỉ "huong_giai" + "kien_thuc_can_biet". Hướng giải gợi mở từng bước, có đáp số ở cuối.
+- Ngữ văn: điền "van_hoc" (ý chính, điểm nổi bật, biện pháp tu từ, tác giả). Nếu ảnh là CHÂN DUNG tác giả/nhân vật lịch sử ở bất kỳ môn nào: điền "nhan_vat" (cuộc đời, sự nghiệp, một điều thú vị).
+- Lịch sử: nếu là trận đánh/cuộc khởi nghĩa: điền "tran_danh" 3–5 giai đoạn, mỗi đơn vị có "id" cố định qua các giai đoạn để mô phỏng chuyển động; tọa độ 0–100 trên sa bàn (x trái→phải, y trên→dưới). Nếu là hiện vật: điền "vat_the_3d".
+- Tiếng Anh: điền "tu_vung" (5–10 từ trong ảnh) với phiên âm IPA.
+- Luôn điền "kich_ban_video" (4–5 cảnh) và "cau_hoi" (3 câu trắc nghiệm).`;
+
+// ------------------------------------------------------------------
+// 3. GIAO DIỆN QUÉT: camera trực tiếp, ảnh, văn bản
+// ------------------------------------------------------------------
+let camStream = null;
+window.scanStartCamera = async function () {
+    try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false });
+        const v = $('scan-video'); v.srcObject = camStream; await v.play();
+        $('scan-cam-box').classList.remove('hidden'); $('scan-preview').classList.add('hidden');
+    } catch (e) {
+        setStatus('Không mở được camera (' + e.name + '). Hãy dùng nút "Chọn ảnh" — trên điện thoại nút này cũng mở camera.', 'err');
+    }
+};
+function stopCamera() { camStream?.getTracks().forEach(t => t.stop()); camStream = null; $('scan-cam-box')?.classList.add('hidden'); }
+window.scanCapture = function () {
+    const v = $('scan-video'); if (!v.videoWidth) return;
+    const c = document.createElement('canvas'); const s = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
+    c.width = v.videoWidth * s; c.height = v.videoHeight * s; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', 0.85); stopCamera(); showPreview(url); analyze({ image: url });
+};
+window.scanFromFile = function (e) {
+    const f = e.target.files[0]; if (!f) return; e.target.value = '';
+    const img = new Image();
+    img.onload = () => {
+        const s = Math.min(1, 1280 / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+        c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const url = c.toDataURL('image/jpeg', 0.85); stopCamera(); showPreview(url); analyze({ image: url });
+    };
+    img.src = URL.createObjectURL(f);
+};
+window.scanFromText = function () {
+    const t = $('scan-text').value.trim(); if (!t) { setStatus('Hãy gõ hoặc dán đề bài / đoạn trích trước.', 'err'); return; }
+    stopCamera(); analyze({ text: t });
+};
+function showPreview(url) { const p = $('scan-preview'); p.classList.remove('hidden'); p.innerHTML = `<img src="${url}" class="max-h-64 rounded-xl object-contain mx-auto">`; }
+function setStatus(msg, kind = 'info') {
+    const el = $('scan-status'); if (!el) return;
+    el.className = 'text-xs font-semibold ' + (kind === 'err' ? 'text-rose-600' : kind === 'ok' ? 'text-emerald-700' : 'text-indigo-600');
+    el.innerHTML = msg;
+}
+
+async function analyze({ image, text }) {
+    const key = localStorage.getItem(KEY_STORE);
+    if (!key) {
+        setStatus('Chưa có khóa Gemini API nên AI chưa đọc được ảnh thật. Bấm <b>Cấu hình API Key</b>, hoặc bấm một <b>Ví dụ mẫu</b> bên dưới để xem cách hệ thống hoạt động.', 'err');
+        return;
+    }
+    const hint = $('scan-subject').value;
+    try {
+        setStatus('<i class="fa-solid fa-spinner fa-spin mr-1"></i> AI đang đọc trang SGK và chuẩn bị 3D, hình chiếu, video... (10–30 giây)');
+        const m = await getModels(key);
+        const parts = [{ text: PROMPT + (hint ? `\nGợi ý: nội dung thuộc môn "${hint}".` : '') + (text ? `\n\nVĂN BẢN HỌC SINH NHẬP:\n${text}` : '') }];
+        if (image) parts.push({ inline_data: { mime_type: 'image/jpeg', data: image.split(',')[1] } });
+        let data;
+        try { data = parseJSON(await gemini(key, m.text, parts)); }
+        catch (e) { if (e instanceof SyntaxError) data = parseJSON(await gemini(key, m.text, parts)); else throw e; }
+        setStatus(`✔ Đã phân tích xong (model ${m.text}). Chọn định dạng muốn xem bên dưới.`, 'ok');
+        renderResult(data, { imageModel: m.image });
+    } catch (e) {
+        setStatus('✘ ' + (e instanceof SyntaxError ? 'AI trả kết quả sai định dạng, hãy bấm phân tích lại.' : e.message), 'err');
+    }
+}
+
+// ------------------------------------------------------------------
+// 4. HIỂN THỊ KẾT QUẢ: thẻ tóm tắt + các tab định dạng theo môn
+// ------------------------------------------------------------------
+const MON = { congnghe: 'Công nghệ', toan: 'Toán học', vatly: 'Vật lí', hoahoc: 'Hóa học', sinhhoc: 'Sinh học', nguvan: 'Ngữ văn', lichsu: 'Lịch sử', dialy: 'Địa lí', tienganh: 'Tiếng Anh', gdcd: 'GD Công dân', tinhoc: 'Tin học', gddp: 'GD Địa phương', nghethuat: 'Nghệ thuật', gdtc: 'GD Thể chất', hdtn: 'HĐ Trải nghiệm' };
+let current = null, cleanup = [];
+function disposeAll() { cleanup.forEach(f => { try { f(); } catch (e) { } }); cleanup = []; window.speechSynthesis?.cancel(); }
+
+function renderResult(d, opt = {}) {
+    disposeAll(); current = { d, opt };
+    const tabs = [];
+    if (d.vat_the_3d?.bo_phan?.length) tabs.push(['obj', 'fa-cube', 'Mô hình 3D & bóc tách'], ['proj', 'fa-vector-square', '3 hình chiếu'], ['cut', 'fa-scissors', 'Mặt cắt']);
+    if (d.dung_hinh?.diem?.length) tabs.push(['geo', 'fa-shapes', 'Dựng hình']);
+    if (d.huong_giai) tabs.push(['solve', 'fa-lightbulb', 'Cách giải']);
+    if (d.van_hoc) tabs.push(['lit', 'fa-feather', 'Ý chính & nghệ thuật']);
+    if (d.tran_danh?.giai_doan?.length) tabs.push(['battle', 'fa-chess-rook', 'Sa bàn trận đánh']);
+    if (d.van_hoc?.tac_gia?.ten || d.nhan_vat?.ten) tabs.push(['person', 'fa-user-pen', 'Tác giả / Nhân vật']);
+    if (d.tu_vung?.length) tabs.push(['vocab', 'fa-language', 'Từ vựng & phát âm']);
+    if (d.kich_ban_video?.canh?.length) tabs.push(['video', 'fa-film', 'Video ngắn']);
+    if (d.cau_hoi?.length) tabs.push(['quiz', 'fa-circle-question', 'Câu hỏi ôn tập']);
+    const conf = d.do_tin_cay ?? null;
+    $('scan-result').innerHTML = `
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-bold bg-indigo-600 text-white px-2.5 py-1 rounded-full">${esc(d.ten_mon || MON[d.mon] || 'Môn học')}${d.lop ? ' • Lớp ' + esc(d.lop) : ''}</span>
+          ${conf !== null ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${conf >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">Độ tin cậy AI: ${esc(conf)}%${conf < 80 ? ' — cần GV kiểm tra' : ''}</span>` : ''}
+          ${MON[d.mon] ? `<button onclick="switchTab('${d.mon}')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200">Mở thẻ môn ${esc(MON[d.mon])} →</button>` : ''}
+        </div>
+        <h3 class="text-lg font-extrabold text-slate-900">${esc(d.chu_de || '')}</h3>
+        ${(d.tom_tat || []).length ? `<ul class="text-sm text-slate-700 list-disc pl-5 space-y-1">${d.tom_tat.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        ${(d.kien_thuc_can_biet || []).length ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs"><b class="text-amber-900">Cần biết trước:</b> ${d.kien_thuc_can_biet.map(esc).join(' • ')}</div>` : ''}
+        <div class="flex flex-wrap gap-2 pt-1">${tabs.map(([k, ic, lb]) => `<button data-tab="${k}" onclick="scanShow('${k}')" class="scan-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700"><i class="fa-solid ${ic} mr-1"></i>${lb}</button>`).join('')}</div>
+      </div>
+      <div id="scan-panel" class="mt-4"></div>`;
+    mathify($('scan-result'));
+    if (tabs.length) window.scanShow(tabs[0][0]);
+    $('scan-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+window.scanShow = function (k) {
+    disposeAll();
+    document.querySelectorAll('.scan-tab').forEach(b => b.className = 'scan-tab px-3 py-2 rounded-xl text-xs font-bold ' + (b.dataset.tab === k ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-700'));
+    const P = $('scan-panel'), d = current.d;
+    ({ obj: () => panelObject(P, d.vat_the_3d, false), cut: () => panelObject(P, d.vat_the_3d, true), proj: () => panelProjections(P, d.vat_the_3d),
+       geo: () => panelGeometry(P, d.dung_hinh), solve: () => panelSolve(P, d.huong_giai), lit: () => panelLit(P, d.van_hoc),
+       person: () => panelPerson(P, d.nhan_vat || d.van_hoc?.tac_gia), battle: () => panelBattle(P, d.tran_danh),
+       vocab: () => panelVocab(P, d.tu_vung), video: () => panelVideo(P, d.kich_ban_video, current.opt), quiz: () => panelQuiz(P, d.cau_hoi) })[k]();
+    mathify(P);
+};
+function mathify(el) {
+    if (window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
+}
+function speak(text, lang = 'vi-VN', rate = 1, onend) {
+    const s = window.speechSynthesis; if (!s) { onend && onend(); return; }
+    s.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
+    const v = s.getVoices().find(v => v.lang.replace('_', '-').startsWith(lang.slice(0, 2))); if (v) u.voice = v;
+    if (onend) u.onend = onend; s.speak(u);
+}
+window.scanSpeak = (t, lang) => speak(t, lang || 'vi-VN');
+const card = (title, body, color = 'slate') => `<div class="p-4 rounded-xl bg-${color}-50 border border-${color}-200"><h4 class="font-bold text-${color}-900 text-sm mb-1">${title}</h4><div class="text-sm text-slate-700 leading-relaxed">${body}</div></div>`;
+const list = arr => `<ul class="list-disc pl-5 space-y-1">${(arr || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+
+// ------------------------------------------------------------------
+// 5. MÔ HÌNH 3D: dựng từ khối cơ bản, bóc tách, mặt cắt, chạm xem chức năng
+// ------------------------------------------------------------------
+function buildMesh(p, mat) {
+    const k = p.kich_thuoc || [];
+    let g;
+    switch (p.hinh) {
+        case 'cylinder': g = new THREE.CylinderGeometry(k[0] ?? 0.5, k[1] ?? k[0] ?? 0.5, k[2] ?? 1, 40); break;
+        case 'sphere': g = new THREE.SphereGeometry(k[0] ?? 0.5, 32, 20); break;
+        case 'cone': g = new THREE.ConeGeometry(k[0] ?? 0.5, k[1] ?? 1, 40); break;
+        case 'torus': g = new THREE.TorusGeometry(k[0] ?? 1, k[1] ?? 0.2, 16, 48); break;
+        case 'rod': {
+            const a = new THREE.Vector3(...(p.tu || [0, 0, 0])), b = new THREE.Vector3(...(p.den || [0, 1, 0]));
+            const len = Math.max(a.distanceTo(b), 0.01);
+            g = new THREE.CylinderGeometry(k[0] ?? 0.08, k[0] ?? 0.08, len, 16);
+            const m = new THREE.Mesh(g, mat);
+            m.position.copy(a).add(b).multiplyScalar(0.5);
+            m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+            return m;
+        }
+        default: g = new THREE.BoxGeometry(k[0] ?? 1, k[1] ?? 1, k[2] ?? 1);
+    }
+    const m = new THREE.Mesh(g, mat);
+    m.position.set(...(p.vi_tri || [0, 0, 0]).map(Number));
+    const r = (p.xoay || [0, 0, 0]).map(x => THREE.MathUtils.degToRad(+x || 0)); m.rotation.set(r[0], r[1], r[2]);
+    return m;
+}
+function buildObject(spec, matFn) {
+    const group = new THREE.Group();
+    (spec.bo_phan || []).forEach((p, i) => { const m = buildMesh(p, matFn(p, i)); m.userData = { part: p, index: i }; group.add(m); });
+    const box = new THREE.Box3().setFromObject(group), c = box.getCenter(new THREE.Vector3());
+    group.children.forEach(m => { m.position.sub(c); m.userData.home = m.position.clone(); });
+    const size = box.getSize(new THREE.Vector3()).length() || 1;
+    return { group, size };
+}
+function makeViewer(container, height = 400) {
+    const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(container.clientWidth, height); r.localClippingEnabled = true;
+    container.appendChild(r.domElement); r.domElement.className = 'rounded-xl w-full touch-none';
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0f172a);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.8); dl.position.set(5, 8, 6); scene.add(dl);
+    const cam = new THREE.PerspectiveCamera(40, container.clientWidth / height, 0.01, 500);
+    const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true;
+    let alive = true, hooks = [];
+    const loop = () => { if (!alive) return; hooks.forEach(h => h()); ctl.update(); r.render(scene, cam); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    const onResize = () => { const w = container.clientWidth; r.setSize(w, height); cam.aspect = w / height; cam.updateProjectionMatrix(); };
+    addEventListener('resize', onResize);
+    cleanup.push(() => { alive = false; removeEventListener('resize', onResize); ctl.dispose(); r.dispose(); r.forceContextLoss?.(); });
+    return { r, scene, cam, ctl, onFrame: f => hooks.push(f) };
+}
+function panelObject(P, spec, cutMode) {
+    P.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-slate-900 rounded-2xl p-2"><div id="v3d"></div></div>
+      <div class="space-y-3">
+        ${card(esc(spec.ten || 'Mô hình 3D'), esc(spec.mo_ta || ''), 'indigo')}
+        ${cutMode ? `<div class="p-4 rounded-xl bg-rose-50 border border-rose-200 space-y-2"><b class="text-sm text-rose-900">Mặt phẳng cắt</b>
+            <div class="flex gap-1 text-xs">${['x', 'y', 'z'].map(a => `<button onclick="scanCutAxis('${a}')" class="cut-ax px-3 py-1 rounded-lg bg-white border border-rose-300 font-bold" data-ax="${a}">${{ x: 'Cắt dọc', y: 'Cắt ngang', z: 'Cắt trước-sau' }[a]}</button>`).join('')}</div>
+            <input id="cut-range" type="range" min="-1" max="1" step="0.01" value="0" class="w-full"><p class="text-[11px] text-slate-500">Kéo để di chuyển mặt cắt, xoay mô hình để nhìn vào bên trong.</p></div>`
+        : `<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2"><b class="text-sm text-emerald-900">Bóc tách / lắp ghép</b>
+            <input id="explode-range" type="range" min="0" max="1" step="0.01" value="0" class="w-full">
+            <div class="flex gap-2 text-xs"><button id="rot-btn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Dừng xoay</button><button id="ar-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold">Tải .glb / xem AR</button></div></div>`}
+        <div id="part-info" class="p-4 rounded-xl bg-slate-900 text-amber-300 text-xs">Chạm vào một bộ phận trên mô hình để xem tên và chức năng.</div>
+        <div class="max-h-48 overflow-auto text-xs space-y-1">${(spec.bo_phan || []).map((p, i) => `<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full inline-block" style="background:${esc(p.mau || '#94a3b8')}"></span><b>${esc(p.ten)}</b></div>`).join('')}</div>
+      </div></div>`;
+    const V = makeViewer($('v3d'));
+    const clip = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+    const { group, size } = buildObject(spec, p => new THREE.MeshStandardMaterial({ color: p.mau || '#94a3b8', metalness: 0.15, roughness: 0.55, side: THREE.DoubleSide, clippingPlanes: cutMode ? [clip] : [] }));
+    V.scene.add(group);
+    V.cam.position.set(size * 1.1, size * 0.75, size * 1.5); V.ctl.target.set(0, 0, 0);
+    V.ctl.autoRotate = !cutMode; V.ctl.autoRotateSpeed = 1.5;
+    const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+    let picked = null;
+    V.r.domElement.addEventListener('pointerdown', e => {
+        const rc = V.r.domElement.getBoundingClientRect(); ptr.set((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1);
+        ray.setFromCamera(ptr, V.cam); const hit = ray.intersectObjects(group.children)[0];
+        if (picked) picked.material.emissive?.setHex(0); picked = null;
+        if (hit) { picked = hit.object; picked.material.emissive?.setHex(0x553300); const p = picked.userData.part;
+            $('part-info').innerHTML = `<b class="text-white text-sm">${esc(p.ten)}</b><br>${esc(p.chuc_nang || '')}`; speak(`${p.ten}. ${p.chuc_nang || ''}`); }
+    });
+    if (cutMode) {
+        let axis = 'x'; const half = size / 2;
+        const apply = () => { const v = +$('cut-range').value * half; const n = { x: [-1, 0, 0], y: [0, -1, 0], z: [0, 0, -1] }[axis]; clip.normal.set(...n); clip.constant = v; };
+        window.scanCutAxis = a => { axis = a; document.querySelectorAll('.cut-ax').forEach(b => b.classList.toggle('bg-rose-600', b.dataset.ax === a)); document.querySelectorAll('.cut-ax').forEach(b => b.classList.toggle('text-white', b.dataset.ax === a)); apply(); };
+        $('cut-range').oninput = apply; window.scanCutAxis('x');
+    } else {
+        $('explode-range').oninput = e => { const f = +e.target.value * 1.6; group.children.forEach(m => { const h = m.userData.home; const dir = h.lengthSq() > 1e-6 ? h.clone().normalize() : new THREE.Vector3(0, 1, 0); m.position.copy(h).addScaledVector(dir, f * size * 0.35); }); };
+        $('rot-btn').onclick = () => { V.ctl.autoRotate = !V.ctl.autoRotate; $('rot-btn').innerText = V.ctl.autoRotate ? 'Dừng xoay' : 'Xoay 360°'; };
+        $('ar-btn').onclick = () => exportGLB(group, spec.ten || 'mo_hinh');
+    }
+}
+async function exportGLB(group, name) {
+    const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+    new GLTFExporter().parse(group, glb => {
+        const url = URL.createObjectURL(new Blob([glb], { type: 'model/gltf-binary' }));
+        const m = $('scan-panel');
+        const box = document.createElement('div'); box.className = 'mt-4 bg-slate-900 rounded-2xl p-3';
+        box.innerHTML = `<model-viewer src="${url}" ar ar-modes="webxr scene-viewer quick-look" camera-controls auto-rotate shadow-intensity="1"><button slot="ar-button" class="absolute bottom-3 right-3 px-3 py-2 rounded-lg bg-amber-400 text-slate-900 text-xs font-bold">Xem AR trên bàn học</button></model-viewer>
+          <a href="${url}" download="${name.replace(/\s+/g, '_')}.glb" class="inline-block mt-2 text-xs font-bold text-amber-300 hover:underline">⬇ Tải tệp ${esc(name)}.glb (lưu lên Kho Drive)</a>`;
+        m.appendChild(box);
+    }, err => alert('Không xuất được .glb: ' + err), { binary: true });
+}
+
+// ---------------- 3 HÌNH CHIẾU VUÔNG GÓC (đứng – bằng – cạnh) ----------------
+function panelProjections(P, spec) {
+    P.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+      <div class="text-xs text-slate-600">Phương pháp chiếu góc thứ nhất (TCVN): <b>hình chiếu bằng</b> đặt dưới hình chiếu đứng, <b>hình chiếu cạnh</b> đặt bên phải hình chiếu đứng. Nét liền: cạnh thấy; nét đứt: cạnh khuất.</div>
+      <div class="grid grid-cols-2 gap-3 max-w-3xl">
+        <figure class="border-2 border-slate-800 rounded-lg p-1"><canvas id="pj-front" class="w-full"></canvas><figcaption class="text-center text-xs font-bold">1. Hình chiếu đứng (nhìn từ trước)</figcaption></figure>
+        <figure class="border-2 border-slate-800 rounded-lg p-1"><canvas id="pj-side" class="w-full"></canvas><figcaption class="text-center text-xs font-bold">3. Hình chiếu cạnh (nhìn từ trái)</figcaption></figure>
+        <figure class="border-2 border-slate-800 rounded-lg p-1"><canvas id="pj-top" class="w-full"></canvas><figcaption class="text-center text-xs font-bold">2. Hình chiếu bằng (nhìn từ trên)</figcaption></figure>
+        <div class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600 flex items-center">${esc(spec.ten || '')}: ${esc(spec.mo_ta || '')}</div>
+      </div></div>`;
+    const S = 420, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0xffffff);
+    const { group, size } = buildObject(spec, () => new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 }));
+    scene.add(group);
+    group.children.forEach(m => {
+        const eg = new THREE.EdgesGeometry(m.geometry, 25);
+        const vis = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0x111111 })); vis.renderOrder = 3;
+        const hid = new THREE.LineSegments(eg, new THREE.LineDashedMaterial({ color: 0x555555, dashSize: size * 0.025, gapSize: size * 0.02, depthFunc: THREE.GreaterDepth, depthWrite: false }));
+        hid.computeLineDistances(); hid.renderOrder = 1; m.add(vis, hid);
+    });
+    const box = new THREE.Box3().setFromObject(group), half = Math.max(...box.getSize(new THREE.Vector3()).toArray()) * 0.62 || 1;
+    const cam = new THREE.OrthographicCamera(-half, half, half, -half, size * 1.5, size * 4.5);
+    const views = { 'pj-front': [[0, 0, size * 3], [0, 1, 0]], 'pj-top': [[0, size * 3, 0], [0, 0, -1]], 'pj-side': [[-size * 3, 0, 0], [0, 1, 0]] };
+    group.updateMatrixWorld(true);
+    const lineMats = [new THREE.LineBasicMaterial({ color: 0x111111 }), new THREE.LineDashedMaterial({ color: 0x555555, dashSize: size * 0.025, gapSize: size * 0.02, depthFunc: THREE.GreaterDepth, depthWrite: false })];
+    // đường bao (silhouette) của khối tròn xoay theo từng hướng nhìn
+    function silhouettes(view) {
+        const pts = [];
+        group.children.forEach(m => {
+            const gp = m.geometry.parameters || {}, t = m.geometry.type;
+            const c = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld), q = new THREE.Quaternion(); m.getWorldQuaternion(q);
+            if (t === 'SphereGeometry') {
+                const a = new THREE.Vector3(1, 0, 0); if (Math.abs(a.dot(view)) > 0.9) a.set(0, 1, 0);
+                const u = a.clone().cross(view).normalize(), w = u.clone().cross(view).normalize();
+                for (let i = 0; i < 48; i++) { const f = k => c.clone().addScaledVector(u, Math.cos(k / 48 * Math.PI * 2) * gp.radius).addScaledVector(w, Math.sin(k / 48 * Math.PI * 2) * gp.radius); pts.push(f(i), f(i + 1)); }
+            } else if (t === 'CylinderGeometry' || t === 'ConeGeometry') {
+                const ax = new THREE.Vector3(0, 1, 0).applyQuaternion(q); if (Math.abs(ax.dot(view)) > 0.99) return;
+                const rt = t === 'ConeGeometry' ? 0 : gp.radiusTop, rb = t === 'ConeGeometry' ? gp.radius : gp.radiusBottom, h = gp.height;
+                const pp = ax.clone().cross(view).normalize();
+                for (const sgn of [1, -1]) pts.push(c.clone().addScaledVector(ax, -h / 2).addScaledVector(pp, sgn * rb), c.clone().addScaledVector(ax, h / 2).addScaledVector(pp, sgn * rt));
+            }
+        });
+        const g = new THREE.BufferGeometry().setFromPoints(pts); const out = new THREE.Group();
+        const v1 = new THREE.LineSegments(g, lineMats[0]); v1.renderOrder = 3; const h1 = new THREE.LineSegments(g, lineMats[1]); h1.computeLineDistances(); h1.renderOrder = 1;
+        out.add(v1, h1); return out;
+    }
+    for (const [id, [pos, up]] of Object.entries(views)) {
+        cam.position.set(...pos); cam.up.set(...up); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+        const sil = silhouettes(new THREE.Vector3(...pos).normalize()); scene.add(sil);
+        r.render(scene, cam); scene.remove(sil);
+        const c = $(id); c.width = S; c.height = S; c.getContext('2d').drawImage(r.domElement, 0, 0);
+    }
+    r.dispose(); r.forceContextLoss?.();
+}
+
+// ---------------- DỰNG HÌNH (Toán) ----------------
+function labelSprite(text, color = '#fde047') {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    g.font = 'bold 72px Be Vietnam Pro, Arial'; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 64);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); return s;
+}
+function panelGeometry(P, g) {
+    P.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-slate-900 rounded-2xl p-2"><div id="vgeo"></div></div>
+      <div class="space-y-3"><div class="flex gap-2"><button id="geo-step" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">▶ Dựng từng bước</button><button id="geo-all" class="px-3 py-2 rounded-lg bg-slate-200 text-xs font-bold">Hiện toàn bộ</button></div>
+        <ol id="geo-steps" class="text-sm text-slate-700 list-decimal pl-5 space-y-1">${(g.thu_tu_dung || []).map(s => `<li class="opacity-40">${esc(s)}</li>`).join('')}</ol>
+        <p class="text-[11px] text-slate-500">Kéo để xoay hình; nét đứt là cạnh khuất.</p></div></div>`;
+    const V = makeViewer($('vgeo'), 400); V.scene.background = new THREE.Color(0x0b1220);
+    const pts = {}; (g.diem || []).forEach(p => pts[p.ten] = new THREE.Vector3(...(p.toa_do || [0, 0, 0]).map(Number).concat([0, 0, 0]).slice(0, 3)));
+    const all = Object.values(pts); const c = new THREE.Box3().setFromPoints(all).getCenter(new THREE.Vector3()); all.forEach(v => v.sub(c));
+    const size = new THREE.Box3().setFromPoints(all).getSize(new THREE.Vector3()).length() || 5;
+    for (const [n, v] of Object.entries(pts)) {
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(size * 0.012, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfde047 })); dot.position.copy(v); V.scene.add(dot);
+        const s = labelSprite(n); s.position.copy(v).add(v.clone().normalize().multiplyScalar(size * 0.06)); s.scale.setScalar(size * 0.09); V.scene.add(s);
+    }
+    const dashed = new Set((g.net_dut || []).map(e => e.join('-')));
+    const edges = [...(g.canh || []), ...(g.net_dut || []).filter(e => !(g.canh || []).some(c => c.join('-') === e.join('-')))].filter(e => pts[e[0]] && pts[e[1]]).map(e => {
+        const isD = dashed.has(e.join('-')) || dashed.has([...e].reverse().join('-'));
+        const geo = new THREE.BufferGeometry().setFromPoints([pts[e[0]], pts[e[1]]]);
+        const line = new THREE.Line(geo, isD ? new THREE.LineDashedMaterial({ color: 0x93c5fd, dashSize: size * 0.03, gapSize: size * 0.02 }) : new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+        if (isD) line.computeLineDistances(); line.visible = false; V.scene.add(line); return line;
+    });
+    if (g.loai === '2d') V.cam.position.set(0, 0, size * 1.6); else V.cam.position.set(size * 0.9, size * 0.6, size * 1.3);
+    let k = 0; const steps = [...document.querySelectorAll('#geo-steps li')];
+    const show = n => { edges.forEach((l, i) => l.visible = i < n); steps.forEach((li, i) => li.classList.toggle('opacity-40', i >= Math.ceil(n / Math.max(1, edges.length) * steps.length))); };
+    $('geo-step').onclick = () => { k = Math.min(edges.length, k + 1); show(k); if (k >= edges.length) k = 0; };
+    $('geo-all').onclick = () => { k = edges.length; show(k); };
+    show(0); let t = 0; const timer = setInterval(() => { if (t < edges.length) show(++t); else clearInterval(timer); }, 450); cleanup.push(() => clearInterval(timer));
+}
+
+// ---------------- CÁCH GIẢI ----------------
+function panelSolve(P, h) {
+    P.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      ${card('Đề bài', esc(h.de_bai || '(xem ảnh)'), 'indigo')}${card('Phân tích – hướng suy nghĩ', esc(h.phan_tich || ''), 'amber')}
+      <div class="lg:col-span-2 p-4 rounded-xl bg-white border border-slate-200 space-y-2"><div class="flex items-center justify-between"><b class="text-sm">Các bước giải</b><button id="solve-next" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Xem bước tiếp theo</button></div>
+        <ol class="list-decimal pl-5 text-sm space-y-2">${(h.buoc || []).map((b, i) => `<li class="solve-step ${i ? 'hidden' : ''}">${esc(b)}</li>`).join('')}</ol>
+        <div id="solve-ans" class="hidden p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm"><b>Đáp số:</b> ${esc(h.dap_so || '')}</div>
+        ${h.luu_y ? `<div class="text-xs text-rose-700"><b>Lưu ý:</b> ${esc(h.luu_y)}</div>` : ''}</div></div>`;
+    $('solve-next').onclick = () => { const hid = P.querySelector('.solve-step.hidden'); if (hid) hid.classList.remove('hidden'); else $('solve-ans').classList.remove('hidden'); };
+}
+
+// ---------------- NGỮ VĂN ----------------
+function panelLit(P, v) {
+    const read = [...(v.y_chinh || []), ...(v.diem_noi_bat || [])].join('. ');
+    P.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      ${card('Ý chính' + (v.the_loai ? ' — ' + esc(v.the_loai) : ''), list(v.y_chinh), 'pink')}
+      ${card('Điểm nổi bật', list(v.diem_noi_bat), 'amber')}
+      <div class="lg:col-span-2 p-4 rounded-xl bg-white border border-slate-200"><b class="text-sm">Biện pháp nghệ thuật</b>
+        <table class="w-full text-xs mt-2"><tr class="bg-slate-100"><th class="p-2 text-left">Biện pháp</th><th class="p-2 text-left">Ví dụ</th><th class="p-2 text-left">Tác dụng</th></tr>
+        ${(v.bien_phap_tu_tu || []).map(b => `<tr class="border-t"><td class="p-2 font-bold">${esc(b.bien_phap)}</td><td class="p-2 italic">${esc(b.vi_du)}</td><td class="p-2">${esc(b.tac_dung)}</td></tr>`).join('')}</table></div>
+      <button onclick="scanSpeak(${esc(JSON.stringify(read))})" class="px-4 py-2 rounded-lg bg-pink-600 text-white text-xs font-bold w-max"><i class="fa-solid fa-volume-high mr-1"></i> Nghe AI đọc ý chính</button></div>`;
+}
+function panelPerson(P, p) {
+    const t = `${p.ten}. ${p.cuoc_doi || ''} ${p.su_nghiep || ''} ${p.dieu_thu_vi || ''}`;
+    P.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="p-5 rounded-2xl bg-gradient-to-br from-indigo-900 to-purple-900 text-white flex flex-col items-center justify-center text-center gap-2"><div class="w-24 h-24 rounded-full bg-white/15 flex items-center justify-center text-4xl"><i class="fa-solid fa-user-pen"></i></div><h3 class="text-xl font-extrabold">${esc(p.ten)}</h3>
+        <button onclick="scanSpeak(${esc(JSON.stringify(t))})" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-900 text-xs font-bold"><i class="fa-solid fa-volume-high mr-1"></i> Nghe kể chuyện</button></div>
+      ${card('Cuộc đời', esc(p.cuoc_doi), 'indigo')}${card('Sự nghiệp', esc(p.su_nghiep), 'emerald')}
+      <div class="md:col-span-3">${card('💡 Điều thú vị', esc(p.dieu_thu_vi), 'amber')}</div></div>`;
+}
+
+// ---------------- SA BÀN TRẬN ĐÁNH (Lịch sử) ----------------
+function panelBattle(P, b) {
+    P.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-slate-900 rounded-2xl p-2"><canvas id="battle-cv" class="w-full rounded-xl"></canvas></div>
+      <div class="space-y-3"><h3 class="font-extrabold">${esc(b.ten)} <span class="text-xs text-slate-500">${esc(b.thoi_gian || '')}</span></h3>
+        <div class="flex flex-wrap gap-1">${b.giai_doan.map((g, i) => `<button onclick="battleGo(${i})" class="bt-ph px-2.5 py-1 rounded-lg bg-slate-200 text-xs font-bold">${i + 1}</button>`).join('')}<button id="bt-play" class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-bold">▶ Tự chạy</button></div>
+        <div id="bt-desc" class="p-3 rounded-xl bg-red-50 border border-red-200 text-sm"></div>
+        <div class="text-xs flex gap-3"><span><span class="inline-block w-3 h-3 rounded-full bg-amber-400"></span> Quân ta</span><span><span class="inline-block w-3 h-3 rounded-full bg-red-600"></span> Quân địch</span></div>
+        ${b.y_nghia ? card('Ý nghĩa', esc(b.y_nghia), 'amber') : ''}</div></div>`;
+    const cv = $('battle-cv'), W = 960, H = 600; cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    const X = v => v / 100 * W, Y = v => v / 100 * H;
+    const terrainColor = { bien: '#1d4ed8', song: '#3b82f6', nui: '#4d7c0f', thanh: '#78350f', rung: '#166534', coc: '#292524' };
+    let ph = 0, from = 0, t0 = performance.now(), alive = true, auto = null;
+    const pos = (i, id) => (b.giai_doan[i].don_vi || []).find(u => u.id === id);
+    function draw(now) {
+        if (!alive) return;
+        const k = Math.min(1, (now - t0) / 1600), e = k * k * (3 - 2 * k);
+        g.fillStyle = '#a3b18a'; g.fillRect(0, 0, W, H);
+        (b.dia_hinh || []).forEach(t => {
+            g.fillStyle = terrainColor[t.loai] || '#64748b';
+            if (t.loai === 'coc') { for (let i = 0; i < 40; i++) { const px = X(t.x) + (i % 8) / 8 * X(t.w), py = Y(t.y) + Math.floor(i / 8) / 5 * Y(t.h); g.beginPath(); g.moveTo(px, py - 10); g.lineTo(px - 5, py + 6); g.lineTo(px + 5, py + 6); g.fill(); } }
+            else if (t.loai === 'nui') { g.beginPath(); g.moveTo(X(t.x), Y(t.y + t.h)); g.lineTo(X(t.x + t.w / 2), Y(t.y)); g.lineTo(X(t.x + t.w), Y(t.y + t.h)); g.fill(); }
+            else g.fillRect(X(t.x), Y(t.y), X(t.w), Y(t.h));
+            if (t.nhan) { g.fillStyle = '#fff'; g.font = 'bold 18px Arial'; g.fillText(t.nhan, X(t.x) + 6, Y(t.y) + 22); }
+        });
+        const cur = b.giai_doan[ph];
+        (cur.mui_ten || []).forEach(a => {
+            const [x1, y1, x2, y2] = [X(a.tu[0]), Y(a.tu[1]), X(a.tu[0] + (a.den[0] - a.tu[0]) * e), Y(a.tu[1] + (a.den[1] - a.tu[1]) * e)];
+            g.strokeStyle = a.phe === 'ta' ? '#facc15' : '#dc2626'; g.fillStyle = g.strokeStyle; g.lineWidth = 6; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+            const ang = Math.atan2(y2 - y1, x2 - x1); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - 18 * Math.cos(ang - 0.45), y2 - 18 * Math.sin(ang - 0.45)); g.lineTo(x2 - 18 * Math.cos(ang + 0.45), y2 - 18 * Math.sin(ang + 0.45)); g.fill();
+        });
+        (cur.don_vi || []).forEach(u => {
+            const p0 = pos(from, u.id) || u; const x = X(p0.x + (u.x - p0.x) * e), y = Y(p0.y + (u.y - p0.y) * e);
+            g.fillStyle = u.phe === 'ta' ? '#facc15' : '#dc2626'; g.strokeStyle = '#111'; g.lineWidth = 2;
+            g.beginPath(); g.ellipse(x, y, 22, 11, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+            g.fillStyle = '#111'; g.font = 'bold 15px Arial'; g.fillText(u.nhan || '', x + 26, y + 5);
+        });
+        g.fillStyle = 'rgba(15,23,42,.75)'; g.fillRect(0, H - 46, W, 46); g.fillStyle = '#fde68a'; g.font = 'bold 22px Arial'; g.fillText(`Giai đoạn ${ph + 1}: ${cur.tieu_de}`, 16, H - 16);
+        requestAnimationFrame(draw);
+    }
+    window.battleGo = i => {
+        from = ph; ph = i; t0 = performance.now();
+        document.querySelectorAll('.bt-ph').forEach((x, j) => x.className = 'bt-ph px-2.5 py-1 rounded-lg text-xs font-bold ' + (j === i ? 'bg-red-600 text-white' : 'bg-slate-200'));
+        $('bt-desc').innerHTML = `<b>${esc(b.giai_doan[i].tieu_de)}</b><br>${esc(b.giai_doan[i].mo_ta)}`;
+    };
+    $('bt-play').onclick = () => {
+        clearTimeout(auto); let i = 0;
+        const next = () => { battleGo(i); speak(b.giai_doan[i].tieu_de + '. ' + b.giai_doan[i].mo_ta, 'vi-VN', 1, () => { i++; if (i < b.giai_doan.length && alive) auto = setTimeout(next, 600); }); };
+        next();
+    };
+    battleGo(0); from = 0; requestAnimationFrame(draw);
+    cleanup.push(() => { alive = false; clearTimeout(auto); });
+}
+
+// ---------------- TIẾNG ANH ----------------
+function panelVocab(P, v) {
+    P.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 overflow-auto"><table class="w-full text-sm"><tr class="bg-emerald-50 text-emerald-900"><th class="p-2 text-left">Từ</th><th class="p-2 text-left">Phiên âm</th><th class="p-2 text-left">Nghĩa</th><th class="p-2 text-left">Ví dụ</th><th class="p-2">Nghe</th></tr>
+      ${v.map(w => `<tr class="border-t"><td class="p-2 font-bold">${esc(w.tu)} <span class="text-[10px] text-slate-500">${esc(w.tu_loai || '')}</span></td><td class="p-2 font-mono text-xs">${esc(w.phien_am)}</td><td class="p-2">${esc(w.nghia)}</td><td class="p-2 italic text-xs">${esc(w.vi_du)}</td>
+      <td class="p-2 whitespace-nowrap"><button onclick="scanSpeak(${esc(JSON.stringify(w.tu))},'en-US')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold">US</button> <button onclick="scanSpeak(${esc(JSON.stringify(w.tu))},'en-GB')" class="px-2 py-1 rounded bg-indigo-600 text-white text-[10px] font-bold">UK</button></td></tr>`).join('')}</table></div>`;
+}
+
+// ---------------- VIDEO NGẮN: kịch bản → hoạt cảnh + lời đọc (+ ảnh AI nếu khóa hỗ trợ) ----------------
+function panelVideo(P, kb, opt) {
+    const scenes = kb.canh || [];
+    const promptAll = `Video giáo dục 15–30 giây, phong cách hoạt hình 3D tươi sáng cho học sinh THCS Việt Nam: "${kb.tieu_de || ''}". ` + scenes.map((s, i) => `Cảnh ${i + 1}: ${s.mo_ta_hinh}`).join(' ');
+    P.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-black rounded-2xl p-2"><canvas id="vid-cv" class="w-full rounded-xl"></canvas></div>
+      <div class="space-y-3"><h3 class="font-extrabold">${esc(kb.tieu_de || 'Video ngắn')}</h3>
+        <div class="flex flex-wrap gap-2"><button id="vid-play" class="px-3 py-2 rounded-lg bg-red-600 text-white text-xs font-bold">▶ Phát video (có lời đọc)</button>
+          ${opt.imageModel ? `<button id="vid-img" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">🎨 AI vẽ ảnh cho từng cảnh</button>` : ''}
+          <button id="vid-copy" class="px-3 py-2 rounded-lg bg-slate-200 text-xs font-bold">Sao chép prompt làm video thật (Veo/Flow)</button></div>
+        <div id="vid-note" class="text-[11px] text-slate-500">${opt.imageModel ? '' : 'Khóa API hiện tại chưa có model tạo ảnh: video dùng hoạt cảnh minh họa. '}Lời đọc dùng giọng tiếng Việt của trình duyệt.</div>
+        <ol class="text-xs space-y-1 list-decimal pl-5">${scenes.map(s => `<li>${esc(s.bieu_tuong || '')} ${esc(s.loi_dan)}</li>`).join('')}</ol></div></div>`;
+    const cv = $('vid-cv'), W = 1280, H = 720; cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    const imgs = []; let idx = 0, t0 = performance.now(), alive = true, playing = false;
+    const hues = [210, 25, 160, 280, 340, 45];
+    function wrap(text, maxW) { const words = String(text).split(' '); const lines = []; let l = ''; words.forEach(w => { const tt = l ? l + ' ' + w : w; if (g.measureText(tt).width > maxW && l) { lines.push(l); l = w; } else l = tt; }); if (l) lines.push(l); return lines; }
+    function draw(now) {
+        if (!alive) return; const s = scenes[idx] || {}; const k = (now - t0) / 1000;
+        const zoom = 1 + Math.min(k, 8) * 0.02;
+        if (imgs[idx]) { const im = imgs[idx]; const sc = Math.max(W / im.width, H / im.height) * zoom; g.drawImage(im, (W - im.width * sc) / 2, (H - im.height * sc) / 2, im.width * sc, im.height * sc); }
+        else {
+            const h = hues[idx % hues.length]; const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, `hsl(${h},70%,25%)`); gr.addColorStop(1, `hsl(${(h + 40) % 360},75%,55%)`); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+            for (let i = 0; i < 18; i++) { g.fillStyle = `hsla(${h + i * 9},90%,80%,.08)`; g.beginPath(); g.arc((i * 211 + k * 30 * (i % 3 + 1)) % (W + 200) - 100, (i * 137) % H, 40 + (i % 5) * 25, 0, 7); g.fill(); }
+            g.save(); g.translate(W / 2, H / 2 - 70); g.scale(zoom, zoom); g.font = '200px "Segoe UI Emoji", "Apple Color Emoji", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s.bieu_tuong || '🎬', 0, Math.sin(k * 2) * 10); g.restore();
+            g.fillStyle = 'rgba(255,255,255,.85)'; g.font = 'italic 24px Arial'; g.textAlign = 'center'; wrap(s.mo_ta_hinh || '', W - 260).slice(0, 2).forEach((l, i) => g.fillText(l, W / 2, H / 2 + 90 + i * 30)); g.textAlign = 'left';
+        }
+        g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, H - 130, W, 130); g.fillStyle = '#fff'; g.font = 'bold 32px Arial';
+        wrap(s.loi_dan || '', W - 80).slice(0, 3).forEach((l, i) => g.fillText(l, 40, H - 82 + i * 40));
+        g.fillStyle = '#fbbf24'; g.font = 'bold 20px Arial'; g.fillText(`${kb.tieu_de || ''}  •  Cảnh ${idx + 1}/${scenes.length}`, 24, 36);
+        requestAnimationFrame(draw);
+    }
+    const go = i => { idx = i; t0 = performance.now(); };
+    $('vid-play').onclick = () => {
+        playing = true; go(0);
+        const next = () => { if (!alive || !playing) return; const durMs = 4500; let done = false;
+            const adv = () => { if (done) return; done = true; if (idx < scenes.length - 1) { go(idx + 1); next(); } else playing = false; };
+            speak(scenes[idx].loi_dan, 'vi-VN', 1, () => setTimeout(adv, 400)); setTimeout(() => { if (!speechSynthesis.speaking) adv(); }, durMs + 6000); };
+        next();
+    };
+    $('vid-copy').onclick = () => navigator.clipboard.writeText(promptAll).then(() => $('vid-note').innerText = 'Đã sao chép prompt. Dán vào Google Flow / Veo để tạo video thật.');
+    if (opt.imageModel) $('vid-img').onclick = async () => {
+        const key = localStorage.getItem(KEY_STORE); $('vid-note').innerText = 'AI đang vẽ ảnh từng cảnh...';
+        try {
+            for (let i = 0; i < scenes.length; i++) {
+                const r = await fetch(`${API}/models/${opt.imageModel}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: 'Vẽ ảnh minh họa giáo dục khổ ngang 16:9, phong cách hoạt hình 3D tươi sáng, không có chữ: ' + scenes[i].mo_ta_hinh }] }], generationConfig: { responseModalities: ['IMAGE', 'TEXT'] } }) });
+                const j = await r.json(); if (!r.ok) throw new Error(friendlyError(r.status, j?.error?.message));
+                const part = (j.candidates?.[0]?.content?.parts || []).find(p => p.inlineData || p.inline_data); const d = part?.inlineData || part?.inline_data;
+                if (d) { const im = new Image(); im.src = `data:${d.mimeType || d.mime_type};base64,${d.data}`; await im.decode(); imgs[i] = im; go(i); }
+                $('vid-note').innerText = `Đã vẽ ${i + 1}/${scenes.length} cảnh.`;
+            }
+        } catch (e) { $('vid-note').innerText = 'Không tạo được ảnh: ' + e.message + ' — video vẫn phát bằng hoạt cảnh minh họa.'; }
+    };
+    requestAnimationFrame(draw);
+    cleanup.push(() => { alive = false; playing = false; });
+}
+
+// ---------------- CÂU HỎI ÔN TẬP ----------------
+function panelQuiz(P, qs) {
+    P.innerHTML = `<div class="space-y-3">${qs.map((q, i) => `<div class="p-4 rounded-xl bg-white border border-slate-200"><b class="text-sm">Câu ${i + 1}. ${esc(q.hoi)}</b>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">${(q.lua_chon || []).map((c, j) => `<button onclick="scanAnswer(${i},${j})" class="qz-${i} p-2 rounded-lg border border-slate-300 text-left text-sm hover:bg-slate-50">${'ABCD'[j]}. ${esc(c)}</button>`).join('')}</div>
+      <div id="qz-fb-${i}" class="text-xs mt-2"></div></div>`).join('')}</div>`;
+    window.scanAnswer = (i, j) => {
+        const q = qs[i], ok = +q.dap_an === j;
+        document.querySelectorAll('.qz-' + i).forEach((b, k) => { b.classList.toggle('bg-emerald-100', k === +q.dap_an); b.classList.toggle('bg-rose-100', k === j && !ok); });
+        $('qz-fb-' + i).innerHTML = (ok ? '<b class="text-emerald-700">✔ Chính xác!</b> ' : '<b class="text-rose-700">✘ Chưa đúng.</b> ') + esc(q.giai_thich || ''); mathify($('qz-fb-' + i));
+    };
+}
+
+// ------------------------------------------------------------------
+// 6. VÍ DỤ MẪU (chạy không cần khóa API) — để trình diễn & kiểm thử
+// ------------------------------------------------------------------
+const DEMOS = {
+  congnghe: { mon: 'congnghe', ten_mon: 'Công nghệ', lop: '8', chu_de: 'Bản vẽ kĩ thuật — Gối đỡ trục', do_tin_cay: 95,
+    tom_tat: ['Gối đỡ gồm đế, thân đỡ và ổ trục.', 'Hình chiếu đứng, bằng, cạnh thể hiện hình dạng từ 3 hướng.', 'Lỗ trục và lỗ bắt bulông thể hiện bằng nét đứt khi bị khuất.'],
+    kien_thuc_can_biet: ['Các mặt phẳng hình chiếu', 'Nét liền đậm – nét đứt', 'Vị trí các hình chiếu trên bản vẽ'],
+    vat_the_3d: { ten: 'Gối đỡ trục', mo_ta: 'Chi tiết đỡ trục quay trong máy, gồm đế, thân và ổ trục có lỗ.', bo_phan: [
+      { ten: 'Đế', chuc_nang: 'Bắt chặt gối đỡ xuống thân máy bằng bulông.', hinh: 'box', kich_thuoc: [6, 0.8, 3], vi_tri: [0, 0.4, 0], mau: '#64748b' },
+      { ten: 'Thân đỡ', chuc_nang: 'Nâng ổ trục lên đúng độ cao của trục.', hinh: 'box', kich_thuoc: [2.6, 2.4, 2.2], vi_tri: [0, 2, 0], mau: '#94a3b8' },
+      { ten: 'Ổ trục', chuc_nang: 'Giữ trục quay trơn, đồng tâm.', hinh: 'cylinder', kich_thuoc: [1.5, 1.5, 2.2], vi_tri: [0, 3.4, 0], xoay: [90, 0, 0], mau: '#cbd5e1' },
+      { ten: 'Trục', chuc_nang: 'Truyền chuyển động quay.', hinh: 'cylinder', kich_thuoc: [0.7, 0.7, 4], vi_tri: [0, 3.4, 0], xoay: [90, 0, 0], mau: '#f59e0b' },
+      { ten: 'Bulông trái', chuc_nang: 'Kẹp chặt đế vào bệ máy.', hinh: 'cylinder', kich_thuoc: [0.3, 0.3, 1.4], vi_tri: [-2.3, 0.7, 0], mau: '#1e293b' },
+      { ten: 'Bulông phải', chuc_nang: 'Kẹp chặt đế vào bệ máy.', hinh: 'cylinder', kich_thuoc: [0.3, 0.3, 1.4], vi_tri: [2.3, 0.7, 0], mau: '#1e293b' } ] },
+    kich_ban_video: { tieu_de: 'Gối đỡ trục hoạt động thế nào?', canh: [
+      { bieu_tuong: '⚙️', loi_dan: 'Trong máy móc, trục quay cần được đỡ chắc chắn.', mo_ta_hinh: 'Trục thép quay trong xưởng cơ khí' },
+      { bieu_tuong: '🔩', loi_dan: 'Đế gối đỡ được bắt chặt xuống bệ máy bằng bulông.', mo_ta_hinh: 'Cận cảnh bulông siết đế gối đỡ' },
+      { bieu_tuong: '📐', loi_dan: 'Nhìn từ trước, từ trên và từ trái ta có ba hình chiếu.', mo_ta_hinh: 'Ba mũi tên chiếu lên ba mặt phẳng' },
+      { bieu_tuong: '✅', loi_dan: 'Đọc đúng bản vẽ giúp chế tạo chi tiết chính xác.', mo_ta_hinh: 'Kĩ sư đối chiếu bản vẽ với sản phẩm' } ] },
+    cau_hoi: [{ hoi: 'Hình chiếu bằng nằm ở vị trí nào so với hình chiếu đứng?', lua_chon: ['Bên phải', 'Bên dưới', 'Bên trái', 'Bên trên'], dap_an: 1, giai_thich: 'Theo TCVN, hình chiếu bằng đặt dưới hình chiếu đứng.' },
+      { hoi: 'Cạnh khuất được vẽ bằng nét gì?', lua_chon: ['Nét liền đậm', 'Nét đứt', 'Nét chấm gạch', 'Nét liền mảnh'], dap_an: 1, giai_thich: 'Cạnh khuất thể hiện bằng nét đứt.' },
+      { hoi: 'Hình chiếu cạnh có hướng chiếu từ đâu?', lua_chon: ['Từ trước tới', 'Từ trên xuống', 'Từ trái sang', 'Từ sau tới'], dap_an: 2, giai_thich: 'Hình chiếu cạnh có hướng chiếu từ trái sang.' }] },
+  toan: { mon: 'toan', ten_mon: 'Toán học', lop: '8', chu_de: 'Hình chóp tứ giác đều', do_tin_cay: 96,
+    tom_tat: ['Đáy là hình vuông, các cạnh bên bằng nhau.', 'Chân đường cao trùng tâm đáy.', '$S_{xq} = p \\cdot d$, $V = \\frac{1}{3} S \\cdot h$.'],
+    kien_thuc_can_biet: ['Định lí Pythagore', 'Diện tích hình vuông', 'Trung đoạn là đường cao mặt bên'],
+    dung_hinh: { loai: '3d', diem: [{ ten: 'A', toa_do: [-3, 0, 3] }, { ten: 'B', toa_do: [3, 0, 3] }, { ten: 'C', toa_do: [3, 0, -3] }, { ten: 'D', toa_do: [-3, 0, -3] }, { ten: 'S', toa_do: [0, 4, 0] }, { ten: 'O', toa_do: [0, 0, 0] }, { ten: 'M', toa_do: [0, 0, 3] }],
+      canh: [['A', 'B'], ['B', 'C'], ['S', 'A'], ['S', 'B'], ['S', 'C'], ['S', 'M']], net_dut: [['C', 'D'], ['D', 'A'], ['S', 'D'], ['S', 'O'], ['O', 'M']],
+      thu_tu_dung: ['Vẽ đáy ABCD là hình vuông cạnh 6 cm', 'Xác định tâm O của đáy', 'Dựng đường cao SO = 4 cm', 'Nối S với các đỉnh A, B, C, D', 'Vẽ trung đoạn SM (M là trung điểm AB)'] },
+    huong_giai: { de_bai: 'Hình chóp tứ giác đều S.ABCD có cạnh đáy 6 cm, chiều cao 4 cm. Tính diện tích xung quanh và thể tích.', phan_tich: 'Cần trung đoạn $d = SM$. Tam giác SOM vuông tại O với $OM = 3$ cm.',
+      buoc: ['Tính $OM = \\frac{6}{2} = 3$ cm.', 'Trong tam giác vuông SOM: $SM = \\sqrt{4^2 + 3^2} = 5$ cm.', 'Nửa chu vi đáy $p = \\frac{4 \\cdot 6}{2} = 12$ cm, nên $S_{xq} = p \\cdot d = 12 \\cdot 5 = 60$ cm².', '$V = \\frac{1}{3} \\cdot 6^2 \\cdot 4 = 48$ cm³.'],
+      dap_so: '$S_{xq} = 60$ cm²; $V = 48$ cm³', luu_y: 'Không nhầm trung đoạn SM với cạnh bên SA.' },
+    kich_ban_video: { tieu_de: 'Dựng hình chóp tứ giác đều', canh: [
+      { bieu_tuong: '⬜', loi_dan: 'Bắt đầu từ đáy là một hình vuông.', mo_ta_hinh: 'Hình vuông ABCD hiện ra trên mặt phẳng' },
+      { bieu_tuong: '📍', loi_dan: 'Từ tâm O, dựng đường cao SO vuông góc với đáy.', mo_ta_hinh: 'Đoạn thẳng mọc lên từ tâm hình vuông' },
+      { bieu_tuong: '🔺', loi_dan: 'Nối đỉnh S với bốn đỉnh của đáy, ta được hình chóp.', mo_ta_hinh: 'Bốn mặt bên tam giác cân xuất hiện' },
+      { bieu_tuong: '🧮', loi_dan: 'Diện tích xung quanh bằng nửa chu vi đáy nhân trung đoạn.', mo_ta_hinh: 'Công thức hiện trên bảng đen' } ] },
+    cau_hoi: [{ hoi: 'Đáy của hình chóp tứ giác đều là hình gì?', lua_chon: ['Hình chữ nhật', 'Hình vuông', 'Hình thoi', 'Hình thang'], dap_an: 1, giai_thich: 'Đáy là hình vuông.' },
+      { hoi: 'Công thức thể tích hình chóp đều?', lua_chon: ['$V = S h$', '$V = \\frac{1}{2} S h$', '$V = \\frac{1}{3} S h$', '$V = 3 S h$'], dap_an: 2, giai_thich: '$V = \\frac{1}{3} S \\cdot h$.' },
+      { hoi: 'Trung đoạn của hình chóp đều là gì?', lua_chon: ['Cạnh bên', 'Đường cao của hình chóp', 'Đường cao vẽ từ đỉnh của mặt bên', 'Đường chéo đáy'], dap_an: 2, giai_thich: 'Trung đoạn là đường cao kẻ từ đỉnh S của mỗi mặt bên.' }] },
+  nguvan: { mon: 'nguvan', ten_mon: 'Ngữ văn', lop: '7', chu_de: 'Qua Đèo Ngang — Bà Huyện Thanh Quan', do_tin_cay: 97,
+    tom_tat: ['Cảnh Đèo Ngang lúc chiều tà hoang sơ, vắng lặng.', 'Nỗi nhớ nước thương nhà da diết.', 'Nỗi cô đơn của nhà thơ trước thiên nhiên rộng lớn.'],
+    kien_thuc_can_biet: ['Thể thơ thất ngôn bát cú Đường luật', 'Bố cục đề – thực – luận – kết', 'Tả cảnh ngụ tình'],
+    van_hoc: { the_loai: 'Thất ngôn bát cú Đường luật', y_chinh: ['Hai câu đề: cảnh đèo lúc xế tà, cỏ cây chen đá, lá chen hoa.', 'Hai câu thực: con người thưa thớt — tiều vài chú, chợ mấy nhà.', 'Hai câu luận: tiếng chim quốc, chim đa đa gợi nỗi nhớ nước, thương nhà.', 'Hai câu kết: trời, non, nước bao la mà nhà thơ một mình cô đơn.'],
+      diem_noi_bat: ['Ngôn ngữ trang nhã, giàu tính ước lệ.', 'Phép đối chỉnh ở hai cặp câu thực và luận.', 'Kết bằng cụm "ta với ta" diễn tả nỗi cô đơn tuyệt đối.'],
+      bien_phap_tu_tu: [{ bien_phap: 'Đảo ngữ', vi_du: 'Lom khom dưới núi, tiều vài chú', tac_dung: 'Nhấn mạnh dáng nhỏ bé, thưa thớt của con người.' },
+        { bien_phap: 'Từ láy', vi_du: 'lom khom, lác đác', tac_dung: 'Gợi hình ảnh sự sống ít ỏi, hiu hắt.' },
+        { bien_phap: 'Chơi chữ (đồng âm)', vi_du: 'con quốc quốc, cái gia gia', tac_dung: 'Tiếng chim gợi "quốc" (nước), "gia" (nhà).' }],
+      tac_gia: { ten: 'Bà Huyện Thanh Quan', cuoc_doi: 'Tên thật Nguyễn Thị Hinh, người phường Nghi Tàm, gần Hồ Tây (Hà Nội), sống ở thế kỉ XIX. Chồng bà làm tri huyện Thanh Quan nên người đời gọi là Bà Huyện Thanh Quan.', su_nghiep: 'Là nữ sĩ tài danh; thơ còn lại không nhiều, tiêu biểu: Qua Đèo Ngang, Chiều hôm nhớ nhà, Thăng Long thành hoài cổ.', dieu_thu_vi: 'Bà từng được vua Minh Mạng mời vào cung làm Cung trung giáo tập để dạy học cho công chúa và cung nữ.' } },
+    kich_ban_video: { tieu_de: 'Qua Đèo Ngang', canh: [
+      { bieu_tuong: '🌄', loi_dan: 'Bước tới Đèo Ngang, bóng xế tà.', mo_ta_hinh: 'Đèo núi lúc hoàng hôn, nắng vàng nhạt' },
+      { bieu_tuong: '🌿', loi_dan: 'Cỏ cây chen đá, lá chen hoa.', mo_ta_hinh: 'Cỏ cây mọc chen giữa đá núi' },
+      { bieu_tuong: '🛖', loi_dan: 'Lom khom dưới núi, tiều vài chú. Lác đác bên sông, chợ mấy nhà.', mo_ta_hinh: 'Vài tiều phu dưới chân núi, vài mái nhà bên sông' },
+      { bieu_tuong: '🐦', loi_dan: 'Nhớ nước đau lòng, con quốc quốc. Thương nhà mỏi miệng, cái gia gia.', mo_ta_hinh: 'Chim bay giữa trời chiều tím' },
+      { bieu_tuong: '🌅', loi_dan: 'Dừng chân đứng lại, trời, non, nước. Một mảnh tình riêng, ta với ta.', mo_ta_hinh: 'Người phụ nữ đứng một mình trên đèo nhìn trời nước' } ] },
+    cau_hoi: [{ hoi: 'Bài thơ viết theo thể thơ nào?', lua_chon: ['Lục bát', 'Thất ngôn tứ tuyệt', 'Thất ngôn bát cú Đường luật', 'Song thất lục bát'], dap_an: 2, giai_thich: '8 câu, mỗi câu 7 chữ, theo luật Đường.' },
+      { hoi: 'Từ "quốc quốc" sử dụng biện pháp gì?', lua_chon: ['So sánh', 'Chơi chữ', 'Nhân hóa', 'Liệt kê'], dap_an: 1, giai_thich: 'Tiếng chim đồng âm với "quốc" (nước).' },
+      { hoi: 'Cụm "ta với ta" thể hiện điều gì?', lua_chon: ['Niềm vui', 'Sự cô đơn', 'Sự giận dữ', 'Lòng biết ơn'], dap_an: 1, giai_thich: 'Chỉ có mình đối diện với chính mình — cô đơn tuyệt đối.' }] },
+  lichsu: { mon: 'lichsu', ten_mon: 'Lịch sử', lop: '6', chu_de: 'Chiến thắng Bạch Đằng năm 938', do_tin_cay: 94,
+    tom_tat: ['Ngô Quyền chỉ huy quân dân đánh tan quân Nam Hán.', 'Kế sách cắm cọc gỗ đầu bịt sắt, lợi dụng thủy triều.', 'Kết thúc hơn một nghìn năm Bắc thuộc.'],
+    kien_thuc_can_biet: ['Thời kì Bắc thuộc', 'Hiện tượng thủy triều lên, xuống'],
+    tran_danh: { ten: 'Trận Bạch Đằng', thoi_gian: 'Năm 938', y_nghia: 'Chấm dứt thời kì Bắc thuộc, mở ra thời kì độc lập lâu dài. Năm 939 Ngô Quyền xưng vương, đóng đô ở Cổ Loa.',
+      dia_hinh: [{ loai: 'bien', x: 0, y: 30, w: 18, h: 40, nhan: 'Biển' }, { loai: 'song', x: 18, y: 40, w: 82, h: 20, nhan: 'Sông Bạch Đằng' }, { loai: 'nui', x: 30, y: 8, w: 20, h: 28 }, { loai: 'nui', x: 62, y: 64, w: 22, h: 28 }, { loai: 'coc', x: 44, y: 42, w: 14, h: 16, nhan: '' }],
+      giai_doan: [
+        { tieu_de: 'Chuẩn bị bãi cọc', mo_ta: 'Ngô Quyền cho đóng cọc gỗ đầu bịt sắt ở cửa sông, quân mai phục hai bên bờ.', don_vi: [{ id: 'nh', phe: 'dich', nhan: 'Quân Nam Hán', x: 6, y: 50 }, { id: 'nhu', phe: 'ta', nhan: 'Thuyền nhẹ', x: 30, y: 50 }, { id: 'b1', phe: 'ta', nhan: 'Phục binh', x: 50, y: 34 }, { id: 'b2', phe: 'ta', nhan: 'Phục binh', x: 52, y: 66 }], mui_ten: [] },
+        { tieu_de: 'Triều lên — nhử giặc', mo_ta: 'Nước triều lên che kín bãi cọc. Thuyền nhẹ khiêu chiến rồi giả thua, nhử quân Nam Hán đuổi vào sâu.', don_vi: [{ id: 'nh', phe: 'dich', nhan: 'Quân Nam Hán', x: 70, y: 50 }, { id: 'nhu', phe: 'ta', nhan: 'Thuyền nhẹ', x: 86, y: 50 }, { id: 'b1', phe: 'ta', nhan: 'Phục binh', x: 50, y: 34 }, { id: 'b2', phe: 'ta', nhan: 'Phục binh', x: 52, y: 66 }], mui_ten: [{ phe: 'dich', tu: [10, 50], den: [66, 50] }] },
+        { tieu_de: 'Triều rút — phản công', mo_ta: 'Nước triều rút, quân ta đổ ra đánh. Thuyền giặc rút chạy, va vào cọc nhọn, vỡ và đắm.', don_vi: [{ id: 'nh', phe: 'dich', nhan: 'Quân Nam Hán', x: 51, y: 50 }, { id: 'nhu', phe: 'ta', nhan: 'Thuyền nhẹ', x: 68, y: 50 }, { id: 'b1', phe: 'ta', nhan: 'Phục binh', x: 50, y: 40 }, { id: 'b2', phe: 'ta', nhan: 'Phục binh', x: 52, y: 60 }], mui_ten: [{ phe: 'ta', tu: [50, 30], den: [51, 44] }, { phe: 'ta', tu: [52, 70], den: [51, 56] }, { phe: 'ta', tu: [84, 50], den: [58, 50] }] },
+        { tieu_de: 'Thắng lợi', mo_ta: 'Quân Nam Hán thua to, chủ tướng Lưu Hoằng Tháo tử trận. Vua Nam Hán phải bỏ ý định xâm lược.', don_vi: [{ id: 'nh', phe: 'dich', nhan: 'Tan vỡ', x: 12, y: 46 }, { id: 'nhu', phe: 'ta', nhan: 'Thuyền nhẹ', x: 50, y: 50 }, { id: 'b1', phe: 'ta', nhan: 'Quân ta', x: 40, y: 46 }, { id: 'b2', phe: 'ta', nhan: 'Quân ta', x: 40, y: 56 }], mui_ten: [{ phe: 'dich', tu: [45, 50], den: [14, 48] }] } ] },
+    nhan_vat: { ten: 'Ngô Quyền (898 – 944)', cuoc_doi: 'Người Đường Lâm (nay thuộc Sơn Tây, Hà Nội), là tướng của Dương Đình Nghệ.', su_nghiep: 'Lãnh đạo chiến thắng Bạch Đằng năm 938; năm 939 xưng vương, đóng đô ở Cổ Loa.', dieu_thu_vi: 'Kế sách cắm cọc ở Bạch Đằng còn được nhà Trần dùng lại để đánh thắng quân Nguyên năm 1288.' },
+    kich_ban_video: { tieu_de: 'Chiến thắng Bạch Đằng 938', canh: [
+      { bieu_tuong: '🪵', loi_dan: 'Ngô Quyền cho đóng cọc gỗ đầu bịt sắt dưới lòng sông Bạch Đằng.', mo_ta_hinh: 'Binh lính đóng cọc gỗ khi nước ròng' },
+      { bieu_tuong: '🌊', loi_dan: 'Triều lên che kín bãi cọc, thuyền nhẹ ra nhử địch.', mo_ta_hinh: 'Nước dâng phủ cọc, thuyền nhỏ khiêu chiến' },
+      { bieu_tuong: '⚔️', loi_dan: 'Triều rút, quân ta phản công, thuyền giặc mắc cọc và vỡ.', mo_ta_hinh: 'Thuyền lớn vỡ trên bãi cọc nhọn' },
+      { bieu_tuong: '🏯', loi_dan: 'Năm 939, Ngô Quyền xưng vương, mở ra thời kì độc lập lâu dài.', mo_ta_hinh: 'Thành Cổ Loa, cờ bay phấp phới' } ] },
+    cau_hoi: [{ hoi: 'Ai chỉ huy trận Bạch Đằng năm 938?', lua_chon: ['Trần Hưng Đạo', 'Ngô Quyền', 'Lê Hoàn', 'Lý Thường Kiệt'], dap_an: 1, giai_thich: 'Ngô Quyền.' },
+      { hoi: 'Quân ta lợi dụng hiện tượng tự nhiên nào?', lua_chon: ['Gió mùa', 'Thủy triều', 'Lũ lụt', 'Sương mù'], dap_an: 1, giai_thich: 'Thủy triều lên che cọc, triều rút làm thuyền giặc mắc cọc.' },
+      { hoi: 'Ý nghĩa lớn nhất của chiến thắng?', lua_chon: ['Mở rộng lãnh thổ', 'Chấm dứt thời kì Bắc thuộc', 'Thống nhất đất nước', 'Dời đô về Thăng Long'], dap_an: 1, giai_thich: 'Kết thúc hơn nghìn năm Bắc thuộc.' }] },
+  hoahoc: { mon: 'hoahoc', ten_mon: 'Hóa học (KHTN)', lop: '7', chu_de: 'Phân tử nước H₂O', do_tin_cay: 97,
+    tom_tat: ['Phân tử nước gồm 1 nguyên tử O và 2 nguyên tử H.', 'Liên kết cộng hóa trị giữa O và H.', 'Phân tử có dạng góc, khoảng 104,5°.'],
+    kien_thuc_can_biet: ['Nguyên tử, phân tử', 'Khối lượng phân tử H₂O = 18 amu'],
+    vat_the_3d: { ten: 'Mô hình phân tử H₂O', mo_ta: 'Mô hình rỗng (quả cầu – que nối): O màu đỏ, H màu trắng.', bo_phan: [
+      { ten: 'Nguyên tử O', chuc_nang: 'Oxygen, khối lượng 16 amu, góp chung electron với 2 nguyên tử H.', hinh: 'sphere', kich_thuoc: [0.75], vi_tri: [0, 0, 0], mau: '#ef4444' },
+      { ten: 'Nguyên tử H (1)', chuc_nang: 'Hydrogen, khối lượng 1 amu.', hinh: 'sphere', kich_thuoc: [0.45], vi_tri: [1.27, -0.98, 0], mau: '#f8fafc' },
+      { ten: 'Nguyên tử H (2)', chuc_nang: 'Hydrogen, khối lượng 1 amu.', hinh: 'sphere', kich_thuoc: [0.45], vi_tri: [-1.27, -0.98, 0], mau: '#f8fafc' },
+      { ten: 'Liên kết O–H (1)', chuc_nang: 'Liên kết cộng hóa trị.', hinh: 'rod', kich_thuoc: [0.12], tu: [0, 0, 0], den: [1.27, -0.98, 0], mau: '#cbd5e1' },
+      { ten: 'Liên kết O–H (2)', chuc_nang: 'Liên kết cộng hóa trị.', hinh: 'rod', kich_thuoc: [0.12], tu: [0, 0, 0], den: [-1.27, -0.98, 0], mau: '#cbd5e1' } ] },
+    kich_ban_video: { tieu_de: 'Phân tử nước', canh: [
+      { bieu_tuong: '💧', loi_dan: 'Mỗi giọt nước chứa vô số phân tử H hai O.', mo_ta_hinh: 'Phóng to giọt nước thấy các phân tử' },
+      { bieu_tuong: '🔴', loi_dan: 'Nguyên tử oxygen ở giữa liên kết với hai nguyên tử hydrogen.', mo_ta_hinh: 'Quả cầu đỏ nối với hai quả cầu trắng' },
+      { bieu_tuong: '📐', loi_dan: 'Phân tử có dạng góc, khoảng một trăm linh bốn phẩy năm độ.', mo_ta_hinh: 'Thước đo góc giữa hai liên kết' } ] },
+    cau_hoi: [{ hoi: 'Khối lượng phân tử H₂O là bao nhiêu?', lua_chon: ['16 amu', '17 amu', '18 amu', '20 amu'], dap_an: 2, giai_thich: '2·1 + 16 = 18 amu.' },
+      { hoi: 'H₂O là đơn chất hay hợp chất?', lua_chon: ['Đơn chất', 'Hợp chất', 'Hỗn hợp', 'Nguyên tố'], dap_an: 1, giai_thich: 'Tạo bởi 2 nguyên tố H và O.' },
+      { hoi: 'Liên kết trong phân tử nước là?', lua_chon: ['Liên kết ion', 'Liên kết cộng hóa trị', 'Liên kết kim loại', 'Không có liên kết'], dap_an: 1, giai_thich: 'O và H góp chung electron.' }] }
+};
+window.scanDemo = k => { stopCamera(); $('scan-preview').classList.add('hidden'); setStatus(`Đang xem <b>ví dụ mẫu</b> (không cần khóa API). Với ảnh thật, AI sẽ tạo nội dung tương tự cho trang SGK bất kỳ.`, 'ok'); renderResult(DEMOS[k], {}); };
+window.EduScanner = { renderResult, DEMOS };
+
     </script>
 </body>
 </html>
