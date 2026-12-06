@@ -2461,7 +2461,7 @@ window.shareLesson = async function () {
     $('sh-copy').onclick = async () => { try { await navigator.clipboard.writeText(url); } catch (e) { m.querySelector('textarea').select(); document.execCommand('copy'); } $('sh-copy').innerHTML = '✔ Đã sao chép — dán vào Zalo'; };
     if ($('sh-native')) $('sh-native').onclick = () => navigator.share({ title, text: title + (payload.g ? ' — ' + payload.g : ''), url }).catch(() => { });
     $('sh-open').onclick = () => window.open(url, '_blank');
-    if (url.length <= 2200) { try { await loadQR(); const q = window.qrcode(0, 'L'); q.addData(url); q.make(); $('sh-qr').innerHTML = q.createSvgTag({ cellSize: 3, margin: 2 }); $('sh-qr').insertAdjacentHTML('beforeend', '<p class="text-[11px] text-slate-500 self-end ml-2">Hoặc chiếu mã này<br>để HS quét tại lớp</p>'); } catch (e) { } }
+    try { await loadQR(); const q = qrMake(url); $('sh-qr').innerHTML = q.createSvgTag({ cellSize: 3, margin: 2 }); $('sh-qr').insertAdjacentHTML('beforeend', `<div class="self-end ml-3 space-y-2"><p class="text-[11px] text-slate-500">Chiếu mã này cho HS quét tại lớp,<br>hoặc tải ảnh mã QR gửi vào Zalo.</p><button id="sh-png" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold"><i class="fa-solid fa-download mr-1"></i> Tải ảnh mã QR</button></div>`); $('sh-png').onclick = () => qrCardPNG(url, title.replace('EduHub – ', ''), 'Bài giao về nhà' + (payload.g ? ' — ' + payload.g : '')); } catch (e) { $('sh-qr').innerHTML = '<p class="text-[11px] text-slate-500">Bài này dài, không tạo được mã QR — hãy gửi bằng link.</p>'; }
 };
 
 // ---------- HS: MỞ BÀI TỪ LINK ----------
@@ -2507,6 +2507,75 @@ window.addEventListener('hashchange', openSharedFromHash);
 // rời khỏi bài được gửi (sang thẻ môn khác) thì hiện lại khung soi SGK
 const _mountShare = window.mountScanner;
 window.mountScanner = function (t) { _mountShare(t); if (SHARED && t !== (SEL[SHARED.d?.mon] ? SHARED.d.mon : 'scanner')) { $('scan-card')?.classList.remove('hidden'); $('phone-banner')?.classList.add('hidden'); } };
+
+// ------------------------------------------------------------------
+// 13. MÃ QR CHO HỌC SINH: mở web (hoặc thẳng một thẻ môn) trên điện thoại; tải ảnh QR gửi qua Zalo
+// ------------------------------------------------------------------
+function qrMake(text) { const q = window.qrcode(0, text.length > 1200 ? 'L' : 'M'); q.addData(text); q.make(); return q; } // tối đa ~2.900 kí tự
+function wrapText(g, text, maxW) { const out = []; let line = ''; for (const w of String(text).split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; }
+function qrCardPNG(url, title, sub) {
+    // bố cục logic rộng 1000; mỗi ô QR tối thiểu 12 px để ảnh vẫn quét được sau khi Zalo nén
+    const q = qrMake(url), n = q.getModuleCount(), cell = Math.max(Math.floor(820 / (n + 8)), 12), k = cell * (n + 8) / 820;
+    const g0 = document.createElement('canvas').getContext('2d'); g0.font = 'bold 36px "Segoe UI", Arial';
+    const tl = wrapText(g0, title, 920).slice(0, 2); g0.font = '24px "Segoe UI", Arial'; const sl = wrapText(g0, sub || '', 900).slice(0, 2);
+    const yq = 205 + tl.length * 44 + sl.length * 32 - 20, H = yq + 820 + 80;
+    const c = document.createElement('canvas'); c.width = Math.round(1000 * k); c.height = Math.round(H * k); const g = c.getContext('2d');
+    g.scale(k, k); g.fillStyle = '#fff'; g.fillRect(0, 0, 1000, H);
+    g.fillStyle = '#3730a3'; g.fillRect(0, 0, 1000, 150); g.textAlign = 'center';
+    g.fillStyle = '#fff'; g.font = 'bold 46px "Segoe UI", Arial'; g.fillText('EDUHUB 3D & AI', 500, 70);
+    g.font = '26px "Segoe UI", Arial'; g.fillText('Trường TH & THCS Cái Dầu — xã Châu Phú, An Giang', 500, 115);
+    let y = 205; g.fillStyle = '#0f172a'; g.font = 'bold 36px "Segoe UI", Arial'; for (const l of tl) { g.fillText(l, 500, y); y += 44; }
+    g.fillStyle = '#475569'; g.font = '24px "Segoe UI", Arial'; for (const l of sl) { g.fillText(l, 500, y); y += 32; }
+    g.fillStyle = '#334155'; g.fillText('Quét bằng Camera điện thoại, hoặc Zalo → Quét mã QR → chọn ảnh này', 500, yq + 820 + 45);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000';
+    const x0 = Math.round((c.width - cell * (n + 8)) / 2), y0 = Math.round(yq * k);
+    for (let r = 0; r < n; r++) for (let j = 0; j < n; j++) if (q.isDark(r, j)) g.fillRect(x0 + (j + 4) * cell, y0 + (r + 4) * cell, cell, cell);
+    const a = document.createElement('a'); a.download = 'EduHub_QR_' + title.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '_').slice(0, 40) + '.png';
+    a.href = c.toDataURL('image/png'); a.click();
+}
+window.qrCardPNG = qrCardPNG;
+
+window.openClassQR = async function () {
+    let m = $('cls-modal');
+    if (!m) {
+        m = document.createElement('div'); m.id = 'cls-modal'; m.className = 'fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4';
+        m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); });
+        m.innerHTML = `<div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl grid md:grid-cols-2 gap-6 items-center">
+          <div id="cls-qr" class="rounded-xl border-4 border-indigo-600 p-2 bg-white"></div>
+          <div class="space-y-3">
+            <h3 class="text-xl font-extrabold text-slate-900"><i class="fa-solid fa-qrcode text-indigo-600 mr-2"></i>Mã QR cho học sinh</h3>
+            <label class="block text-xs font-bold text-slate-600">Mở thẳng vào:
+              <select id="cls-mon" class="mt-1 w-full p-2 rounded-lg border border-slate-300 text-sm font-normal"><option value="">Trang chủ (15 thẻ môn)</option>${Object.entries(SEL).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+            <div id="cls-url" class="text-xs text-slate-500 break-all"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="cls-png" class="px-3 py-2.5 rounded-xl bg-slate-800 text-white font-bold text-xs"><i class="fa-solid fa-download mr-1"></i> Tải ảnh QR (gửi Zalo)</button>
+              <button id="cls-copy" class="px-3 py-2.5 rounded-xl bg-sky-600 text-white font-bold text-xs"><i class="fa-solid fa-copy mr-1"></i> Sao chép link</button>
+            </div>
+            <p class="text-[11px] text-slate-500">Học sinh quét mã trên màn hình/tivi, hoặc mở ảnh QR cô gửi trong Zalo → giữ ngón tay trên ảnh → “Quét mã QR”. Web chạy ngay trên điện thoại: xem 15 thẻ môn, 3D, video, ví dụ mẫu, Thư viện; soi SGK mới qua kết nối với máy cô hoặc bằng khóa API trên máy em.</p>
+            <button onclick="document.getElementById('cls-modal').classList.add('hidden')" class="w-full px-4 py-2 rounded-xl bg-slate-200 font-bold text-sm">Đóng</button>
+          </div></div>`;
+        document.body.appendChild(m);
+        const draw = () => {
+            const k = $('cls-mon').value; const url = location.origin + location.pathname + (k ? '?mon=' + k : '');
+            const q = qrMake(url); $('cls-qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); $('cls-qr').querySelector('svg')?.setAttribute('style', 'width:100%;height:auto');
+            $('cls-url').innerText = url; m.dataset.url = url;
+        };
+        await loadQR(); $('cls-mon').onchange = draw;
+        $('cls-png').onclick = () => { const k = $('cls-mon').value; qrCardPNG(m.dataset.url, k ? 'Môn ' + SEL[k] : 'Hệ sinh thái SGK sống — 15 môn THCS', 'Mở web học tập trên điện thoại'); };
+        $('cls-copy').onclick = async () => { try { await navigator.clipboard.writeText(m.dataset.url); $('cls-copy').innerHTML = '✔ Đã sao chép'; } catch (e) { prompt('Sao chép link:', m.dataset.url); } };
+    }
+    const tab = window.__eduhubTab; if (SEL[tab]) $('cls-mon').value = tab;
+    $('cls-mon').onchange(); m.classList.remove('hidden');
+};
+// nút trên thanh đầu trang (máy tính GV)
+(function () {
+    const hdr = document.querySelector('header .flex.flex-wrap.items-center.gap-2'); if (!hdr || IS_PHONE || PHONE_CODE) return;
+    const b = document.createElement('button'); b.className = 'px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs md:text-sm font-medium transition border border-white/20';
+    b.innerHTML = '<i class="fa-solid fa-qrcode mr-1"></i> Mã QR cho HS'; b.onclick = () => window.openClassQR();
+    hdr.appendChild(b);
+})();
+// ?mon=toan → mở thẳng thẻ môn
+(function () { const k = new URLSearchParams(location.search).get('mon'); if (k && SEL[k] && !location.hash) switchTab(k); })();
 
     </script>
 </body>
