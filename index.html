@@ -54,6 +54,9 @@
                 <button onclick="switchTab('home')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs md:text-sm font-medium transition">
                     <i class="fa-solid fa-border-all mr-1"></i> 15 Môn
                 </button>
+                <button onclick="switchTab('research')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs md:text-sm font-medium transition">
+                    <i class="fa-solid fa-chart-column mr-1"></i> Số liệu NC
+                </button>
             </div>
         </div>
     </header>
@@ -85,14 +88,15 @@
 
         <!-- VIEW 0: ON-DEMAND TEXTBOOK SCANNER (CHỌN GÌ XUẤT NẤY) -->
         <section id="view-scanner" class="hidden space-y-6">
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-                <button onclick="switchTab('home')" class="text-sm text-indigo-600 hover:underline font-semibold mb-3 inline-block">
+          <div id="scan-ui" class="space-y-4">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-indigo-200">
+                <button id="scan-back" onclick="switchTab('home')" class="text-sm text-indigo-600 hover:underline font-semibold mb-3 inline-block">
                     <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại 15 Thẻ Môn Học
                 </button>
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
                     <div class="space-y-4">
                         <span class="text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">1 Điểm Chạm Tĩnh &rarr; Đa Lựa Chọn Động</span>
-                        <h2 class="text-2xl font-bold text-slate-900">Soi Trang SGK — AI Tạo 3D, Hình Chiếu, Video, Cách Giải</h2>
+                        <h2 id="scan-ui-title" class="text-2xl font-bold text-slate-900">Soi Trang SGK — AI Tạo 3D, Hình Chiếu, Video, Cách Giải</h2>
                         <p class="text-sm text-slate-600">Đưa camera điện thoại vào trang sách (hình vẽ, bài toán, đoạn thơ, chân dung tác giả, lược đồ trận đánh...). AI nhận diện môn học và tự tạo các định dạng phù hợp: mô hình 3D bóc tách, 3 hình chiếu, mặt cắt, dựng hình, hướng giải, ý chính văn bản, tác giả, sa bàn trận đánh, video ngắn và câu hỏi ôn tập.</p>
                         <div class="flex flex-wrap gap-2">
                             <button onclick="scanStartCamera()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 rounded-xl font-bold text-sm shadow flex items-center gap-2"><i class="fa-solid fa-video"></i> Bật camera soi SGK</button>
@@ -123,19 +127,22 @@
                         <button onclick="scanFromText()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> AI phân tích văn bản</button>
                         <div id="scan-status" class="text-xs font-semibold text-slate-500">Sẵn sàng.</div>
                         <div class="pt-2 border-t border-slate-200">
-                            <p class="text-xs font-bold text-slate-600 mb-2">Ví dụ mẫu (chạy ngay, không cần khóa API):</p>
+                            <p id="scan-demo-label" class="text-xs font-bold text-slate-600 mb-2">Ví dụ mẫu (chạy ngay, không cần khóa API):</p>
                             <div class="grid grid-cols-2 gap-2 text-xs">
-                                <button onclick="scanDemo('congnghe')" class="p-2.5 rounded-lg bg-blue-50 text-blue-700 font-bold text-left"><i class="fa-solid fa-gears mr-1"></i> Công nghệ: Gối đỡ — 3D, hình chiếu, mặt cắt</button>
-                                <button onclick="scanDemo('toan')" class="p-2.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-left"><i class="fa-solid fa-shapes mr-1"></i> Toán: Hình chóp — dựng hình & cách giải</button>
-                                <button onclick="scanDemo('nguvan')" class="p-2.5 rounded-lg bg-pink-50 text-pink-700 font-bold text-left"><i class="fa-solid fa-feather mr-1"></i> Ngữ văn: Qua Đèo Ngang — ý chính & tác giả</button>
-                                <button onclick="scanDemo('lichsu')" class="p-2.5 rounded-lg bg-red-50 text-red-700 font-bold text-left"><i class="fa-solid fa-chess-rook mr-1"></i> Lịch sử: Bạch Đằng 938 — sa bàn</button>
-                                <button onclick="scanDemo('hoahoc')" class="p-2.5 rounded-lg bg-amber-50 text-amber-800 font-bold text-left col-span-2"><i class="fa-solid fa-flask mr-1"></i> Hóa học: Phân tử nước H₂O — 3D quả cầu & que nối</button>
+                                <button data-demo="congnghe" onclick="scanDemo('congnghe')" class="p-2.5 rounded-lg bg-blue-50 text-blue-700 font-bold text-left"><i class="fa-solid fa-gears mr-1"></i> Công nghệ: Gối đỡ — 3D, hình chiếu, mặt cắt</button>
+                                <button data-demo="toan" onclick="scanDemo('toan')" class="p-2.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-left"><i class="fa-solid fa-shapes mr-1"></i> Toán: Hình chóp — dựng hình & cách giải</button>
+                                <button data-demo="nguvan" onclick="scanDemo('nguvan')" class="p-2.5 rounded-lg bg-pink-50 text-pink-700 font-bold text-left"><i class="fa-solid fa-feather mr-1"></i> Ngữ văn: Qua Đèo Ngang — ý chính & tác giả</button>
+                                <button data-demo="lichsu" onclick="scanDemo('lichsu')" class="p-2.5 rounded-lg bg-red-50 text-red-700 font-bold text-left"><i class="fa-solid fa-chess-rook mr-1"></i> Lịch sử: Bạch Đằng 938 — sa bàn</button>
+                                <button data-demo="hoahoc" onclick="scanDemo('hoahoc')" class="p-2.5 rounded-lg bg-amber-50 text-amber-800 font-bold text-left col-span-2"><i class="fa-solid fa-flask mr-1"></i> Hóa học: Phân tử nước H₂O — 3D quả cầu & que nối</button>
                             </div>
                         </div>
+                        <div id="scan-lib" class="pt-2 border-t border-slate-200"></div>
                     </div>
                 </div>
             </div>
             <div id="scan-result"></div>
+            <div id="scan-below" class="hidden text-xs font-bold text-slate-500 uppercase tracking-wider pt-2"><i class="fa-solid fa-arrow-down mr-1"></i> Phòng thực hành có sẵn của môn</div>
+          </div>
         </section>
 
         <!-- VIEW 1: 11 SUBJECT CARDS HUB (MATCHING GOOGLE DRIVE FOLDERS 01 -> 11) -->
@@ -940,10 +947,30 @@ Tổng tiền thanh toán: 155610 VNĐ
             </div>
         </section>
 
+        <section id="view-research" class="hidden space-y-5">
+            <div class="bg-gradient-to-r from-indigo-700 to-violet-700 text-white rounded-2xl p-6 shadow">
+                <span class="text-[11px] font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">Dành cho nhóm nghiên cứu KHKT</span>
+                <h2 class="text-2xl font-extrabold mt-2"><i class="fa-solid fa-chart-column mr-2"></i>Số liệu nghiên cứu — đo thật, ghi tự động</h2>
+                <p class="text-sm text-indigo-100 mt-1">Mỗi lần soi trang SGK thật bằng AI, hệ thống tự ghi: môn, chủ đề, thời gian xử lí, kết quả 3 tầng kiểm chứng và đánh giá của giáo viên. Mỗi câu hỏi ôn tập học sinh trả lời cũng được ghi lại. Dữ liệu chỉ lưu trên thiết bị này; bấm <b>Xuất CSV</b> để đưa vào Excel và báo cáo.</p>
+            </div>
+            <div id="research-body" class="space-y-4"></div>
+            <details class="bg-white rounded-2xl p-5 border border-slate-200 text-sm text-slate-700">
+                <summary class="font-bold text-slate-900 cursor-pointer"><i class="fa-solid fa-flask-vial text-indigo-600 mr-1"></i> Quy trình thu số liệu đúng chuẩn nghiên cứu (đọc trước tiết thực nghiệm)</summary>
+                <ol class="list-decimal pl-5 space-y-1.5 mt-3">
+                    <li><b>Chọn mẫu trước:</b> mỗi môn chọn ngẫu nhiên 5–10 trang SGK (bốc thăm số trang), ghi danh sách trước khi soi — không chọn trang "dễ" để tránh thiên lệch.</li>
+                    <li><b>Soi thật:</b> HS dùng điện thoại soi từng trang (ánh sáng lớp học bình thường). Không dùng Ví dụ mẫu — ví dụ mẫu không được tính vào số liệu.</li>
+                    <li><b>Duyệt độc lập (Tầng 3):</b> GV bộ môn chấm Đúng / Đúng một phần / Sai <i>trước khi</i> xem điểm phản biện của Tầng 2, ghi rõ lỗi vào ô ghi chú.</li>
+                    <li><b>Đối chứng:</b> chia 2 nhóm HS tương đương (cùng lớp/học lực). Nhóm thực nghiệm học bằng EduHub, nhóm đối chứng học như thường lệ; cùng làm một bài kiểm tra 10 phút trước và sau. So sánh mức tăng điểm (không chỉ điểm sau).</li>
+                    <li><b>Khảo sát:</b> phiếu thang Likert 1–5 cho HS và GV (dễ dùng, hứng thú, hiểu bài hơn), ghi số phiếu phát/thu.</li>
+                    <li><b>Xuất CSV</b> sau mỗi buổi, lưu lên Drive (thư mục hồ sơ), ghi ngày và người thực hiện. Báo cáo cả kết quả xấu (trang AI làm sai) — đó là phần BGK đánh giá cao nhất vì cho thấy tính trung thực.</li>
+                </ol>
+                <p class="mt-3 text-xs text-slate-500">Các chỉ số trên trang: <b>Độ chính xác</b> = số lượt GV chấm Đúng / số lượt đã duyệt. <b>Tầng 1+2 bắt được lỗi</b> = trong các kết quả GV chấm chưa đúng, tỉ lệ đã được Tầng 1 hoặc Tầng 2 cảnh báo trước — chứng minh cơ chế kiểm chứng có tác dụng. <b>Cảnh báo nhầm</b> = kết quả đúng nhưng Tầng 2 vẫn báo lỗi.</p>
+            </details>
+        </section>
     </main>
 
     <script>
-        const allViews = ['home', 'scanner', 'congnghe', 'tienganh', 'lichsu', 'dialy', 'toan', 'nguvan', 'hoahoc', 'gddp', 'gdcd', 'vatly', 'sinhhoc', 'tinhoc', 'nghethuat', 'gdtc', 'hdtn'];
+        const allViews = ['home', 'scanner', 'congnghe', 'tienganh', 'lichsu', 'dialy', 'toan', 'nguvan', 'hoahoc', 'gddp', 'gdcd', 'vatly', 'sinhhoc', 'tinhoc', 'nghethuat', 'gdtc', 'hdtn', 'research'];
         function switchTab(tab) {
             window.speechSynthesis && window.speechSynthesis.cancel();
             allViews.forEach(id => {
@@ -955,6 +982,7 @@ Tổng tiền thanh toán: 155610 VNĐ
             if (tab === 'toan') setTimeout(draw3DPyramid, 50);
             if (tab === 'nghethuat') buildPiano();
             if (tab === 'gdtc') calcHeart();
+            window.__eduhubTab = tab; if (window.mountScanner) window.mountScanner(tab);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1392,11 +1420,14 @@ async function analyze({ image, text }) {
         const m = await getModels(key);
         const parts = [{ text: PROMPT + (hint ? `\nGợi ý: nội dung thuộc môn "${hint}".` : '') + (text ? `\n\nVĂN BẢN HỌC SINH NHẬP:\n${text}` : '') }];
         if (image) parts.push({ inline_data: { mime_type: 'image/jpeg', data: image.split(',')[1] } });
-        let data;
+        let data; const t0 = performance.now();
         try { data = parseJSON(await gemini(key, m.text, parts)); }
         catch (e) { if (e instanceof SyntaxError) data = parseJSON(await gemini(key, m.text, parts)); else throw e; }
-        setStatus(`✔ Đã phân tích xong (model ${m.text}). Chọn định dạng muốn xem bên dưới.`, 'ok');
-        renderResult(data, { imageModel: m.image });
+        const ms = Math.round(performance.now() - t0);
+        setStatus(`✔ Đã phân tích xong sau ${(ms / 1000).toFixed(1)} giây (model ${m.text}). Chọn định dạng muốn xem bên dưới.`, 'ok');
+        const logId = logScan({ mon: data.mon, chu_de: data.chu_de, source: image ? 'anh' : 'van_ban', model: m.text, ms, ai_conf: data.do_tin_cay ?? '' });
+        renderResult(data, { imageModel: m.image, source: 'ai', logId, image });
+        runVerification(key, m.text, data, image, text, logId);
     } catch (e) {
         setStatus('✘ ' + (e instanceof SyntaxError ? 'AI trả kết quả sai định dạng, hãy bấm phân tích lại.' : e.message), 'err');
     }
@@ -1433,8 +1464,10 @@ function renderResult(d, opt = {}) {
         ${(d.tom_tat || []).length ? `<ul class="text-sm text-slate-700 list-disc pl-5 space-y-1">${d.tom_tat.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
         ${(d.kien_thuc_can_biet || []).length ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs"><b class="text-amber-900">Cần biết trước:</b> ${d.kien_thuc_can_biet.map(esc).join(' • ')}</div>` : ''}
         <div class="flex flex-wrap gap-2 pt-1">${tabs.map(([k, ic, lb]) => `<button data-tab="${k}" onclick="scanShow('${k}')" class="scan-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700"><i class="fa-solid ${ic} mr-1"></i>${lb}</button>`).join('')}</div>
+        <div id="check-box"></div>
       </div>
       <div id="scan-panel" class="mt-4"></div>`;
+    renderChecks(d, opt);
     mathify($('scan-result'));
     if (tabs.length) window.scanShow(tabs[0][0]);
     $('scan-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1809,8 +1842,10 @@ function panelQuiz(P, qs) {
     P.innerHTML = `<div class="space-y-3">${qs.map((q, i) => `<div class="p-4 rounded-xl bg-white border border-slate-200"><b class="text-sm">Câu ${i + 1}. ${esc(q.hoi)}</b>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">${(q.lua_chon || []).map((c, j) => `<button onclick="scanAnswer(${i},${j})" class="qz-${i} p-2 rounded-lg border border-slate-300 text-left text-sm hover:bg-slate-50">${'ABCD'[j]}. ${esc(c)}</button>`).join('')}</div>
       <div id="qz-fb-${i}" class="text-xs mt-2"></div></div>`).join('')}</div>`;
+    const answered = new Set();
     window.scanAnswer = (i, j) => {
         const q = qs[i], ok = +q.dap_an === j;
+        if (!answered.has(i)) { answered.add(i); logQuiz({ mon: current?.d?.mon, chu_de: current?.d?.chu_de, cau: i + 1, dung: ok ? 1 : 0, nguon: current?.opt?.source || 'mau' }); }
         document.querySelectorAll('.qz-' + i).forEach((b, k) => { b.classList.toggle('bg-emerald-100', k === +q.dap_an); b.classList.toggle('bg-rose-100', k === j && !ok); });
         $('qz-fb-' + i).innerHTML = (ok ? '<b class="text-emerald-700">✔ Chính xác!</b> ' : '<b class="text-rose-700">✘ Chưa đúng.</b> ') + esc(q.giai_thich || ''); mathify($('qz-fb-' + i));
     };
@@ -1911,6 +1946,248 @@ const DEMOS = {
 };
 window.scanDemo = k => { stopCamera(); $('scan-preview').classList.add('hidden'); setStatus(`Đang xem <b>ví dụ mẫu</b> (không cần khóa API). Với ảnh thật, AI sẽ tạo nội dung tương tự cho trang SGK bất kỳ.`, 'ok'); renderResult(DEMOS[k], {}); };
 window.EduScanner = { renderResult, DEMOS };
+
+// ------------------------------------------------------------------
+// 7. GẮN BỘ SOI SGK VÀO ĐẦU TRANG CỦA TỪNG MÔN (15 thẻ)
+// ------------------------------------------------------------------
+const SEL = { congnghe: 'Công nghệ', toan: 'Toán học', vatly: 'Vật lí', hoahoc: 'Hóa học', sinhhoc: 'Sinh học', nguvan: 'Ngữ văn', lichsu: 'Lịch sử', dialy: 'Địa lí', tienganh: 'Tiếng Anh', gdcd: 'GD Công dân', tinhoc: 'Tin học', gddp: 'GD Địa phương An Giang', nghethuat: 'Nghệ thuật', gdtc: 'GD Thể chất', hdtn: 'HĐ Trải nghiệm, Hướng nghiệp' };
+const HINT = { congnghe: 'hình vẽ chi tiết máy, bản vẽ kĩ thuật, mạch điện', toan: 'bài toán, hình vẽ hình học', vatly: 'hình thí nghiệm, dụng cụ, sơ đồ mạch', hoahoc: 'phân tử, dụng cụ thí nghiệm, phản ứng', sinhhoc: 'tế bào, cơ quan, cơ thể sinh vật', nguvan: 'đoạn thơ, đoạn văn, chân dung tác giả', lichsu: 'lược đồ trận đánh, hiện vật, nhân vật lịch sử', dialy: 'lược đồ, hiện tượng tự nhiên, cảnh quan', tienganh: 'tranh minh họa từ vựng, đồ vật', gdcd: 'tình huống, biển báo, hình ảnh ứng xử', tinhoc: 'sơ đồ khối, đoạn chương trình, linh kiện máy tính', gddp: 'di tích, sản vật, cảnh quan An Giang', nghethuat: 'bản nhạc, nhạc cụ, tranh, tượng', gdtc: 'động tác kĩ thuật, sân bãi, dụng cụ', hdtn: 'tình huống trải nghiệm, nghề nghiệp' };
+window.mountScanner = function (tab) {
+    const ui = $('scan-ui'); if (!ui) return;
+    const isSubject = !!SEL[tab]; const target = isSubject ? $('view-' + tab) : (tab === 'scanner' ? $('view-scanner') : null);
+    if (!target) { stopCamera(); return; }
+    if (ui.parentElement !== target) {
+        stopCamera(); disposeAll(); $('scan-result').innerHTML = ''; setStatus('Sẵn sàng.');
+        const pv = $('scan-preview'); pv.classList.remove('hidden');
+        pv.innerHTML = '<i class="fa-solid fa-book-open text-4xl text-amber-400 mb-2"></i><span class="text-xs text-slate-300">Ảnh trang sách giáo khoa sẽ hiển thị tại đây</span>';
+        target.prepend(ui);
+    }
+    $('scan-subject').value = isSubject ? SEL[tab] : '';
+    $('scan-back').classList.toggle('hidden', isSubject);
+    $('scan-below').classList.toggle('hidden', !isSubject);
+    $('scan-ui-title').innerText = isSubject ? `Soi SGK môn ${SEL[tab]} — AI tạo 3D, hình chiếu, video, cách giải` : 'Soi Trang SGK — AI Tạo 3D, Hình Chiếu, Video, Cách Giải';
+    $('scan-text').placeholder = isSubject ? `Gõ hoặc dán nội dung môn ${SEL[tab]}: ${HINT[tab]}...` : 'Ví dụ: Cho hình chóp tứ giác đều có cạnh đáy 6 cm, chiều cao 4 cm. Tính thể tích...';
+    const own = isSubject && DEMOS[tab];
+    document.querySelectorAll('[data-demo]').forEach(b => b.classList.toggle('hidden', !!own && b.dataset.demo !== tab));
+    $('scan-demo-label').innerText = own ? 'Ví dụ mẫu của môn này (chạy ngay, không cần khóa API):' : 'Ví dụ mẫu (chạy ngay, không cần khóa API):';
+};
+if (window.__eduhubTab) window.mountScanner(window.__eduhubTab);
+
+// ------------------------------------------------------------------
+// 8. KIỂM CHỨNG 3 TẦNG — Tầng 1 máy tự kiểm, Tầng 2 AI phản biện, Tầng 3 GV duyệt
+// ------------------------------------------------------------------
+const LOG = 'eduhub_log', QUIZ = 'eduhub_quiz', LIB = 'eduhub_lib';
+const load = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { alert('Bộ nhớ trình duyệt đã đầy. Hãy xuất CSV/JSON rồi xóa bớt dữ liệu cũ.'); return false; } };
+const nowStr = () => new Date().toLocaleString('vi-VN');
+
+function logScan(e) {
+    const arr = load(LOG); const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    arr.push({ id, t: nowStr(), mon: e.mon || '', chu_de: e.chu_de || '', source: e.source, model: e.model, ms: e.ms, ai_conf: e.ai_conf, check1_loi: '', verify_score: '', verify_errors: '', review: '', note: '' });
+    save(LOG, arr); return id;
+}
+function updateLog(id, patch) { const arr = load(LOG); const r = arr.find(x => x.id === id); if (r) { Object.assign(r, patch); save(LOG, arr); } }
+function logQuiz(e) { const arr = load(QUIZ); arr.push({ t: nowStr(), ...e }); save(QUIZ, arr); }
+
+// Tầng 1: kiểm tra cấu trúc & tính hợp lí (không cần mạng)
+function autoCheck(d) {
+    const r = []; const add = (ok, msg) => r.push({ ok, msg });
+    add(!!MON[d.mon], MON[d.mon] ? `Nhận diện môn: ${MON[d.mon]}` : `Mã môn "${d.mon || '?'}" không thuộc 15 môn`);
+    if (d.cau_hoi?.length) {
+        const bad = d.cau_hoi.filter(q => !Array.isArray(q.lua_chon) || q.lua_chon.length < 2 || !(+q.dap_an >= 0 && +q.dap_an < q.lua_chon.length));
+        add(!bad.length, bad.length ? `${bad.length}/${d.cau_hoi.length} câu hỏi có đáp án nằm ngoài các lựa chọn` : `${d.cau_hoi.length} câu hỏi: đáp án hợp lệ`);
+    }
+    if (d.dung_hinh?.diem?.length) {
+        const names = new Set(d.dung_hinh.diem.map(p => p.ten));
+        const seg = [...(d.dung_hinh.canh || []), ...(d.dung_hinh.net_dut || [])];
+        const bad = seg.filter(c => !(Array.isArray(c) && c.length === 2 && names.has(c[0]) && names.has(c[1])));
+        add(!bad.length, bad.length ? `${bad.length} cạnh nối tới điểm không tồn tại` : `Dựng hình: ${names.size} điểm, ${seg.length} cạnh khớp nhau`);
+    }
+    if (d.vat_the_3d?.bo_phan?.length) {
+        const bp = d.vat_the_3d.bo_phan; const ok = bp.length <= 30 && bp.every(p => (p.kich_thuoc || []).every(v => +v > 0 && +v < 1000) && (p.vi_tri || [0, 0, 0]).every(v => Math.abs(+v) < 1000));
+        add(ok, ok ? `Mô hình 3D: ${bp.length} bộ phận, kích thước hợp lệ` : 'Mô hình 3D có kích thước/vị trí bất thường');
+    }
+    if (d.tran_danh?.giai_doan?.length) {
+        const gd = d.tran_danh.giai_doan; let ok = true;
+        gd.forEach(g => (g.don_vi || []).forEach(u => { if (!(u.x >= 0 && u.x <= 100 && u.y >= 0 && u.y <= 100)) ok = false; }));
+        add(ok, ok ? `Sa bàn: ${gd.length} giai đoạn, tọa độ hợp lệ` : 'Sa bàn có đơn vị nằm ngoài bản đồ');
+    }
+    if (d.tu_vung?.length) {
+        const bad = d.tu_vung.filter(v => v.phien_am && !/^\/.*\/$/.test(String(v.phien_am).trim()));
+        add(!bad.length, bad.length ? `${bad.length} từ có phiên âm sai định dạng /.../` : `${d.tu_vung.length} từ vựng: phiên âm đúng định dạng`);
+    }
+    if (d.do_tin_cay != null) add(+d.do_tin_cay >= 60, `AI tự đánh giá độ tin cậy ${d.do_tin_cay}%${+d.do_tin_cay < 60 ? ' — thấp, cần GV kiểm tra kĩ' : ''}`);
+    return r;
+}
+
+// Tầng 2: AI thứ hai phản biện kết quả (lượt gọi riêng)
+const VERIFY_PROMPT = `Bạn là giáo viên THCS Việt Nam làm nhiệm vụ PHẢN BIỆN. Dưới đây là kết quả JSON do một AI khác tạo ra từ trang sách giáo khoa (ảnh hoặc văn bản kèm theo).
+Hãy soát lỗi kiến thức: số liệu, công thức, đáp án câu hỏi, năm và diễn biến lịch sử, tác giả - tác phẩm, phiên âm, tên bộ phận, kích thước... So với chương trình GDPT 2018.
+Chỉ trả về JSON: {"diem_tin_cay": số 0-100, "loi": [{"truong": "phần bị lỗi", "van_de": "sai ở đâu", "sua": "đề xuất sửa"}], "ket_luan": "một câu nhận xét"}. Không có lỗi thì "loi": [].`;
+async function runVerification(key, model, d, image, text, logId) {
+    const box = $('verify-box'); if (!box) return;
+    box.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> AI phản biện đang soát lỗi kiến thức...';
+    try {
+        const parts = [{ text: VERIFY_PROMPT + (text ? `\n\nVĂN BẢN GỐC:\n${text}` : '') + `\n\nKẾT QUẢ CẦN PHẢN BIỆN:\n${JSON.stringify(d)}` }];
+        if (image) parts.push({ inline_data: { mime_type: 'image/jpeg', data: image.split(',')[1] } });
+        const v = parseJSON(await gemini(key, model, parts));
+        const loi = Array.isArray(v.loi) ? v.loi : [];
+        if (current?.opt?.logId === logId) current.opt.verify = v;
+        updateLog(logId, { verify_score: v.diem_tin_cay ?? '', verify_errors: loi.length });
+        if ($('verify-box') === box) box.innerHTML = verifyHTML(v);
+    } catch (e) {
+        if ($('verify-box') === box) box.innerHTML = `<span class="text-rose-600">Chưa phản biện được: ${esc(e.message)}</span> <button onclick="scanReverify()" class="underline font-bold">Thử lại</button>`;
+    }
+}
+function verifyHTML(v) {
+    const loi = Array.isArray(v.loi) ? v.loi : []; const s = +v.diem_tin_cay;
+    return `<div class="font-bold ${loi.length ? 'text-amber-800' : 'text-emerald-700'}">${loi.length ? '⚠' : '✔'} Điểm phản biện: ${esc(v.diem_tin_cay ?? '?')}/100 — ${loi.length ? loi.length + ' điểm cần xem lại' : 'không phát hiện lỗi'}</div>
+      ${loi.map(l => `<div class="mt-1 pl-2 border-l-2 border-amber-400"><b>${esc(l.truong)}:</b> ${esc(l.van_de)}${l.sua ? ` <i class="text-emerald-700">→ ${esc(l.sua)}</i>` : ''}</div>`).join('')}
+      ${v.ket_luan ? `<div class="mt-1 italic text-slate-600">${esc(v.ket_luan)}</div>` : ''}`;
+}
+window.scanReverify = () => { const k = localStorage.getItem(KEY_STORE); if (k && current) getModels(k).then(m => runVerification(k, m.text, current.d, current.opt.image, '', current.opt.logId)); };
+
+function renderChecks(d, opt) {
+    const box = $('check-box'); if (!box) return;
+    const c1 = autoCheck(d); const nErr = c1.filter(x => !x.ok).length;
+    if (opt.logId) updateLog(opt.logId, { check1_loi: nErr });
+    const src = opt.source;
+    const t2 = src === 'ai' ? '<div id="verify-box">Đang chờ...</div>'
+        : src === 'library' ? `<div class="text-emerald-700 font-bold">✔ Học liệu đã được GV duyệt ngày ${esc(opt.item?.approvedAt || '')}${opt.item?.verify ? ' • điểm phản biện ' + esc(opt.item.verify.diem_tin_cay) + '/100' : ''}</div>`
+        : '<div class="text-slate-500">Ví dụ mẫu do nhóm soạn sẵn, không gọi AI phản biện.</div>';
+    const t3 = src === 'ai' ? `<div class="flex flex-wrap gap-1.5 mt-1">
+            <button onclick="scanReview('dung')" class="rv-btn px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold" data-v="dung">✔ Đúng</button>
+            <button onclick="scanReview('mot_phan')" class="rv-btn px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 font-bold" data-v="mot_phan">◐ Đúng một phần</button>
+            <button onclick="scanReview('sai')" class="rv-btn px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 font-bold" data-v="sai">✘ Sai</button></div>
+          <input id="rv-note" placeholder="Ghi chú của GV (lỗi gì, sửa thế nào)..." class="w-full mt-1.5 p-1.5 rounded-lg border border-slate-300" onchange="scanReviewNote(this.value)">
+          <button id="rv-save" onclick="scanSaveLib()" class="mt-1.5 w-full px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-bold disabled:opacity-40" disabled><i class="fa-solid fa-book-bookmark mr-1"></i> Lưu vào Thư viện đã duyệt</button>`
+        : src === 'library' ? (opt.item?.review === 'mot_phan' ? '<div class="text-amber-800 font-bold">◐ GV duyệt: đúng một phần</div>' : '<div class="text-emerald-700 font-bold">✔ GV duyệt: đúng</div>') + (opt.item?.note ? `<div class="mt-1 p-2 rounded bg-amber-50 border border-amber-200"><b>Ghi chú GV:</b> ${esc(opt.item.note)}</div>` : '') : '<div class="text-slate-500">Dành cho kết quả soi thật.</div>';
+    box.innerHTML = `<div class="mt-2 pt-3 border-t border-slate-200">
+      <div class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2"><i class="fa-solid fa-shield-halved text-indigo-600 mr-1"></i> Kiểm chứng 3 tầng</div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b class="text-slate-800">Tầng 1 — Máy tự kiểm</b> <span class="${nErr ? 'text-amber-700' : 'text-emerald-700'} font-bold">(${c1.length - nErr}/${c1.length} đạt)</span>
+          ${c1.map(x => `<div class="${x.ok ? 'text-emerald-700' : 'text-rose-700'}">${x.ok ? '✔' : '✘'} ${esc(x.msg)}</div>`).join('')}</div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b class="text-slate-800">Tầng 2 — AI phản biện</b>${t2}</div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b class="text-slate-800">Tầng 3 — Giáo viên duyệt</b>${t3}</div>
+      </div></div>`;
+}
+window.scanReview = v => {
+    if (!current?.opt?.logId) return; current.opt.review = v;
+    updateLog(current.opt.logId, { review: v });
+    document.querySelectorAll('.rv-btn').forEach(b => b.classList.toggle('ring-2', b.dataset.v === v));
+    document.querySelectorAll('.rv-btn').forEach(b => b.classList.toggle('ring-slate-800', b.dataset.v === v));
+    $('rv-save').disabled = v === 'sai';
+};
+window.scanReviewNote = t => { if (current?.opt?.logId) updateLog(current.opt.logId, { note: t }); };
+
+// ------------------------------------------------------------------
+// 9. THƯ VIỆN HỌC LIỆU ĐÃ DUYỆT — xem lại không cần khóa API, không cần mạng AI
+// ------------------------------------------------------------------
+function thumb(dataUrl) {
+    return new Promise(res => {
+        if (!dataUrl) return res('');
+        const img = new Image(); img.onload = () => { const s = 200 / Math.max(img.width, img.height); const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.6)); };
+        img.onerror = () => res(''); img.src = dataUrl;
+    });
+}
+window.scanSaveLib = async () => {
+    if (!current || current.opt.source !== 'ai') return;
+    const lib = load(LIB); const d = current.d;
+    lib.push({ id: current.opt.logId, mon: d.mon, chu_de: d.chu_de || '(không tên)', data: d, thumb: await thumb(current.opt.image), verify: current.opt.verify || null, review: current.opt.review, note: $('rv-note')?.value || '', approvedAt: nowStr() });
+    if (save(LIB, lib)) { $('rv-save').disabled = true; $('rv-save').innerHTML = '✔ Đã lưu vào Thư viện'; renderLibList(); }
+};
+window.openLibrary = id => {
+    const it = load(LIB).find(x => x.id === id); if (!it) return;
+    stopCamera(); const pv = $('scan-preview');
+    if (it.thumb) showPreview(it.thumb); else pv.classList.add('hidden');
+    setStatus(`Đang xem học liệu <b>đã duyệt</b> trong Thư viện (không cần khóa API).`, 'ok');
+    renderResult(it.data, { source: 'library', item: it });
+};
+window.deleteLibrary = id => { if (!confirm('Xóa học liệu này khỏi Thư viện trên máy này?')) return; save(LIB, load(LIB).filter(x => x.id !== id)); renderLibList(); };
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+window.exportLibrary = () => download(`EduHub_ThuVien_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(load(LIB), null, 1), 'application/json');
+window.importLibrary = e => {
+    const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
+    rd.onload = () => { try { const arr = JSON.parse(rd.result); if (!Array.isArray(arr)) throw 0; const lib = load(LIB); const ids = new Set(lib.map(x => x.id)); const add = arr.filter(x => x && x.id && x.data && !ids.has(x.id)); save(LIB, lib.concat(add)); renderLibList(); alert(`Đã nhập ${add.length} học liệu.`); } catch (er) { alert('Tệp không đúng định dạng Thư viện EduHub.'); } };
+    rd.readAsText(f); e.target.value = '';
+};
+function renderLibList() {
+    const box = $('scan-lib'); if (!box) return;
+    const tab = window.__eduhubTab; const all = load(LIB); const items = SEL[tab] ? all.filter(x => x.mon === tab) : all;
+    box.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2"><p class="text-xs font-bold text-slate-600"><i class="fa-solid fa-book-bookmark text-indigo-600 mr-1"></i>Thư viện đã duyệt${SEL[tab] ? ' môn ' + SEL[tab] : ''} (${items.length})</p>
+        <div class="flex gap-1 text-[11px]"><button onclick="exportLibrary()" class="px-2 py-1 rounded bg-slate-200 font-bold" title="Xuất toàn bộ Thư viện ra tệp JSON để chia sẻ qua Drive">Xuất</button>
+        <label class="px-2 py-1 rounded bg-slate-200 font-bold cursor-pointer" title="Nhập tệp Thư viện từ máy khác">Nhập<input type="file" accept=".json" class="hidden" onchange="importLibrary(event)"></label></div></div>
+      ${items.length ? `<div class="space-y-1.5 max-h-56 overflow-auto">${items.slice().reverse().map(x => `<div class="flex items-center gap-2 p-1.5 rounded-lg bg-white border border-slate-200">
+          ${x.thumb ? `<img src="${x.thumb}" class="w-10 h-10 object-cover rounded">` : '<div class="w-10 h-10 rounded bg-indigo-50 flex items-center justify-center text-indigo-400"><i class="fa-solid fa-file-lines"></i></div>'}
+          <button onclick="openLibrary('${x.id}')" class="flex-1 text-left text-xs"><b class="text-slate-800">${esc(x.chu_de)}</b><br><span class="text-slate-500">${esc(MON[x.mon] || x.mon)} • ${esc(x.approvedAt)}</span></button>
+          <button onclick="deleteLibrary('${x.id}')" class="text-slate-400 hover:text-rose-600 px-1" title="Xóa"><i class="fa-solid fa-trash"></i></button></div>`).join('')}</div>`
+        : '<p class="text-[11px] text-slate-500">Chưa có. Sau khi soi trang SGK thật, GV bấm <b>Đúng</b> rồi <b>Lưu vào Thư viện</b> — học liệu sẽ xem lại được mà không cần khóa API.</p>'}`;
+}
+
+// ------------------------------------------------------------------
+// 10. TRANG SỐ LIỆU NGHIÊN CỨU — số liệu thật cho báo cáo KHKT
+// ------------------------------------------------------------------
+const pct = (a, b) => b ? Math.round(a * 1000 / b) / 10 : null;
+const avg = arr => { const v = arr.filter(x => x !== '' && x != null && !isNaN(+x)).map(Number); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length * 10) / 10 : null; };
+const fmt = (v, u = '') => v == null ? '—' : String(v).replace('.', ',') + u;
+function renderResearch() {
+    const root = $('research-body'); if (!root) return;
+    const log = load(LOG), quiz = load(QUIZ);
+    const rev = log.filter(x => x.review); const dung = rev.filter(x => x.review === 'dung').length, mp = rev.filter(x => x.review === 'mot_phan').length, sai = rev.filter(x => x.review === 'sai').length;
+    const bad = rev.filter(x => x.review !== 'dung'), good = rev.filter(x => x.review === 'dung');
+    const caught = bad.filter(x => +x.verify_errors > 0 || +x.check1_loi > 0).length, falseAlarm = good.filter(x => +x.verify_errors > 0).length;
+    const qOk = quiz.filter(x => +x.dung === 1).length;
+    const tile = (lb, v, sub = '') => `<div class="p-4 rounded-xl bg-white border border-slate-200"><div class="text-[11px] font-bold text-slate-500 uppercase">${lb}</div><div class="text-2xl font-extrabold text-slate-900">${v}</div><div class="text-[11px] text-slate-500">${sub}</div></div>`;
+    const rows = Object.keys(MON).map(k => {
+        const L = log.filter(x => x.mon === k); if (!L.length) return '';
+        const R = L.filter(x => x.review), D = R.filter(x => x.review === 'dung').length, Q = quiz.filter(x => x.mon === k);
+        const acc = pct(D, R.length);
+        return `<tr class="border-t border-slate-100"><td class="p-2 font-bold">${MON[k]}</td><td class="p-2 text-center">${L.length}</td><td class="p-2 text-center">${R.length}</td>
+          <td class="p-2"><div class="flex items-center gap-2"><div class="h-2 rounded bg-slate-100 w-24"><div class="h-2 rounded bg-emerald-500" style="width:${acc || 0}%"></div></div>${fmt(acc, '%')}</div></td>
+          <td class="p-2 text-center">${fmt(avg(L.map(x => x.ms / 1000)), ' s')}</td><td class="p-2 text-center">${fmt(avg(L.map(x => x.verify_score)))}</td><td class="p-2 text-center">${Q.length ? fmt(pct(Q.filter(x => +x.dung === 1).length, Q.length), '%') : '—'}</td></tr>`;
+    }).join('');
+    root.innerHTML = `
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        ${tile('Lượt soi SGK thật', log.length, `${new Set(log.map(x => x.mon)).size} môn • ${log.filter(x => x.source === 'anh').length} ảnh, ${log.filter(x => x.source === 'van_ban').length} văn bản`)}
+        ${tile('Độ chính xác (GV duyệt)', fmt(pct(dung, rev.length), '%'), `${rev.length} lượt duyệt: ${dung} đúng, ${mp} một phần, ${sai} sai`)}
+        ${tile('Thời gian xử lí TB', fmt(avg(log.map(x => x.ms / 1000)), ' giây'), 'từ lúc gửi ảnh đến khi có kết quả')}
+        ${tile('Câu hỏi HS trả lời đúng', fmt(pct(qOk, quiz.length), '%'), `${quiz.length} lượt trả lời (lần đầu mỗi câu)`)}
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${tile('Tầng 1+2 bắt được lỗi', fmt(pct(caught, bad.length), '%'), `${caught}/${bad.length} kết quả GV chấm chưa đúng đã được cảnh báo trước`)}
+        ${tile('Cảnh báo nhầm của Tầng 2', fmt(pct(falseAlarm, good.length), '%'), `${falseAlarm}/${good.length} kết quả đúng nhưng AI phản biện vẫn báo lỗi`)}
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-2 text-left">Môn</th><th class="p-2">Lượt soi</th><th class="p-2">Đã duyệt</th><th class="p-2 text-left">Tỉ lệ đúng</th><th class="p-2">Thời gian TB</th><th class="p-2">Điểm phản biện TB</th><th class="p-2">HS trả lời đúng</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="7" class="p-4 text-center text-slate-500">Chưa có lượt soi thật nào. Số liệu sẽ tự ghi khi HS/GV soi trang SGK bằng khóa API (ví dụ mẫu không được tính).</td></tr>'}</tbody></table></div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportResearchCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-file-excel mr-1"></i> Xuất CSV (mở bằng Excel)</button>
+        <button onclick="clearResearch()" class="px-4 py-2 rounded-xl border border-rose-300 text-rose-700 text-xs font-bold hover:bg-rose-50"><i class="fa-solid fa-trash mr-1"></i> Xóa số liệu trên máy này</button>
+      </div>`;
+}
+// Excel mở đúng ở mọi cài đặt vùng (VN ngăn cột bằng ';', US bằng ','): xuất UTF-16LE có BOM, ngăn cột bằng Tab
+function csv(rows) {
+    const t = rows.map(r => r.map(v => { const s = String(v ?? '').replace(/[\t\r\n]+/g, ' '); return s.includes('"') ? '"' + s.replace(/"/g, '""') + '"' : s; }).join('\t')).join('\r\n');
+    const b = new Uint8Array(2 + t.length * 2); b[0] = 0xFF; b[1] = 0xFE;
+    for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); b[2 + i * 2] = c & 255; b[3 + i * 2] = c >> 8; }
+    return b;
+}
+window.exportResearchCSV = () => {
+    const RV = { dung: 'Đúng', mot_phan: 'Đúng một phần', sai: 'Sai' };
+    const a = [['Thời điểm', 'Môn', 'Chủ đề', 'Nguồn', 'Model', 'Thời gian (ms)', 'AI tự tin (%)', 'Tầng 1: số lỗi', 'Tầng 2: điểm phản biện', 'Tầng 2: số lỗi', 'Tầng 3: GV chấm', 'Ghi chú GV']]
+        .concat(load(LOG).map(x => [x.t, MON[x.mon] || x.mon, x.chu_de, x.source === 'anh' ? 'Ảnh SGK' : 'Văn bản', x.model, x.ms, x.ai_conf, x.check1_loi, x.verify_score, x.verify_errors, RV[x.review] || '', x.note]));
+    const b = [['Thời điểm', 'Môn', 'Chủ đề', 'Câu', 'Trả lời đúng (1/0)', 'Nguồn']].concat(load(QUIZ).map(x => [x.t, MON[x.mon] || x.mon, x.chu_de, x.cau, x.dung, x.nguon]));
+    const day = new Date().toISOString().slice(0, 10);
+    download(`EduHub_SoLieu_LuotSoi_${day}.csv`, csv(a), 'text/csv;charset=utf-16le');
+    setTimeout(() => download(`EduHub_SoLieu_CauHoi_${day}.csv`, csv(b), 'text/csv;charset=utf-16le'), 400);
+};
+window.clearResearch = () => { if (!confirm('Xóa toàn bộ nhật kí lượt soi và câu trả lời trên máy này? Hãy Xuất CSV trước. Không hoàn tác được.')) return; localStorage.removeItem(LOG); localStorage.removeItem(QUIZ); renderResearch(); };
+
+// gắn vào mountScanner: trang research + danh sách thư viện theo môn
+const _mount = window.mountScanner;
+window.mountScanner = function (tab) { _mount(tab); if (tab === 'research') renderResearch(); renderLibList(); };
+window.EduResearch = { autoCheck, renderResearch, logScan, load };
+if (window.__eduhubTab) window.mountScanner(window.__eduhubTab); else renderLibList();
 
     </script>
 </body>
