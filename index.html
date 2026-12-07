@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduHub 3D & AI v6.3 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
+    <title>EduHub 3D & AI v6.4 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -36,7 +36,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg md:text-xl font-extrabold tracking-tight">EDUHUB 3D & AI</h1>
-                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v6.3 — 15 MÔN THCS • AI SOI SGK</span>
+                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v6.4 — 15 MÔN THCS • AI SOI SGK</span>
                     </div>
                     <p class="text-xs text-blue-100">Hệ sinh thái SGK Sống đa phương thức & Kho học liệu Google Drive Dự Án</p>
                 </div>
@@ -1402,7 +1402,7 @@ function friendlyError(status, msg = '') {
     const m = msg.toLowerCase();
     if (m.includes('api key not valid') || m.includes('api_key_invalid')) return 'Khóa API không hợp lệ. Hãy bấm "Sao chép khóa" trong Google AI Studio rồi dán lại (khóa dạng AQ.… hoặc AIza…).';
     if (status === 403) return 'Khóa API bị từ chối (chưa bật Gemini API hoặc khóa bị giới hạn tên miền). Chi tiết: ' + msg;
-    if (status === 429) return 'Đã hết lượt dùng miễn phí trong phút/ngày. Đợi khoảng 1 phút rồi thử lại.';
+    if (status === 429) return 'Đã hết lượt dùng miễn phí của Google' + (/per.?day|daily|RequestsPerDay/i.test(msg) ? ' TRONG NGÀY (mai dùng tiếp, hoặc dùng Thư viện đã duyệt)' : ' trong phút này — đợi khoảng 1 phút rồi thử lại') + '.';
     if (status === 404) return 'Model AI không còn khả dụng, hệ thống sẽ tự chọn model khác ở lần sau.';
     if (status === 408) return 'AI trả lời quá chậm (mạng hoặc máy chủ Google nghẽn). Thử lại, hoặc dùng bài trong Thư viện đã duyệt.';
     if (status >= 500) return 'Máy chủ Google đang bận, thử lại sau ít phút.';
@@ -1433,15 +1433,20 @@ function pickModels(names) {
     if (!text) text = names.filter(n => /flash/.test(n) && !bad.test(n) && !/lite/.test(n)).sort().reverse()[0]
         || names.find(n => /gemini/.test(n) && !bad.test(n));
     const image = names.filter(n => /image/.test(n) && /gemini/.test(n)).sort().reverse()[0] || null;
-    return { text, image };
+    // danh sách model khóa này THẬT SỰ có (để dự phòng — không gọi model không tồn tại → lỗi 404)
+    const order = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
+    const extra3 = names.filter(n => /^gemini-3[\w.-]*flash/.test(n) && !bad.test(n));
+    const avail = [...new Set([text, ...order.filter(n => names.includes(n)), ...extra3])].filter(Boolean);
+    const fast = avail.find(n => /lite/.test(n) && n !== text) || null;
+    return { text, image, avail, fast };
 }
 async function getModels(key, force = false) {
     const cacheKey = 'eduhub_models_' + key.slice(-6);
     const c = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-    if (!force && c && c.v === 2 && Date.now() - c.t < 7 * 86400e3) return c;
+    if (!force && c && c.v === 3 && Date.now() - c.t < 3 * 86400e3) { AVAIL = c.avail || []; return c; }
     const m = pickModels(await listModels(key));
     if (!m.text) throw new Error('Khóa hợp lệ nhưng không tìm thấy model Gemini nào dùng được.');
-    const v = { ...m, t: Date.now(), v: 2 };
+    const v = { ...m, t: Date.now(), v: 3 }; AVAIL = m.avail;
     localStorage.setItem(cacheKey, JSON.stringify(v));
     return v;
 }
@@ -1466,7 +1471,9 @@ async function geminiRaw(key, model, body, timeout = CALL_TIMEOUT) {
     return x;
 }
 // Model dự phòng khi model chính quá tải (Google báo 503/500) hoặc hết lượt theo phút (429): mỗi model có hạn mức riêng
-const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
+const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
+let AVAIL = [];                       // model khóa này có (lấy từ danh sách của Google)
+const COOL = {};                      // model vừa báo hết lượt (429) → tạm tránh 60 giây
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // TĂNG TỐC: tắt chế độ "suy nghĩ" (thinking) — với việc đọc trang SGK, suy nghĩ dài làm chậm 3–10 lần mà không chính xác hơn đáng kể
 const NO_THINK_CFG = new Set();
@@ -1476,7 +1483,9 @@ function withFast(base, model) {
 }
 async function gemini(key, model, parts, json = true, quiet = false) {
     const base = { contents: [{ role: 'user', parts }], generationConfig: json ? { responseMimeType: 'application/json', temperature: 0.4 } : { temperature: 0.7 } };
-    const models = [model, ...FALLBACK_MODELS.filter(m => m !== model)].slice(0, 4);
+    const pool = (AVAIL.length ? AVAIL : FALLBACK_MODELS).filter(m => m !== model);
+    const now = Date.now();
+    const models = [model, ...pool].sort((a, b) => ((COOL[a] || 0) > now) - ((COOL[b] || 0) > now)).slice(0, 4);
     let last = { status: 0, msg: '' }, tries = 0;
     for (let i = 0; i < models.length; i++) {
         for (let a = 0; a < 2; a++) {
@@ -1496,11 +1505,12 @@ async function gemini(key, model, parts, json = true, quiet = false) {
             if (!(x.status >= 500 || x.status === 429)) throw new Error(friendlyError(x.status, msg)); // khóa sai, ảnh lỗi… → báo ngay
             tries++;
             if (!quiet) try { setStatus(`<i class="fa-solid fa-rotate fa-spin mr-1"></i> Máy chủ Google đang bận — EduHub tự thử lại${i ? ' bằng model dự phòng' : ''} (lần ${tries + 1})...`); } catch (e) { }
+            if (x.status === 429) COOL[models[i]] = Date.now() + 60000;
             if (x.status === 429 || x.status === 408) break;  // hết lượt theo phút / quá chậm → đổi model ngay
             await sleep(a ? 4000 : 1500);
         }
     }
-    throw new Error(friendlyError(last.status, last.msg) + (tries ? ' (EduHub đã tự thử lại ' + tries + ' lần.)' : ''));
+    throw new Error(friendlyError(last.status, last.msg) + (tries ? ' (EduHub đã tự thử lại ' + tries + ' lần.)' : '') + (GTRACE.length ? ' — Chi tiết: ' + GTRACE.slice(-6).join(' • ') : ''));
 }
 function parseJSON(txt) {
     let t = txt.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
@@ -1605,7 +1615,6 @@ function setStatus(msg, kind = 'info') {
 }
 
 // "Đua" 2 model: model chính chạy trước; nếu sau `delay` ms chưa xong thì chạy thêm model nhanh (flash-lite), lấy kết quả về trước
-const FAST_MODEL = 'gemini-2.5-flash-lite';
 function race(fn, main, fast, delay) {
     return new Promise((resolve, reject) => {
         let done = false, fails = 0, lastErr, n = 1;
@@ -1644,7 +1653,7 @@ async function analyze({ image, text, from }) {
         GTRACE = [];
         const once = mdl => gemini(key, mdl, parts, true, true).then(parseJSON);
         let data, usedModel = m.text;
-        try { [data, usedModel] = await race(once, m.text, FAST_MODEL, 15000); }
+        try { [data, usedModel] = await race(once, m.text, m.fast, 15000); }
         catch (e) { if (e instanceof SyntaxError) data = parseJSON(await gemini(key, m.text, parts)); else throw e; }
         clearInterval(tick);
         const ms = Math.round(performance.now() - t0);
@@ -1654,7 +1663,7 @@ async function analyze({ image, text, from }) {
         pending = null; if (image) showPreview(image, false);
         renderResult(data, { imageModel: m.image, source: 'ai', logId, image, from: from?.label });
         remoteReply(from, { type: 'result', data, ms });
-        runVerification(key, m.text, data, image, text, logId);
+        extraP.finally(() => runVerification(key, usedModel, data, image, text, logId));   // phản biện chạy sau, tránh 3 lượt gọi cùng lúc (Google giới hạn lượt/phút)
         extraP.then(x => {
             if (!x || current?.opt?.logId !== logId) return;
             if (x.kich_ban_video?.canh?.length) current.d.kich_ban_video = x.kich_ban_video;
@@ -2479,7 +2488,7 @@ const PEER_PREFIX = 'eduhub-caidau-';
 const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '6.3-0812';
+const EDUHUB_BUILD = '6.4-0812';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -3023,7 +3032,9 @@ function serverStatusText() {
       <input id="srv-lop" placeholder="Mã lớp (đặt trong Apps Script, ví dụ CAIDAU9)" class="w-full p-2 rounded-lg border border-emerald-300 text-xs">
       <div class="flex gap-2"><button onclick="saveServer()" class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Kiểm tra & lưu máy chủ</button>
         <button onclick="clearLocalKey()" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold" title="Xóa khóa riêng trên máy này để chỉ dùng máy chủ chung">Xóa khóa riêng</button></div>
-      <div id="srv-status" class="text-[11px] font-semibold"></div>`;
+      <div id="srv-status" class="text-[11px] font-semibold"></div>
+      <div class="pt-2 border-t border-emerald-200"><button onclick="diagAI()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold"><i class="fa-solid fa-gauge-high mr-1"></i> Đo tốc độ AI & tự chọn model nhanh nhất</button>
+        <div id="diag-out" class="mt-2 text-[11px]"></div></div>`;
     (inp.closest('div') || inp.parentElement).after(box);
     const _open = window.openApiModal;
     window.openApiModal = function () { _open(); const c = proxyCfg(); $('srv-url').value = c?.url || ''; $('srv-lop').value = c?.lop || ''; $('srv-status').innerHTML = serverStatusText(); };
@@ -3045,6 +3056,38 @@ window.clearLocalKey = function () {
     if (!localStorage.getItem(KEY_STORE)) { $('srv-status').innerHTML = serverStatusText(); return; }
     if (!confirm('Xóa khóa API riêng trên máy này? (Máy sẽ dùng máy chủ chung nếu đã cấu hình.)')) return;
     localStorage.removeItem(KEY_STORE); $('gemini-key-input').value = ''; $('srv-status').innerHTML = serverStatusText();
+};
+
+// ---------- ĐO TỐC ĐỘ AI: thử từng model khóa này có, chọn model nhanh nhất làm model chính ----------
+window.diagAI = async function () {
+    const out = $('diag-out'), key = getAuth();
+    if (!key) { out.innerHTML = '<span class="text-rose-600">Chưa có khóa hoặc máy chủ chung.</span>'; return; }
+    const row = (a, b, c, d) => `<tr><td class="pr-2">${a}</td><td class="pr-2">${b}</td><td class="pr-2">${c}</td><td>${d}</td></tr>`;
+    out.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang đo... (mỗi model 1 lượt gọi nhỏ)';
+    const res = [];
+    try {
+        let t0 = performance.now(); const names = await listModels(key); const tl = (performance.now() - t0) / 1000;
+        const m = pickModels(names);
+        res.push(row(key === 'PROXY' ? 'Máy chủ chung → Google' : 'Kết nối Google', '✔', tl.toFixed(1) + 's', names.length + ' model'));
+        const body = { contents: [{ role: 'user', parts: [{ text: 'Liệt kê 5 dụng cụ cơ khí cầm tay bằng JSON {"ds":[...]}' }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } };
+        const ok = [];
+        for (const mdl of m.avail.slice(0, 5)) {
+            out.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang thử ${esc(mdl)}...`;
+            t0 = performance.now(); const x = await geminiRaw(key, mdl, withFast(body, mdl), 40000); const sec = (performance.now() - t0) / 1000;
+            const msg = x.ok ? 'OK' : esc(friendlyError(x.status, x.j?.error?.message || '')).slice(0, 140);
+            res.push(row(esc(mdl), x.ok ? '✔' : '✘ ' + x.status, sec.toFixed(1) + 's', msg));
+            if (x.ok) ok.push([mdl, sec]);
+        }
+        let verdict = '<div class="mt-2 font-bold text-rose-700">Không model nào trả lời được — xem cột lỗi (hết lượt / khóa / mạng).</div>';
+        if (ok.length) {
+            ok.sort((a, b) => a[1] - b[1]);
+            const best = ok[0][0], fast = (ok.find(x => /lite/.test(x[0]) && x[0] !== best) || ok[1])?.[0] || null;
+            const v = { ...m, text: best, fast, avail: [best, ...m.avail.filter(n => n !== best && ok.some(o => o[0] === n)), ...m.avail.filter(n => !ok.some(o => o[0] === n))], t: Date.now(), v: 3 };
+            localStorage.setItem('eduhub_models_' + key.slice(-6), JSON.stringify(v)); AVAIL = v.avail;
+            verdict = `<div class="mt-2 font-bold text-emerald-700">✔ Đã chọn <b>${esc(best)}</b> (${ok[0][1].toFixed(1)} giây) làm model chính${fast ? ', dự phòng nhanh: ' + esc(fast) : ''}. Một lượt soi trang SGK thật thường lâu hơn 3–6 lần số giây này.</div>`;
+        }
+        out.innerHTML = `<table class="w-full text-left"><tr class="font-bold"><td>Bước / model</td><td>Kết quả</td><td>Thời gian</td><td>Ghi chú</td></tr>${res.join('')}</table>${verdict}`;
+    } catch (e) { out.innerHTML = res.length ? `<table>${res.join('')}</table><div class="text-rose-600 mt-1">✘ ${esc(e.message)}</div>` : `<span class="text-rose-600">✘ ${esc(e.message)}</span>`; }
 };
 
     </script>
