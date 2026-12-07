@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduHub 3D & AI v6.6 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
+    <title>EduHub 3D & AI v6.7 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -36,7 +36,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg md:text-xl font-extrabold tracking-tight">EDUHUB 3D & AI</h1>
-                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v6.6 — 15 MÔN THCS • AI SOI SGK</span>
+                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v6.7 — 15 MÔN THCS • AI SOI SGK</span>
                     </div>
                     <p class="text-xs text-blue-100">Hệ sinh thái SGK Sống đa phương thức & Kho học liệu Google Drive Dự Án</p>
                 </div>
@@ -2316,9 +2316,9 @@ function autoCheck(d) {
 const VERIFY_PROMPT = `Bạn là giáo viên THCS Việt Nam làm nhiệm vụ PHẢN BIỆN. Dưới đây là kết quả JSON do một AI khác tạo ra từ trang sách giáo khoa (ảnh hoặc văn bản kèm theo).
 Hãy soát lỗi kiến thức: số liệu, công thức, đáp án câu hỏi, năm và diễn biến lịch sử, tác giả - tác phẩm, phiên âm, tên bộ phận, kích thước... So với chương trình GDPT 2018.
 Chỉ trả về JSON: {"diem_tin_cay": số 0-100, "loi": [{"truong": "phần bị lỗi", "van_de": "sai ở đâu", "sua": "đề xuất sửa"}], "ket_luan": "một câu nhận xét"}. Không có lỗi thì "loi": [].`;
-async function runVerification(key, model, d, image, text, logId) {
+async function runVerification(key, model, d, image, text, logId, attempt = 0) {
     const box = $('verify-box'); if (!box) return;
-    box.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> AI phản biện đang soát lỗi kiến thức...';
+    box.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> AI phản biện đang soát lỗi kiến thức' + (attempt ? ' (lần ' + (attempt + 1) + ')' : '') + '...';
     try {
         const parts = [{ text: VERIFY_PROMPT + (text ? `\n\nVĂN BẢN GỐC:\n${text}` : '') + `\n\nKẾT QUẢ CẦN PHẢN BIỆN:\n${JSON.stringify(d)}` }];
         if (image) parts.push({ inline_data: { mime_type: 'image/jpeg', data: image.split(',')[1] } });
@@ -2328,6 +2328,12 @@ async function runVerification(key, model, d, image, text, logId) {
         updateLog(logId, { verify_score: v.diem_tin_cay ?? '', verify_errors: loi.length });
         if ($('verify-box') === box) box.innerHTML = verifyHTML(v);
     } catch (e) {
+        // Google bận / hết lượt theo phút → tự thử lại sau 20 rồi 45 giây (phản biện không gấp, kết quả chính đã có)
+        if (attempt < 2 && /bận|lượt|chậm/i.test(e.message) && $('verify-box') === box) {
+            let w = attempt ? 45 : 20; box.innerHTML = `<span class="text-amber-700"><i class="fa-solid fa-hourglass-half mr-1"></i> Máy chủ Google đang bận — AI phản biện tự thử lại sau <b id="vf-cd">${w}</b> giây.</span>`;
+            const iv = setInterval(() => { w--; const el = $('vf-cd'); if (el) el.textContent = w; if (w <= 0 || !el) { clearInterval(iv); if (el && current?.opt?.logId === logId) runVerification(key, model, d, image, text, logId, attempt + 1); } }, 1000);
+            return;
+        }
         if ($('verify-box') === box) box.innerHTML = `<span class="text-rose-600">Chưa phản biện được: ${esc(e.message)}</span> <button onclick="scanReverify()" class="underline font-bold">Thử lại</button>`;
     }
 }
@@ -2497,7 +2503,7 @@ const PEER_PREFIX = 'eduhub-caidau-';
 const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '6.6-0812';
+const EDUHUB_BUILD = '6.7-0812';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -3108,6 +3114,102 @@ window.diagAI = async function () {
         out.innerHTML = `<table class="w-full text-left"><tr class="font-bold"><td>Bước / model</td><td>Kết quả</td><td>Thời gian</td><td>Ghi chú</td></tr>${res.join('')}</table>${verdict}`;
     } catch (e) { out.innerHTML = res.length ? `<table>${res.join('')}</table><div class="text-rose-600 mt-1">✘ ${esc(e.message)}</div>` : `<span class="text-rose-600">✘ ${esc(e.message)}</span>`; }
 };
+
+// ---------- GIỌNG ĐỌC: ưu tiên giọng bé gái; tùy chọn giọng AI "bé gái miền Nam" (Gemini TTS) ----------
+const VOICE_STORE = 'eduhub_voice';   // 'may' = giọng có sẵn trong trình duyệt | 'ai' = giọng AI Gemini
+const voiceMode = () => localStorage.getItem(VOICE_STORE) || 'may';
+// điểm ưu tiên: giọng trẻ em nữ > giọng nữ tự nhiên > giọng nữ > còn lại
+const VOICE_RANK = {
+    vi: [/HoaiMy/i, /Google.*Vi[eệ]t/i, /Linh|An\b|female|nữ/i],
+    'en-US': [/\bAna\b/i, /Jenny|Aria|Ava|Emma|Michelle/i, /Google US English|Samantha|Zira|female/i],
+    'en-GB': [/Maisie/i, /Sonia|Libby|Hollie/i, /Google UK English Female|Hazel|Susan|female/i]
+};
+function bestVoice(lang) {
+    const vs = speechSynthesis.getVoices(); const L = lang.replace('_', '-');
+    const pool = vs.filter(v => v.lang.replace('_', '-').startsWith(L.slice(0, 2)));
+    const exact = pool.filter(v => v.lang.replace('_', '-') === L);
+    const ranks = VOICE_RANK[L] || VOICE_RANK[L.slice(0, 2)] || [];
+    for (const re of [...ranks, /Ana|Maisie|Jenny|Aria|Zira|Hazel|Susan|Samantha|Sonia|Libby|HoaiMy|female/i]) { const v = (exact.length ? exact : pool).find(v => re.test(v.name)) || pool.find(v => re.test(v.name)); if (v) return v; }
+    return exact[0] || pool[0] || null;
+}
+const isChildVoice = v => !!v && /\bAna\b|Maisie/i.test(v.name);
+function sayMay(text, lang, rate, onend) {
+    const s = window.speechSynthesis; if (!s) { onend && onend(); return; }
+    s.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
+    const v = bestVoice(lang); if (v) u.voice = v;
+    u.pitch = isChildVoice(v) ? 1 : 1.25;   // không có giọng trẻ em → nâng cao độ cho trong, trẻ hơn
+    if (onend) u.onend = onend; s.speak(u);
+}
+// Gemini TTS trả âm thanh PCM 16-bit 24 kHz → đóng gói WAV để phát
+function pcmToWav(b64, rate = 24000) {
+    const pcm = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), h = new DataView(new ArrayBuffer(44));
+    const w = (o, s) => [...s].forEach((c, i) => h.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); h.setUint32(4, 36 + pcm.length, true); w(8, 'WAVEfmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
+    h.setUint32(24, rate, true); h.setUint32(28, rate * 2, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); w(36, 'data'); h.setUint32(40, pcm.length, true);
+    return URL.createObjectURL(new Blob([h.buffer, pcm], { type: 'audio/wav' }));
+}
+const TTS_CACHE = new Map(); let ttsAudio = null;
+function ttsModels() {
+    const dead = deadModels();
+    return [...new Set([...AVAIL, ...JSON.parse(localStorage.getItem('eduhub_tts_models') || '[]')])].filter(n => /tts/i.test(n) && !dead.includes(n));
+}
+async function sayAI(text, lang, rate, onend) {
+    const key = getAuth(); if (!key) throw new Error('chưa có khóa / máy chủ chung');
+    const id = lang + '|' + rate + '|' + text;
+    let url = TTS_CACHE.get(id);
+    if (!url) {
+        let names = ttsModels();
+        if (!names.length) { const all = await listModels(key); names = all.filter(n => /tts/i.test(n)); localStorage.setItem('eduhub_tts_models', JSON.stringify(names)); }
+        if (!names.length) throw new Error('khóa này chưa có model giọng đọc AI (tts)');
+        const style = lang.startsWith('vi')
+            ? `Đọc bằng giọng một bé gái khoảng 10 tuổi người miền Nam Việt Nam (giọng miền Tây, An Giang), trong trẻo, vui tươi, rõ ràng${rate < 0.9 ? ', đọc chậm' : ''}:`
+            : `Read aloud in the voice of a cheerful 10-year-old girl, clear standard ${lang === 'en-GB' ? 'British' : 'American'} English pronunciation${rate < 0.9 ? ', speaking slowly' : ''}:`;
+        const body = { contents: [{ role: 'user', parts: [{ text: style + '\n' + text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Leda' } } } } };
+        let x, used;
+        for (const m of names.slice(0, 3)) { x = await geminiRaw(key, m, body, 30000); used = m; if (x.ok) break; if (x.status === 404) markDead(m); }
+        const part = x?.j?.candidates?.[0]?.content?.parts?.find(p => p.inlineData || p.inline_data);
+        const d = part?.inlineData || part?.inline_data;
+        if (!x?.ok || !d?.data) throw new Error(x?.ok ? 'AI không trả âm thanh' : friendlyError(x.status, x.j?.error?.message || '') + ' (' + used + ')');
+        const r = +((d.mimeType || d.mime_type || '').match(/rate=(\d+)/)?.[1] || 24000);
+        url = pcmToWav(d.data, r); TTS_CACHE.set(id, url);
+    }
+    speechSynthesis?.cancel(); ttsAudio?.pause();
+    ttsAudio = new Audio(url); if (onend) ttsAudio.onended = onend; await ttsAudio.play();
+}
+// một cửa duy nhất cho mọi nút "nghe" trong web (kể cả nút Anh-Mỹ / Anh-Anh / đọc chậm của thẻ Tiếng Anh cũ)
+function say(text, lang = 'vi-VN', rate = 1, onend) {
+    if (!text) return;
+    if (voiceMode() === 'ai') {
+        sayAI(text, lang, rate, onend).catch(e => { console.warn('Giọng AI lỗi → dùng giọng máy:', e.message); voiceNote('Giọng AI chưa dùng được (' + e.message + ') — đang dùng giọng có sẵn.'); sayMay(text, lang, rate, onend); });
+    } else sayMay(text, lang, rate, onend);
+}
+speak = say;   // thay hàm speak của phần soi SGK
+window.speakText = (text, lang, rate) => say(text, lang, rate || 1);
+window.scanSpeak = (t, lang) => say(t, lang || 'vi-VN');
+function voiceNote(msg) { const el = $('voice-note'); if (el) el.innerHTML = esc(msg); }
+function voiceInfo() {
+    const vi = bestVoice('vi-VN'), us = bestVoice('en-US'), gb = bestVoice('en-GB');
+    const n = v => v ? esc(v.name.replace(/Microsoft |Online |\(Natural\)| - .*$/g, '').trim()) + (isChildVoice(v) ? ' <b class="text-emerald-700">(bé gái)</b>' : '') : '<span class="text-rose-600">không có</span>';
+    const edge = !/\bAna\b/i.test(speechSynthesis.getVoices().map(v => v.name).join('|'));
+    return `Giọng có sẵn trên máy này — Tiếng Việt: ${n(vi)} • Anh-Mỹ: ${n(us)} • Anh-Anh: ${n(gb)}` +
+        (edge ? '<br><span class="text-amber-700">Mẹo: mở web bằng <b>Microsoft Edge</b> để có giọng bé gái tiếng Anh <b>Ana</b> (Mỹ) / <b>Maisie</b> (Anh) và giọng nữ tiếng Việt <b>HoaiMy</b> — miễn phí, không cần mạng AI.</span>' : '');
+}
+window.setVoiceMode = m => { localStorage.setItem(VOICE_STORE, m); renderVoiceBox(); };
+window.voiceTest = lang => say(lang.startsWith('vi') ? 'Chào các bạn, mình là trợ lí EduHub. Hôm nay mình cùng học bài mới nha!' : 'Hello everyone! Today we are going to learn some new English words. Screwdriver. Hammer. Pliers.', lang, 1);
+function renderVoiceBox() {
+    const box = $('voice-box'); if (!box) return; const m = voiceMode();
+    const b = (k, t) => `<button onclick="setVoiceMode('${k}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${m === k ? 'bg-pink-600 text-white' : 'bg-white border border-slate-300 text-slate-700'}">${t}</button>`;
+    box.innerHTML = `<div class="text-xs font-bold text-slate-800 mb-1"><i class="fa-solid fa-child-reaching mr-1"></i> Giọng đọc (tiếng Việt & tiếng Anh)</div>
+      <div class="flex flex-wrap gap-2">${b('may', 'Giọng có sẵn (nhanh, không tốn lượt AI)')}${b('ai', 'Giọng AI bé gái miền Nam (chờ 2–5 giây, tốn lượt AI)')}</div>
+      <div class="flex flex-wrap gap-2 mt-2"><button onclick="voiceTest('vi-VN')" class="px-2 py-1 rounded bg-slate-800 text-white text-[11px] font-bold">▶ Nghe thử tiếng Việt</button><button onclick="voiceTest('en-US')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold">▶ Nghe thử Anh-Mỹ</button><button onclick="voiceTest('en-GB')" class="px-2 py-1 rounded bg-indigo-600 text-white text-[11px] font-bold">▶ Nghe thử Anh-Anh</button></div>
+      <div class="text-[11px] text-slate-600 mt-2">${voiceInfo()}</div><div id="voice-note" class="text-[11px] text-amber-700 mt-1"></div>`;
+}
+(() => {
+    const sb = $('srv-box') || $('diag-out')?.parentElement?.parentElement; if (!sb) return;
+    const d = document.createElement('div'); d.id = 'voice-box'; d.className = 'mt-3 p-3 rounded-xl bg-pink-50 border border-pink-200';
+    sb.after(d); renderVoiceBox();
+    speechSynthesis?.addEventListener?.('voiceschanged', renderVoiceBox);
+})();
 
     </script>
     <script>
