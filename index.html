@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduHub 3D & AI v6.7 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
+    <title>EduHub 3D & AI v7.0 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -36,7 +36,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg md:text-xl font-extrabold tracking-tight">EDUHUB 3D & AI</h1>
-                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v6.7 — 15 MÔN THCS • AI SOI SGK</span>
+                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v7.0 — 15 MÔN THCS • AI SOI SGK</span>
                     </div>
                     <p class="text-xs text-blue-100">Hệ sinh thái SGK Sống đa phương thức & Kho học liệu Google Drive Dự Án</p>
                 </div>
@@ -1555,9 +1555,13 @@ const PROMPT = `Bạn là trợ lý dạy học THCS Việt Nam (Chương trình
  "kien_thuc_can_biet": ["kiến thức nền cần nắm trước khi học/giải"],
  "vat_the_3d": null hoặc {"ten":"", "mo_ta":"", "bo_phan":[{"ten":"", "chuc_nang":"", "hinh":"box|cylinder|sphere|cone|torus|rod", "kich_thuoc":[...], "vi_tri":[x,y,z], "xoay":[độ x,độ y,độ z], "mau":"#rrggbb", "tu":[x,y,z], "den":[x,y,z]}]},
  "dung_hinh": null hoặc {"loai":"3d|2d", "diem":[{"ten":"A","toa_do":[x,y,z]}], "canh":[["A","B"]], "net_dut":[["A","C"]], "thu_tu_dung":["Mô tả từng bước dựng"]},
- "huong_giai": null hoặc {"de_bai":"", "phan_tich":"", "buoc":["Bước 1 ...","Bước 2 ..."], "dap_so":"", "luu_y":""},
- "van_hoc": null hoặc {"the_loai":"", "y_chinh":[""], "diem_noi_bat":[""], "bien_phap_tu_tu":[{"bien_phap":"", "vi_du":"", "tac_dung":""}], "tac_gia":{"ten":"", "cuoc_doi":"", "su_nghiep":"", "dieu_thu_vi":""}},
- "nhan_vat": null hoặc {"ten":"", "cuoc_doi":"", "su_nghiep":"", "dieu_thu_vi":""},
+ "huong_giai": null hoặc {"de_bai":"", "phan_tich":"", "buoc":["Bước 1 ...","Bước 2 ..."], "tu_kiem_tra":"cách HS tự kiểm tra kết quả của mình", "luu_y":""},
+ "van_ban_goc": null hoặc "chép NGUYÊN VĂN bài thơ / đoạn văn / đoạn tiếng Anh nhìn thấy trong ảnh, giữ xuống dòng bằng 
+",
+ "van_hoc": null hoặc {"the_loai":"", "y_chinh":[""], "diem_noi_bat":[""], "bien_phap_tu_tu":[{"bien_phap":"", "vi_du":"", "tac_dung":""}], "tac_gia":{"ten":"", "cuoc_doi":"", "su_nghiep":"", "dieu_thu_vi":"", "moc":[{"nam":"", "su_kien":""}]}},
+ "nhan_vat": null hoặc {"ten":"", "cuoc_doi":"", "su_nghiep":"", "dieu_thu_vi":"", "moc":[{"nam":"", "su_kien":""}]},
+ "nguyen_ly": null hoặc {"ten":"Nguyên lý hoạt động của ...", "tom_tat":"1 câu", "buoc":[{"bo_phan":"tên đúng như trong vat_the_3d", "mo_ta":"bộ phận này làm gì, tác động tới bộ phận nào"}]},
+ "ban_do": null hoặc {"ten":"", "dia_hinh":[{"loai":"nui|cao_nguyen|dong_bang|song|bien|ho|rung|thanh_pho","x":0-100,"y":0-100,"w":0-100,"h":0-100,"cao":0-10,"nhan":""}], "chu_thich":["đặc điểm chính"]},
  "tran_danh": null hoặc {"ten":"", "thoi_gian":"", "dia_hinh":[{"loai":"bien|song|nui|thanh|rung|coc","x":0-100,"y":0-100,"w":0-100,"h":0-100,"nhan":""}], "giai_doan":[{"tieu_de":"", "mo_ta":"", "don_vi":[{"id":"t1","phe":"ta|dich","nhan":"","x":0-100,"y":0-100}], "mui_ten":[{"phe":"ta|dich","tu":[x,y],"den":[x,y]}]}], "y_nghia":""},
  "tu_vung": null hoặc [{"tu":"", "phien_am":"/IPA/", "tu_loai":"", "nghia":"", "vi_du":""}],
  "quy_trinh": null hoặc {"ten":"Tên quy trình", "buoc":[{"ten":"Tên bước", "mo_ta":"làm gì, làm thế nào", "dung_cu":"dụng cụ / nguyên liệu", "an_toan":"lưu ý an toàn – vệ sinh"}]},
@@ -1567,11 +1571,13 @@ const PROMPT = `Bạn là trợ lý dạy học THCS Việt Nam (Chương trình
 
 QUY TẮC THEO MÔN:
 - Công nghệ, Vật lí, Sinh học, Hóa học, Địa lí, GD địa phương, hoặc khi ảnh có một VẬT THỂ: điền "vat_the_3d" từ 3–14 bộ phận ghép từ khối cơ bản (trục y hướng lên; mặt trước nhìn từ phía +z; vật nằm trong khoảng -5..5). kich_thuoc: box=[rộng x, cao y, sâu z]; cylinder=[bán kính trên, bán kính dưới, cao]; sphere=[bán kính]; cone=[bán kính, cao]; torus=[bán kính, bán kính ống]; rod (thanh nối, liên kết hóa học, dây) dùng "tu","den" và kich_thuoc=[bán kính]. Phân tử dùng sphere cho nguyên tử + rod cho liên kết, màu nguyên tử theo quy ước (O đỏ, H trắng, C đen xám, N xanh).
-- Toán hình học: điền "dung_hinh" (tọa độ thật của hình, ví dụ hình chóp, lăng trụ, tam giác...) và "huong_giai". Toán đại số/số học: chỉ "huong_giai" + "kien_thuc_can_biet". Hướng giải gợi mở từng bước, có đáp số ở cuối.
-- Ngữ văn: điền "van_hoc" (ý chính, điểm nổi bật, biện pháp tu từ, tác giả). Nếu ảnh là CHÂN DUNG tác giả/nhân vật lịch sử ở bất kỳ môn nào: điền "nhan_vat" (cuộc đời, sự nghiệp, một điều thú vị).
+- Toán hình học: điền "dung_hinh" (tọa độ thật của hình, ví dụ hình chóp, lăng trụ, tam giác...) và "huong_giai". Toán đại số/số học: chỉ "huong_giai" + "kien_thuc_can_biet". Hướng giải CHỈ ĐỊNH HƯỚNG, gợi mở từng bước để HS tự làm; TUYỆT ĐỐI KHÔNG ghi đáp số, không tính ra kết quả cuối cùng.
+- Ngữ văn: điền "van_ban_goc" (nếu ảnh có thơ/văn) và "van_hoc" (ý chính, điểm nổi bật, biện pháp tu từ, tác giả). Nếu ảnh là CHÂN DUNG tác giả/nhân vật lịch sử ở bất kỳ môn nào: điền "nhan_vat". Tác giả/nhân vật có "moc" 4–6 mốc đời và sự nghiệp (năm + sự kiện, chỉ ghi điều chắc chắn).
+- NGUYÊN LÝ: khi có "vat_the_3d" là máy, thiết bị, cơ cấu, mạch điện, cơ quan cơ thể thì điền "nguyen_ly" 3–6 bước theo đường truyền chuyển động / dòng điện / dòng máu...
+- Địa lí, GD địa phương: nếu là lược đồ, bản đồ, địa hình, vùng miền thì điền "ban_do" (6–14 đối tượng, tọa độ 0–100 như trên lược đồ, x trái→phải, y trên→dưới; sông là dải hẹp; "cao" 0 thấp → 10 rất cao).
 - Lịch sử: nếu là trận đánh/cuộc khởi nghĩa: điền "tran_danh" 3–5 giai đoạn, mỗi đơn vị có "id" cố định qua các giai đoạn để mô phỏng chuyển động; tọa độ 0–100 trên sa bàn (x trái→phải, y trên→dưới). Nếu là hiện vật: điền "vat_the_3d".
 - QUY TRÌNH: nếu trang sách trình bày các bước thực hiện (Công nghệ: gia công cơ khí, lắp đặt mạng điện, chế biến/bảo quản thực phẩm, trồng trọt, chăn nuôi, cắt may; KHTN: các bước thí nghiệm; Tin học: thuật toán) thì điền "quy_trinh" 4–8 bước theo đúng thứ tự trong SGK.
-- Tiếng Anh: điền "tu_vung" (5–10 từ trong ảnh) với phiên âm IPA.
+- Tiếng Anh: điền "tu_vung" (5–10 từ trong ảnh) với phiên âm IPA; nếu có đoạn văn/hội thoại thì chép vào "van_ban_goc".
 - "kich_ban_video" và "cau_hoi" luôn để null (một luồng khác tạo song song).`;
 // Luồng phụ chạy song song với luồng chính → kết quả chính hiện sớm, video + câu hỏi đến ngay sau
 const PROMPT_EXTRA = `Bạn là trợ lý dạy học THCS Việt Nam (CT GDPT 2018). Dựa vào trang SGK / văn bản học sinh gửi, trả về DUY NHẤT JSON:
@@ -1699,17 +1705,29 @@ function renderResult(d, opt = {}) {
     disposeAll(); current = { d, opt };
     const tabs = [];
     if (d.vat_the_3d?.bo_phan?.length) tabs.push(['obj', 'fa-cube', 'Mô hình 3D & bóc tách'], ['proj', 'fa-vector-square', '3 hình chiếu'], ['cut', 'fa-scissors', 'Mặt cắt']);
+    if (d.nguyen_ly?.buoc?.length) tabs.push(['principle', 'fa-gears', 'Nguyên lý hoạt động']);
+    if (d.ban_do?.dia_hinh?.length) tabs.push(['map', 'fa-mountain-sun', 'Sa bàn địa hình 3D']);
+    if (d.van_ban_goc) tabs.push(['read', 'fa-book-open-reader', d.mon === 'tienganh' ? 'Đọc đoạn văn' : 'Đọc diễn cảm']);
     if (d.dung_hinh?.diem?.length) tabs.push(['geo', 'fa-shapes', 'Dựng hình']);
     if (d.quy_trinh?.buoc?.length) tabs.push(['proc', 'fa-list-ol', 'Quy trình công nghệ']);
     if (d.huong_giai) tabs.push(['solve', 'fa-lightbulb', 'Cách giải']);
     if (d.van_hoc) tabs.push(['lit', 'fa-feather', 'Ý chính & nghệ thuật']);
     if (d.tran_danh?.giai_doan?.length) tabs.push(['battle', 'fa-chess-rook', 'Sa bàn trận đánh']);
     if (d.van_hoc?.tac_gia?.ten || d.nhan_vat?.ten) tabs.push(['person', 'fa-user-pen', 'Tác giả / Nhân vật']);
+    if ((d.nhan_vat || d.van_hoc?.tac_gia)?.moc?.length) tabs.push(['life', 'fa-clapperboard', 'Video cuộc đời & sự nghiệp']);
     if (d.tu_vung?.length) tabs.push(['vocab', 'fa-language', 'Từ vựng & phát âm']);
     if (d.kich_ban_video?.canh?.length) tabs.push(['video', 'fa-film', 'Video ngắn']);
     if (d.cau_hoi?.length) tabs.push(['quiz', 'fa-circle-question', 'Câu hỏi ôn tập']);
     const conf = d.do_tin_cay ?? null;
+    const S = SUBJ[d.mon] || SUBJ._;
+    const rank = k => { const i = S.order.indexOf(k); return i < 0 ? 99 : i; };
+    tabs.sort((a, b) => rank(a[0]) - rank(b[0]));
     $('scan-result').innerHTML = `
+      <div class="rounded-2xl p-4 mb-3 bg-gradient-to-r ${S.bg} text-white shadow flex items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl shrink-0"><i class="fa-solid ${S.ic}"></i></div>
+        <div class="min-w-0"><div class="text-[11px] font-bold uppercase tracking-wider opacity-90">Phòng học ${esc(MON[d.mon] || d.ten_mon || 'môn học')}${d.lop ? ' • Lớp ' + esc(d.lop) : ''}</div>
+          <div class="font-extrabold text-lg leading-tight truncate">${esc(d.chu_de || '')}</div>
+          <div class="text-xs opacity-90 mt-0.5">Đầu ra của môn: ${S.ra}</div></div></div>
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-[11px] font-bold bg-indigo-600 text-white px-2.5 py-1 rounded-full">${esc(d.ten_mon || MON[d.mon] || 'Môn học')}${d.lop ? ' • Lớp ' + esc(d.lop) : ''}</span>
@@ -1727,6 +1745,7 @@ function renderResult(d, opt = {}) {
     renderShareBar(d, opt);
     mathify($('scan-result'));
     if (tabs.length) window.scanShow(tabs[0][0]);
+    if (d.van_ban_goc) ttsPrefetch([d.van_ban_goc], d.mon === 'tienganh' ? 'en-US' : 'vi-VN');
     $('scan-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function addResultTabs(d) {
@@ -1745,7 +1764,8 @@ window.scanShow = function (k) {
     ({ obj: () => panelObject(P, d.vat_the_3d, false), cut: () => panelObject(P, d.vat_the_3d, true), proj: () => panelProjections(P, d.vat_the_3d),
        geo: () => panelGeometry(P, d.dung_hinh), proc: () => panelProcess(P, d.quy_trinh), solve: () => panelSolve(P, d.huong_giai), lit: () => panelLit(P, d.van_hoc),
        person: () => panelPerson(P, d.nhan_vat || d.van_hoc?.tac_gia), battle: () => panelBattle(P, d.tran_danh),
-       vocab: () => panelVocab(P, d.tu_vung), video: () => panelVideo(P, d.kich_ban_video, current.opt), quiz: () => panelQuiz(P, d.cau_hoi) })[k]();
+       vocab: () => panelVocab(P, d.tu_vung), video: () => panelVideo(P, d.kich_ban_video, current.opt), quiz: () => panelQuiz(P, d.cau_hoi),
+       principle: () => panelPrinciple(P, d), map: () => panelMap3D(P, d.ban_do), read: () => panelRead(P, d), life: () => panelLife(P, d) })[k]();
     mathify(P);
 };
 function mathify(el) {
@@ -1960,7 +1980,7 @@ function panelSolve(P, h) {
       ${card('Đề bài', esc(h.de_bai || '(xem ảnh)'), 'indigo')}${card('Phân tích – hướng suy nghĩ', esc(h.phan_tich || ''), 'amber')}
       <div class="lg:col-span-2 p-4 rounded-xl bg-white border border-slate-200 space-y-2"><div class="flex items-center justify-between"><b class="text-sm">Các bước giải</b><button id="solve-next" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Xem bước tiếp theo</button></div>
         <ol class="list-decimal pl-5 text-sm space-y-2">${(h.buoc || []).map((b, i) => `<li class="solve-step ${i ? 'hidden' : ''}">${esc(b)}</li>`).join('')}</ol>
-        <div id="solve-ans" class="hidden p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm"><b>Đáp số:</b> ${esc(h.dap_so || '')}</div>
+        <div id="solve-ans" class="hidden p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm"><b>✍ Đến đây em tự làm tiếp và tìm ra kết quả.</b>${h.tu_kiem_tra ? `<br><b>Tự kiểm tra:</b> ${esc(h.tu_kiem_tra)}` : ''}<br><span class="text-xs text-slate-500">EduHub chỉ định hướng, không cho đáp số — để em tự suy nghĩ.</span></div>
         ${h.luu_y ? `<div class="text-xs text-rose-700"><b>Lưu ý:</b> ${esc(h.luu_y)}</div>` : ''}</div></div>`;
     $('solve-next').onclick = () => { const hid = P.querySelector('.solve-step.hidden'); if (hid) hid.classList.remove('hidden'); else $('solve-ans').classList.remove('hidden'); };
 }
@@ -2077,8 +2097,9 @@ function panelVideo(P, kb, opt) {
         <div class="flex flex-wrap gap-2"><button id="vid-play" class="px-3 py-2 rounded-lg bg-red-600 text-white text-xs font-bold">▶ Phát video (có lời đọc)</button>
           ${opt.imageModel ? `<button id="vid-img" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">🎨 AI vẽ ảnh cho từng cảnh</button>` : ''}
           <button id="vid-copy" class="px-3 py-2 rounded-lg bg-slate-200 text-xs font-bold">Sao chép prompt làm video thật (Veo/Flow)</button></div>
-        <div id="vid-note" class="text-[11px] text-slate-500">${opt.imageModel ? '' : 'Khóa API hiện tại chưa có model tạo ảnh: video dùng hoạt cảnh minh họa. '}Lời đọc dùng giọng tiếng Việt của trình duyệt.</div>
+        <div id="vid-note" class="text-[11px] text-slate-500">${opt.imageModel ? '' : 'Khóa API hiện tại chưa có model tạo ảnh: video dùng hoạt cảnh minh họa. '}Lời đọc dùng giọng đã chọn ở API Key → Giọng đọc.</div>
         <ol class="text-xs space-y-1 list-decimal pl-5">${scenes.map(s => `<li>${esc(s.bieu_tuong || '')} ${esc(s.loi_dan)}</li>`).join('')}</ol></div></div>`;
+    ttsPrefetch(scenes.map(s => s.loi_dan));   // giọng AI: tạo sẵn lời đọc các cảnh trong lúc xem
     const cv = $('vid-cv'), W = 1280, H = 720; cv.width = W; cv.height = H; const g = cv.getContext('2d');
     const imgs = []; let idx = 0, t0 = performance.now(), alive = true, playing = false;
     const hues = [210, 25, 160, 280, 340, 45];
@@ -2264,6 +2285,149 @@ window.mountScanner = function (tab) {
     $('scan-demo-label').innerText = own ? 'Ví dụ mẫu của môn này (chạy ngay, không cần khóa API):' : 'Ví dụ mẫu (chạy ngay, không cần khóa API):';
 };
 if (window.__eduhubTab) window.mountScanner(window.__eduhubTab);
+
+// ==================================================================
+// v7.0 — MỖI MÔN MỘT "PHÒNG HỌC": màu, biểu tượng, đầu ra ưu tiên riêng
+// ==================================================================
+const SUBJ = {
+    congnghe: { bg: 'from-blue-700 to-cyan-600', ic: 'fa-gears', ra: 'mô hình 3D • bóc tách • nguyên lý hoạt động • 3 hình chiếu • mặt cắt • quy trình công nghệ', order: ['obj', 'principle', 'proj', 'cut', 'proc', 'video', 'quiz'] },
+    toan: { bg: 'from-indigo-700 to-violet-600', ic: 'fa-shapes', ra: 'dựng hình 3D • kiến thức cần biết • định hướng cách giải (không cho đáp số)', order: ['geo', 'solve', 'video', 'quiz'] },
+    vatly: { bg: 'from-sky-700 to-indigo-600', ic: 'fa-bolt', ra: 'mô hình 3D • nguyên lý hoạt động • mặt cắt • các bước thí nghiệm', order: ['obj', 'principle', 'cut', 'proc', 'solve', 'video', 'quiz'] },
+    hoahoc: { bg: 'from-amber-600 to-orange-600', ic: 'fa-flask', ra: 'phân tử / dụng cụ 3D • các bước thí nghiệm an toàn', order: ['obj', 'proc', 'solve', 'video', 'quiz'] },
+    sinhhoc: { bg: 'from-emerald-700 to-teal-600', ic: 'fa-dna', ra: 'cơ quan 3D bóc tách • mặt cắt • cơ chế hoạt động', order: ['obj', 'cut', 'principle', 'proc', 'video', 'quiz'] },
+    nguvan: { bg: 'from-pink-700 to-rose-600', ic: 'fa-feather', ra: 'đọc diễn cảm • ý chính & nghệ thuật • tác giả • video cuộc đời & sự nghiệp', order: ['read', 'lit', 'person', 'life', 'video', 'quiz'] },
+    lichsu: { bg: 'from-red-800 to-amber-700', ic: 'fa-landmark', ra: 'sa bàn trận đánh • nhân vật • video cuộc đời • hiện vật 3D', order: ['battle', 'person', 'life', 'obj', 'video', 'quiz'] },
+    dialy: { bg: 'from-green-700 to-lime-600', ic: 'fa-earth-asia', ra: 'sa bàn địa hình 3D • lược đồ • đặc điểm vùng', order: ['map', 'obj', 'video', 'quiz'] },
+    tienganh: { bg: 'from-emerald-600 to-cyan-600', ic: 'fa-language', ra: 'từ vựng & phát âm • đọc đoạn văn • câu hỏi tiếng Anh', order: ['vocab', 'read', 'video', 'quiz'] },
+    gdcd: { bg: 'from-purple-700 to-fuchsia-600', ic: 'fa-scale-balanced', ra: 'ý chính • tình huống • video', order: ['lit', 'proc', 'video', 'quiz'] },
+    tinhoc: { bg: 'from-slate-800 to-blue-700', ic: 'fa-laptop-code', ra: 'thuật toán / các bước thực hiện • định hướng giải', order: ['proc', 'solve', 'video', 'quiz'] },
+    gddp: { bg: 'from-teal-700 to-green-600', ic: 'fa-map-location-dot', ra: 'sa bàn địa phương 3D • hiện vật • nhân vật An Giang', order: ['map', 'obj', 'person', 'life', 'battle', 'video', 'quiz'] },
+    nghethuat: { bg: 'from-fuchsia-700 to-pink-600', ic: 'fa-palette', ra: 'tác giả & tác phẩm • video • hình khối 3D', order: ['person', 'life', 'read', 'obj', 'video', 'quiz'] },
+    gdtc: { bg: 'from-orange-600 to-red-600', ic: 'fa-person-running', ra: 'các bước động tác • lưu ý an toàn', order: ['proc', 'video', 'quiz'] },
+    hdtn: { bg: 'from-cyan-700 to-sky-600', ic: 'fa-people-group', ra: 'các bước hoạt động • định hướng nghề', order: ['proc', 'person', 'video', 'quiz'] },
+    _: { bg: 'from-indigo-700 to-purple-700', ic: 'fa-book-open', ra: 'nội dung theo trang sách', order: [] }
+};
+
+// ---------------- NGUYÊN LÝ HOẠT ĐỘNG: sáng lần lượt từng bộ phận + lời giảng ----------------
+function panelPrinciple(P, d) {
+    const n = d.nguyen_ly, B = n.buoc || [], spec = d.vat_the_3d; let i = -1, auto = false, tm = null;
+    P.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-slate-900 rounded-2xl p-2">${spec?.bo_phan?.length ? '<div id="v3d"></div>' : '<div class="p-6 text-slate-300 text-sm">Chưa có mô hình 3D cho trang này — xem các bước bên phải.</div>'}</div>
+      <div class="space-y-3">${card(esc(n.ten || 'Nguyên lý hoạt động'), esc(n.tom_tat || ''), 'blue')}
+        <div class="flex gap-2"><button id="pr-play" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">▶ Chạy nguyên lý (có lời giảng)</button><button id="pr-next" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Bước tiếp →</button></div>
+        <ol id="pr-list" class="space-y-2 text-sm">${B.map((b, k) => `<li data-k="${k}" class="pr-step p-2 rounded-lg border border-slate-200 cursor-pointer"><b>${k + 1}. ${esc(b.bo_phan || '')}</b><br><span class="text-xs text-slate-600">${esc(b.mo_ta || '')}</span></li>`).join('')}</ol></div></div>`;
+    let meshes = [];
+    if (spec?.bo_phan?.length) {
+        const V = makeViewer($('v3d'));
+        const { group, size } = buildObject(spec, p => new THREE.MeshStandardMaterial({ color: p.mau || '#94a3b8', metalness: 0.15, roughness: 0.55, transparent: true }));
+        V.scene.add(group); V.cam.position.set(size * 1.1, size * 0.75, size * 1.5); V.ctl.autoRotate = true; V.ctl.autoRotateSpeed = 0.8;
+        meshes = group.children; let t = 0;
+        V.onFrame(() => { t += 0.08; meshes.forEach(m => { if (m.userData.on) m.material.emissive.setRGB(0.45 + 0.35 * Math.sin(t), 0.3 + 0.2 * Math.sin(t), 0); }); });
+    }
+    const norm = x => String(x || '').toLowerCase().normalize('NFC');
+    const show = k => {
+        i = k; const b = B[i];
+        P.querySelectorAll('.pr-step').forEach(li => li.className = 'pr-step p-2 rounded-lg border cursor-pointer ' + (+li.dataset.k === i ? 'border-blue-500 bg-blue-50' : +li.dataset.k < i ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200'));
+        meshes.forEach(m => { const nm = norm(m.userData.part.ten), bp = norm(b.bo_phan); const on = !!bp && (nm.includes(bp) || bp.includes(nm)); m.userData.on = on; m.material.opacity = on ? 1 : 0.25; if (!on) m.material.emissive.setHex(0); });
+        speak(`${b.bo_phan}. ${b.mo_ta}`, 'vi-VN', 1, () => { if (auto && i < B.length - 1) tm = setTimeout(() => show(i + 1), 500); else auto = false; });
+    };
+    $('pr-play').onclick = () => { auto = true; clearTimeout(tm); show(0); };
+    $('pr-next').onclick = () => { auto = false; show((i + 1) % B.length); };
+    P.querySelectorAll('.pr-step').forEach(li => li.onclick = () => { auto = false; show(+li.dataset.k); });
+    cleanup.push(() => { auto = false; clearTimeout(tm); });
+}
+
+function mapLabel(text, color) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'); g.font = 'bold 44px Be Vietnam Pro, Arial';
+    const w = Math.ceil(g.measureText(text).width) + 36; c.width = w; c.height = 64;
+    g.font = 'bold 44px Be Vietnam Pro, Arial'; g.fillStyle = 'rgba(15,23,42,.75)'; g.beginPath(); g.roundRect?.(0, 0, w, 64, 16); g.fill();
+    g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, 34);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); sp.scale.set(w / 64 * 0.8, 0.8, 1); return sp;
+}
+// ---------------- SA BÀN ĐỊA HÌNH 3D (Địa lí, GD địa phương) ----------------
+function panelMap3D(P, m) {
+    const F = m.dia_hinh || [];
+    P.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-slate-900 rounded-2xl p-2"><div id="v3d"></div></div>
+      <div class="space-y-3">${card(esc(m.ten || 'Sa bàn địa hình'), list(m.chu_thich), 'green')}
+        <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs space-y-1">${[['nui', '#8b5a2b', 'Núi'], ['cao_nguyen', '#c08a3e', 'Cao nguyên'], ['dong_bang', '#7cc36b', 'Đồng bằng'], ['song', '#2f80ed', 'Sông / hồ'], ['bien', '#1e5bb8', 'Biển'], ['rung', '#1f7a3a', 'Rừng'], ['thanh_pho', '#e11d48', 'Thành phố']].map(([k, c, t]) => `<span class="inline-flex items-center gap-1 mr-2"><i class="w-3 h-3 rounded-sm inline-block" style="background:${c}"></i>${t}</span>`).join('')}</div>
+        <div class="flex gap-2"><button id="map-rot" class="px-3 py-1.5 rounded-lg bg-green-700 text-white text-xs font-bold">Dừng xoay</button><button id="map-read" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold"><i class="fa-solid fa-volume-high mr-1"></i>Nghe giới thiệu</button></div>
+        <p class="text-[11px] text-slate-500">Sa bàn dựng gần đúng theo vị trí trên lược đồ SGK — dùng để hình dung, không thay bản đồ chính xác.</p></div></div>`;
+    const V = makeViewer($('v3d'), 420), N = 120, S = 20;
+    const hasSea = F.some(f => f.loai === 'bien');
+    const g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2);
+    const pos = g.attributes.position, col = [];
+    const inBox = (f, x, y) => { const cx = f.x, cy = f.y, w = Math.max(f.w || 6, 2) / 2, h = Math.max(f.h || 6, 2) / 2; return Math.max(Math.abs(x - cx) / w, Math.abs(y - cy) / h); };
+    for (let k = 0; k < pos.count; k++) {
+        const x = (pos.getX(k) / S + 0.5) * 100, y = (pos.getZ(k) / S + 0.5) * 100;
+        let hgt = 0.35, typ = 'dong_bang';
+        for (const f of F) {
+            const dd = inBox(f, x, y), c = (+f.cao || 0) / 10;
+            if (f.loai === 'nui' && dd < 1.6) { const v = (1.2 + 2.6 * c) * Math.exp(-dd * dd * 1.6); if (v > hgt - 0.35) { hgt = Math.max(hgt, 0.35 + v); typ = 'nui'; } }
+            if (f.loai === 'cao_nguyen' && dd < 1.2) { const v = 0.35 + (0.8 + 1.2 * c) * Math.min(1, (1.2 - dd) * 3); if (v > hgt) { hgt = v; typ = 'cao_nguyen'; } }
+            if ((f.loai === 'bien' || f.loai === 'ho') && dd < 1) { hgt = Math.min(hgt, -0.4); typ = 'bien'; }
+            if (f.loai === 'song' && dd < 1) { hgt = Math.min(hgt, 0.05); typ = 'song'; }
+            if (f.loai === 'rung' && dd < 1 && typ === 'dong_bang') typ = 'rung';
+        }
+        pos.setY(k, hgt);
+        const c = new THREE.Color({ nui: hgt > 2.6 ? '#e5e7eb' : hgt > 1.6 ? '#8b5a2b' : '#a3783f', cao_nguyen: '#c08a3e', dong_bang: '#7cc36b', rung: '#2f8a46', song: '#2f80ed', bien: '#1e5bb8' }[typ]);
+        col.push(c.r, c.g, c.b);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+    const land = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true }));
+    const grp = new THREE.Group(); grp.add(land);
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(S, S).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.55 }));
+    water.position.y = hasSea ? 0.02 : -0.2; grp.add(water);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(S, 0.8, S), new THREE.MeshStandardMaterial({ color: 0x5b4636 })); base.position.y = -0.85; grp.add(base);
+    const at = (f, yy) => new THREE.Vector3((f.x / 100 - 0.5) * S, yy, (f.y / 100 - 0.5) * S);
+    F.forEach(f => {
+        if (f.loai === 'thanh_pho') { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.8, 16), new THREE.MeshStandardMaterial({ color: 0xe11d48 })); c.position.copy(at(f, 0.75)); grp.add(c); }
+        if (f.loai === 'rung') for (let t = 0; t < 7; t++) { const tr = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 8), new THREE.MeshStandardMaterial({ color: 0x166534 })); const p = at({ x: f.x + (Math.random() - 0.5) * (f.w || 8) * 0.8, y: f.y + (Math.random() - 0.5) * (f.h || 8) * 0.8 }, 0.65); tr.position.copy(p); grp.add(tr); }
+        if (f.nhan) { const sp = mapLabel(f.nhan, f.loai === 'bien' || f.loai === 'song' ? '#bfdbfe' : '#fde047'); sp.position.copy(at(f, f.loai === 'nui' ? 2.4 + 2.6 * (+f.cao || 0) / 10 : 1.4)); grp.add(sp); }
+    });
+    V.scene.add(grp); V.cam.position.set(0, S * 0.75, S * 0.85); V.ctl.target.set(0, 0, 0); V.ctl.autoRotate = true; V.ctl.autoRotateSpeed = 0.6; V.ctl.maxPolarAngle = Math.PI * 0.48;
+    $('map-rot').onclick = () => { V.ctl.autoRotate = !V.ctl.autoRotate; $('map-rot').innerText = V.ctl.autoRotate ? 'Dừng xoay' : 'Xoay sa bàn'; };
+    $('map-read').onclick = () => speak((m.ten || '') + '. ' + (m.chu_thich || []).join('. '));
+}
+
+// ---------------- ĐỌC DIỄN CẢM (thơ, văn, đoạn tiếng Anh) ----------------
+function panelRead(P, d) {
+    const en = d.mon === 'tienganh', lang = en ? 'en-US' : 'vi-VN';
+    const lines = String(d.van_ban_goc).split(/\n+/).map(x => x.trim()).filter(Boolean);
+    const au = d.van_hoc?.tac_gia?.ten || d.nhan_vat?.ten || '';
+    P.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 rounded-2xl p-6 bg-gradient-to-br from-rose-50 to-amber-50 border border-rose-200">
+        <div class="text-center mb-3"><div class="text-xl font-extrabold text-rose-900">${esc(d.chu_de || '')}</div>${au ? `<div class="text-sm italic text-rose-700">— ${esc(au)} —</div>` : ''}</div>
+        <div id="rd-lines" class="text-center text-lg leading-loose" style="font-family:Georgia,'Times New Roman',serif">${lines.map((l, k) => `<div data-k="${k}" class="rd-line px-2 rounded transition-colors">${esc(l)}</div>`).join('')}</div></div>
+      <div class="space-y-3">
+        <button id="rd-play" class="w-full px-4 py-3 rounded-xl bg-rose-600 text-white font-extrabold"><i class="fa-solid fa-play mr-1"></i> ${en ? 'Nghe đọc đoạn văn' : 'Nghe đọc diễn cảm'}</button>
+        <div class="flex gap-2"><button id="rd-slow" class="flex-1 px-3 py-2 rounded-lg bg-white border text-xs font-bold">Đọc chậm</button><button id="rd-stop" class="flex-1 px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">■ Dừng</button></div>
+        <div class="text-[11px] text-slate-500">Giọng đọc chọn ở <b>API Key → Giọng đọc</b> (giọng nữ / nam / bé gái miền Nam). Dòng đang đọc được tô sáng để HS đọc theo.</div>
+        ${d.van_hoc?.y_chinh?.length ? card('Ý chính', list(d.van_hoc.y_chinh), 'pink') : ''}</div></div>`;
+    let stop = false;
+    const mark = k => P.querySelectorAll('.rd-line').forEach(el => el.className = 'rd-line px-2 rounded transition-colors ' + (+el.dataset.k === k ? 'bg-amber-200 font-bold text-rose-900' : ''));
+    const run = rate => {
+        stop = false;
+        if (voiceMode() !== 'may') { if (rate > 0.8) rate = 1; mark(-1); P.querySelectorAll('.rd-line').forEach(el => el.classList.add('bg-amber-100')); speak(lines.join('\n'), lang, rate, () => mark(-1)); return; }
+        let k = 0; const nx = () => { if (stop || k >= lines.length) { mark(-1); return; } mark(k); speak(lines[k], lang, rate, () => { k++; setTimeout(nx, en ? 250 : 450); }); }; nx();
+    };
+    $('rd-play').onclick = () => run(en ? 0.9 : 0.85);
+    $('rd-slow').onclick = () => run(0.65);
+    $('rd-stop').onclick = () => { stop = true; voiceStop(); mark(-1); };
+    cleanup.push(() => { stop = true; });
+}
+
+// ---------------- VIDEO CUỘC ĐỜI & SỰ NGHIỆP (tự dựng từ các mốc, không tốn thêm lượt AI) ----------------
+function panelLife(P, d) {
+    const p = d.nhan_vat || d.van_hoc?.tac_gia, ic = ['👶', '📚', '✍️', '🏛️', '🌟', '🎖️', '🕊️'];
+    const kb = {
+        tieu_de: 'Cuộc đời và sự nghiệp ' + p.ten,
+        canh: [{ bieu_tuong: '🎬', loi_dan: `Cùng tìm hiểu cuộc đời và sự nghiệp của ${p.ten}.`, mo_ta_hinh: 'Chân dung ' + p.ten },
+            ...(p.moc || []).map((m, k) => ({ bieu_tuong: ic[k % ic.length], loi_dan: `${m.nam ? (/^\d/.test(m.nam) ? 'Năm ' : '') + m.nam + ', ' : ''}${m.su_kien}`, mo_ta_hinh: m.su_kien })),
+            ...(p.dieu_thu_vi ? [{ bieu_tuong: '💡', loi_dan: 'Điều thú vị: ' + p.dieu_thu_vi, mo_ta_hinh: p.dieu_thu_vi }] : [])]
+    };
+    panelVideo(P, kb, current.opt);
+}
 
 // ------------------------------------------------------------------
 // 8. KIỂM CHỨNG 3 TẦNG — Tầng 1 máy tự kiểm, Tầng 2 AI phản biện, Tầng 3 GV duyệt
@@ -2502,8 +2666,9 @@ var IS_PHONE = IS_PHONE_FN();
 const PEER_PREFIX = 'eduhub-caidau-';
 const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
+let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '6.7-0812';
+const EDUHUB_BUILD = '7.0-0812';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -2531,7 +2696,7 @@ const loadQR = () => loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1
 function submitImage(url) {
     showPreview(url);
     if (PHONE_CODE && phoneConn?.open) {
-        phoneConn.send({ type: 'image', image: url, mon: $('scan-subject').value || '' });
+        phoneConn.send({ type: 'image', image: url, mon: phoneMon || $('scan-subject').value || '' });
         setStatus('<i class="fa-solid fa-paper-plane mr-1"></i> Đã gửi ảnh lên màn hình lớp, chờ AI phân tích...', 'info');
         phoneBanner();
         return;
@@ -2593,7 +2758,7 @@ async function runQueue() {
         closePhoneModal(); liveMini(true);
         const tab = window.__eduhubTab;
         if (!SEL[tab] && tab !== 'scanner') switchTab('scanner');
-        if (msg.mon) $('scan-subject').value = msg.mon;
+        if (msg.mon) { const sel = $('scan-subject'); if (![...sel.options].some(o => o.value === msg.mon)) sel.add(new Option(msg.mon, msg.mon)); sel.value = msg.mon; }
         stopCamera();
         setStatus(`<i class="fa-solid fa-mobile-screen-button mr-1"></i> Nhận ảnh từ <b>${esc(ph.label)}</b>...`);
         await analyze({ image: msg.image, from: ph });
@@ -2707,16 +2872,36 @@ function hostSnap() {
 }
 
 // ---------- ĐIỆN THOẠI HỌC SINH ----------
+// điện thoại tự thoát khỏi màn hình lớp sau khi nhận kết quả → học môn khác thì kết nối lại
+function phoneEnd() {
+    clearTimeout(phoneEndTimer); phoneDone = true; window.phoneLiveStop?.();
+    try { phoneConn?.close(); } catch (e) { } try { peer?.destroy(); } catch (e) { } peer = null; phoneConn = null;
+    phoneBanner('done');
+}
+window.phoneRejoin = () => { phoneDone = false; phoneMon = ''; window.phoneConnect(); };
+window.phonePickMon = k => { phoneMon = MON[k] || ''; phoneBanner(); };
 function phoneBanner(state) {
     const b = $('phone-banner'); if (!b) return;
     const ok = phoneConn?.open;
     b.classList.remove('hidden');
+    if (state === 'done' || phoneDone) {
+        b.innerHTML = `<div class="rounded-2xl p-4 bg-slate-800 text-white shadow space-y-2">
+          <div class="font-extrabold text-lg">✔ Đã xong bài${current?.d?.chu_de ? ' “' + esc(current.d.chu_de) + '”' : ''}</div>
+          <div class="text-sm opacity-90">Điện thoại đã <b>tự thoát</b> khỏi màn hình lớp. Kết quả vẫn xem lại được ở bên dưới (kể cả khi về nhà).</div>
+          <button onclick="phoneRejoin()" class="w-full py-4 rounded-2xl bg-amber-400 text-slate-900 font-extrabold text-lg"><i class="fa-solid fa-right-to-bracket mr-1"></i> Học môn khác — kết nối lại</button>
+          <div class="text-[11px] opacity-75">Nếu thầy cô đã tắt mã QR: quét lại mã QR trên màn hình lớp.</div></div>`;
+        return;
+    }
     b.innerHTML = `<div class="rounded-2xl p-4 ${ok ? 'bg-emerald-600' : state === 'err' ? 'bg-rose-600' : 'bg-indigo-600'} text-white shadow">
         <div class="text-xs font-bold uppercase tracking-wider opacity-90"><i class="fa-solid fa-mobile-screen-button mr-1"></i> Chế độ điện thoại • phòng ${esc(PHONE_CODE)}</div>
         <div class="font-extrabold text-lg">${ok ? 'Đã kết nối với màn hình lớp' + (phoneConn.myLabel ? ' — ' + esc(phoneConn.myLabel) : '') : state === 'err' ? 'Chưa kết nối được' : 'Đang kết nối với màn hình lớp...'}</div>
         ${state === 'err' ? '<div class="text-xs mt-1">Kiểm tra Internet, nhờ GV mở lại mã QR, rồi bấm <button onclick="phoneConnect()" class="underline font-bold">Thử lại</button>. Vẫn có thể tự phân tích trên điện thoại nếu có khóa API.</div>' : ''}
       </div>
-      ${ok ? `<button onclick="phoneLive()" class="mt-3 w-full bg-rose-600 active:bg-rose-500 text-white py-4 rounded-2xl font-extrabold text-lg shadow flex items-center justify-center gap-2">
+      ${ok ? `<div class="mt-3 rounded-2xl bg-white border border-slate-200 p-3">
+        <div class="text-xs font-bold text-slate-700 mb-2">1. Chọn môn em đang học ${phoneMon ? '— <span class="text-indigo-700">' + esc(phoneMon) + '</span>' : '<span class="text-slate-400">(hoặc để AI tự nhận)</span>'}</div>
+        <div class="grid grid-cols-3 gap-1.5">${Object.keys(MON).map(k => `<button onclick="phonePickMon('${k}')" class="py-2 rounded-xl text-[11px] font-bold leading-tight ${phoneMon === MON[k] ? 'bg-gradient-to-r ' + (SUBJ[k] || SUBJ._).bg + ' text-white' : 'bg-slate-100 text-slate-700'}"><i class="fa-solid ${(SUBJ[k] || SUBJ._).ic} block text-base mb-0.5"></i>${esc(MON[k])}</button>`).join('')}</div></div>
+        <div class="text-xs font-bold text-slate-700 mt-3">2. Đưa camera vào trang sách rồi chụp:</div>
+        <button onclick="phoneLive()" class="mt-2 w-full bg-rose-600 active:bg-rose-500 text-white py-4 rounded-2xl font-extrabold text-lg shadow flex items-center justify-center gap-2">
         <i class="fa-solid fa-video"></i> Lia camera — chiếu trực tiếp lên TV</button>` : ''}
       <label class="mt-2 cursor-pointer w-full bg-amber-400 active:bg-amber-300 text-slate-900 py-4 rounded-2xl font-extrabold text-lg shadow flex items-center justify-center gap-2">
         <i class="fa-solid fa-camera"></i> Chụp trang SGK<input type="file" accept="image/*" capture="environment" onchange="scanFromFile(event)" class="hidden"></label>
@@ -2780,9 +2965,13 @@ window.phoneConnect = async function () {
                 if (msg?.type === 'live-ok') phoneConn.liveOk = true;
                 if (msg?.type === 'live-fail' && liveStream) startFrames();
                 if (msg?.type === 'status') setStatus(esc(msg.msg), msg.kind === 'err' ? 'err' : 'info');
-                if (msg?.type === 'result' && msg.data) { setStatus(`✔ Màn hình lớp đã phân tích xong (${(msg.ms / 1000).toFixed(1)} giây). Xem kết quả bên dưới.`, 'ok'); renderResult(msg.data, { source: 'remote' }); }
+                if (msg?.type === 'result' && msg.data) {
+                    setStatus(`✔ Màn hình lớp đã phân tích xong (${(msg.ms / 1000).toFixed(1)} giây). Xem kết quả bên dưới.`, 'ok'); renderResult(msg.data, { source: 'remote' });
+                    // chờ thêm video + câu hỏi (tối đa 25 giây) rồi tự thoát
+                    clearTimeout(phoneEndTimer); phoneEndTimer = setTimeout(phoneEnd, msg.extra ? 800 : 25000);
+                }
             });
-            phoneConn.on('close', () => { window.phoneLiveStop(); phoneBanner('err'); });
+            phoneConn.on('close', () => { if (phoneDone) return; window.phoneLiveStop(); phoneBanner('err'); });
         };
         if (peer.open) go(); else peer.on('open', go);
         peer.on('error', () => phoneBanner('err'));
@@ -3117,7 +3306,13 @@ window.diagAI = async function () {
 
 // ---------- GIỌNG ĐỌC: ưu tiên giọng bé gái; tùy chọn giọng AI "bé gái miền Nam" (Gemini TTS) ----------
 const VOICE_STORE = 'eduhub_voice';   // 'may' = giọng có sẵn trong trình duyệt | 'ai' = giọng AI Gemini
-const voiceMode = () => localStorage.getItem(VOICE_STORE) || 'may';
+// 'may' = giọng có sẵn | 'nu' / 'nam' / 'be' = giọng AI miền Nam (nữ, nam, bé gái)
+const voiceMode = () => { const v = localStorage.getItem(VOICE_STORE) || 'may'; return v === 'ai' ? 'be' : v; };
+const AI_VOICE = {
+    nu: { name: 'Sulafat', vi: 'giọng NỮ người miền Nam Việt Nam (giọng Sài Gòn – miền Tây), khoảng 25 tuổi, ấm áp, truyền cảm', en: 'a warm young woman' },
+    nam: { name: 'Charon', vi: 'giọng NAM người miền Nam Việt Nam (giọng Sài Gòn – miền Tây), khoảng 30 tuổi, trầm ấm, rõ ràng', en: 'a friendly young man' },
+    be: { name: 'Leda', vi: 'giọng một BÉ GÁI khoảng 10 tuổi người miền Nam Việt Nam (giọng miền Tây, An Giang), trong trẻo, vui tươi', en: 'a cheerful 10-year-old girl' }
+};
 // điểm ưu tiên: giọng trẻ em nữ > giọng nữ tự nhiên > giọng nữ > còn lại
 const VOICE_RANK = {
     vi: [/HoaiMy/i, /Google.*Vi[eệ]t/i, /Linh|An\b|female|nữ/i],
@@ -3153,33 +3348,44 @@ function ttsModels() {
     const dead = deadModels();
     return [...new Set([...AVAIL, ...JSON.parse(localStorage.getItem('eduhub_tts_models') || '[]')])].filter(n => /tts/i.test(n) && !dead.includes(n));
 }
-async function sayAI(text, lang, rate, onend) {
+async function ttsGet(text, lang, rate) {
     const key = getAuth(); if (!key) throw new Error('chưa có khóa / máy chủ chung');
-    const id = lang + '|' + rate + '|' + text;
-    let url = TTS_CACHE.get(id);
-    if (!url) {
+    const mode = voiceMode(), V = AI_VOICE[mode] || AI_VOICE.be;
+    const id = mode + '|' + lang + '|' + rate + '|' + text;
+    if (TTS_CACHE.has(id)) return TTS_CACHE.get(id);
+    const job = (async () => {
         let names = ttsModels();
         if (!names.length) { const all = await listModels(key); names = all.filter(n => /tts/i.test(n)); localStorage.setItem('eduhub_tts_models', JSON.stringify(names)); }
         if (!names.length) throw new Error('khóa này chưa có model giọng đọc AI (tts)');
         const style = lang.startsWith('vi')
-            ? `Đọc bằng giọng một bé gái khoảng 10 tuổi người miền Nam Việt Nam (giọng miền Tây, An Giang), trong trẻo, vui tươi, rõ ràng${rate < 0.9 ? ', đọc chậm' : ''}:`
-            : `Read aloud in the voice of a cheerful 10-year-old girl, clear standard ${lang === 'en-GB' ? 'British' : 'American'} English pronunciation${rate < 0.9 ? ', speaking slowly' : ''}:`;
-        const body = { contents: [{ role: 'user', parts: [{ text: style + '\n' + text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Leda' } } } } };
+            ? `Đọc diễn cảm bằng ${V.vi}, phát âm chuẩn giọng miền Nam${rate < 0.9 ? ', đọc chậm rãi' : ''}${text.includes('\n') ? ', ngắt nghỉ đúng từng dòng thơ' : ''}:`
+            : `Read aloud in the voice of ${V.en}, clear standard ${lang === 'en-GB' ? 'British' : 'American'} English pronunciation${rate < 0.9 ? ', speaking slowly' : ''}:`;
+        const body = { contents: [{ role: 'user', parts: [{ text: style + '\n' + text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: V.name } } } } };
         let x, used;
         for (const m of names.slice(0, 3)) { x = await geminiRaw(key, m, body, 30000); used = m; if (x.ok) break; if (x.status === 404) markDead(m); }
         const part = x?.j?.candidates?.[0]?.content?.parts?.find(p => p.inlineData || p.inline_data);
         const d = part?.inlineData || part?.inline_data;
         if (!x?.ok || !d?.data) throw new Error(x?.ok ? 'AI không trả âm thanh' : friendlyError(x.status, x.j?.error?.message || '') + ' (' + used + ')');
         const r = +((d.mimeType || d.mime_type || '').match(/rate=(\d+)/)?.[1] || 24000);
-        url = pcmToWav(d.data, r); TTS_CACHE.set(id, url);
-    }
+        return pcmToWav(d.data, r);
+    })();
+    TTS_CACHE.set(id, job); job.catch(() => TTS_CACHE.delete(id));
+    return job;
+}
+// tạo sẵn âm thanh trong lúc HS xem (chỉ khi chọn giọng AI) → bấm nghe là phát ngay
+// làm lần lượt (giọng AI có giới hạn lượt/phút thấp), tối đa 6 đoạn
+let ttsChain = Promise.resolve();
+function ttsPrefetch(texts, lang = 'vi-VN') { if (voiceMode() === 'may' || !getAuth()) return; (texts || []).filter(Boolean).slice(0, 6).forEach(t => { ttsChain = ttsChain.then(() => ttsGet(t, lang, 1)).catch(() => { }); }); }
+function voiceStop() { speechSynthesis?.cancel(); ttsAudio?.pause(); }
+async function sayAI(text, lang, rate, onend) {
+    const url = await ttsGet(text, lang, rate);
     speechSynthesis?.cancel(); ttsAudio?.pause();
     ttsAudio = new Audio(url); if (onend) ttsAudio.onended = onend; await ttsAudio.play();
 }
 // một cửa duy nhất cho mọi nút "nghe" trong web (kể cả nút Anh-Mỹ / Anh-Anh / đọc chậm của thẻ Tiếng Anh cũ)
 function say(text, lang = 'vi-VN', rate = 1, onend) {
     if (!text) return;
-    if (voiceMode() === 'ai') {
+    if (voiceMode() !== 'may') {
         sayAI(text, lang, rate, onend).catch(e => { console.warn('Giọng AI lỗi → dùng giọng máy:', e.message); voiceNote('Giọng AI chưa dùng được (' + e.message + ') — đang dùng giọng có sẵn.'); sayMay(text, lang, rate, onend); });
     } else sayMay(text, lang, rate, onend);
 }
@@ -3200,7 +3406,8 @@ function renderVoiceBox() {
     const box = $('voice-box'); if (!box) return; const m = voiceMode();
     const b = (k, t) => `<button onclick="setVoiceMode('${k}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${m === k ? 'bg-pink-600 text-white' : 'bg-white border border-slate-300 text-slate-700'}">${t}</button>`;
     box.innerHTML = `<div class="text-xs font-bold text-slate-800 mb-1"><i class="fa-solid fa-child-reaching mr-1"></i> Giọng đọc (tiếng Việt & tiếng Anh)</div>
-      <div class="flex flex-wrap gap-2">${b('may', 'Giọng có sẵn (nhanh, không tốn lượt AI)')}${b('ai', 'Giọng AI bé gái miền Nam (chờ 2–5 giây, tốn lượt AI)')}</div>
+      <div class="flex flex-wrap gap-2">${b('may', 'Giọng có sẵn (miễn phí, giọng chuẩn)')}${b('nu', 'AI: Nữ miền Nam')}${b('nam', 'AI: Nam miền Nam')}${b('be', 'AI: Bé gái miền Nam')}</div>
+      <div class="text-[11px] text-slate-500 mt-1">Giọng AI dùng lượt miễn phí của khóa Gemini (không mất tiền). EduHub tạo sẵn lời đọc ngay khi có kết quả nên bấm nghe gần như phát liền; đọc lại không tốn thêm lượt.</div>
       <div class="flex flex-wrap gap-2 mt-2"><button onclick="voiceTest('vi-VN')" class="px-2 py-1 rounded bg-slate-800 text-white text-[11px] font-bold">▶ Nghe thử tiếng Việt</button><button onclick="voiceTest('en-US')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold">▶ Nghe thử Anh-Mỹ</button><button onclick="voiceTest('en-GB')" class="px-2 py-1 rounded bg-indigo-600 text-white text-[11px] font-bold">▶ Nghe thử Anh-Anh</button></div>
       <div class="text-[11px] text-slate-600 mt-2">${voiceInfo()}</div><div id="voice-note" class="text-[11px] text-amber-700 mt-1"></div>`;
 }
