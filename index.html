@@ -100,7 +100,7 @@
                         <h2 id="scan-ui-title" class="text-2xl font-bold text-slate-900">Soi Trang SGK — AI Tạo 3D, Hình Chiếu, Video, Cách Giải</h2>
                         <p class="text-sm text-slate-600">Đưa camera điện thoại vào trang sách (hình vẽ, bài toán, đoạn thơ, chân dung tác giả, lược đồ trận đánh...). AI nhận diện môn học và tự tạo các định dạng phù hợp: mô hình 3D bóc tách, 3 hình chiếu, mặt cắt, dựng hình, hướng giải, ý chính văn bản, tác giả, sa bàn trận đánh, video ngắn và câu hỏi ôn tập.</p>
                         <div class="only-desktop grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <button onclick="remoteHost()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 rounded-xl font-bold text-sm shadow text-left"><i class="fa-solid fa-qrcode mr-1"></i> Kết nối điện thoại HS<span class="block text-[11px] font-medium opacity-90">Hiện mã QR — HS quét, chụp SGK, ảnh gửi lên màn hình lớp</span></button>
+                            <button onclick="remoteHost()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 rounded-xl font-bold text-sm shadow text-left"><i class="fa-solid fa-qrcode mr-1"></i> Kết nối điện thoại HS<span class="block text-[11px] font-medium opacity-90">Hiện mã QR — HS lia camera, màn hình lớp/TV hiện trực tiếp; dừng & chụp → AI phân tích</span></button>
                             <button onclick="scanScreen()" class="bg-violet-600 hover:bg-violet-700 text-white px-4 py-3 rounded-xl font-bold text-sm shadow text-left"><i class="fa-solid fa-display mr-1"></i> Soi SGK điện tử trên màn hình<span class="block text-[11px] font-medium opacity-90">Mở SGK điện tử ở tab khác → bấm → chọn tab đó (hoặc Ctrl+V ảnh)</span></button>
                         </div>
                         <div class="flex flex-wrap gap-2">
@@ -178,7 +178,7 @@
                             <span class="text-[11px] font-bold bg-blue-600 text-white px-2.5 py-0.5 rounded-full">01 • Lớp 6–9</span>
                         </div>
                         <h3 class="text-lg font-bold text-slate-900">1. Công nghệ</h3>
-                        <p class="text-xs text-slate-600 mt-1">Lớp 6 → 9: bữa ăn cân đối, điện năng, trồng trọt – thủy sản, 3D & hình chiếu, gia công, đủ 3 mô-đun lớp 9.</p>
+                        <p class="text-xs text-slate-600 mt-1">Lớp 6 → 9: bữa ăn cân đối, điện năng, trồng trọt – thủy sản, 3D & hình chiếu, gia công, lớp 9: hướng nghiệp + mạng điện, cây ăn quả, chế biến thực phẩm.</p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-blue-600 font-bold text-xs">
                         <span>Mở phòng thực hành 3D</span><i class="fa-solid fa-arrow-right"></i>
@@ -424,7 +424,7 @@
                     <button onclick="selectTechMode('g7')" id="tm-g7" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700">Lớp 7</button>
                     <button onclick="selectTechMode('3d')" id="tm-3d" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-blue-600 text-white shadow">Lớp 8: 3D & Hình chiếu</button>
                     <button onclick="selectTechMode('process')" id="tm-process" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700">Lớp 8: Gia công cơ khí</button>
-                    <button onclick="selectTechMode('g9')" id="tm-g9" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700">Lớp 9: 3 Mô-đun</button>
+                    <button onclick="selectTechMode('g9')" id="tm-g9" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700">Lớp 9: Các mô-đun</button>
                 </div>
             </div>
 
@@ -552,8 +552,9 @@
                     <button onclick="g9Mod('m1')" id="g9b-m1" class="px-3 py-2 rounded-lg text-xs font-bold">Mô-đun 1: Định hướng nghề nghiệp (bắt buộc)</button>
                     <button onclick="g9Mod('m2')" id="g9b-m2" class="px-3 py-2 rounded-lg text-xs font-bold">Mô-đun 2: Lắp đặt mạng điện trong nhà</button>
                     <button onclick="g9Mod('m3')" id="g9b-m3" class="px-3 py-2 rounded-lg text-xs font-bold">Mô-đun 3: Trồng cây ăn quả</button>
+                    <button onclick="g9Mod('m4')" id="g9b-m4" class="px-3 py-2 rounded-lg text-xs font-bold">Mô-đun 4: Chế biến thực phẩm</button>
                 </div>
-                <p class="text-[11px] text-slate-500 -mt-2">Theo CT GDPT 2018, Công nghệ 9 gồm mô-đun Định hướng nghề nghiệp (bắt buộc) và mô-đun lựa chọn; EduHub minh họa 2 mô-đun lựa chọn phù hợp địa phương.</p>
+                <p class="text-[11px] text-slate-500 -mt-2">Theo CT GDPT 2018, Công nghệ 9 gồm mô-đun Định hướng nghề nghiệp (bắt buộc) và các mô-đun lựa chọn; mỗi trường chọn mô-đun phù hợp. EduHub có sẵn 3 mô-đun lựa chọn: Lắp đặt mạng điện trong nhà, Trồng cây ăn quả, Chế biến thực phẩm.</p>
 
                 <!-- Mô-đun 1: Định hướng nghề nghiệp -->
                 <div id="g9-m1" class="hidden space-y-4">
@@ -577,6 +578,24 @@
                         <div class="p-3 rounded-xl bg-orange-50 border border-orange-200"><b>Nhân giống bằng chiết cành</b><br><span class="text-xs text-slate-700">Khoanh vỏ cành, bó bầu đất ẩm; cành ra rễ thì cắt rời đem trồng. Cây giữ đặc tính cây mẹ, sớm ra quả.</span></div>
                         <div class="p-3 rounded-xl bg-orange-50 border border-orange-200"><b>Nhân giống bằng ghép</b><br><span class="text-xs text-slate-700">Gắn mắt ghép / cành ghép của giống tốt lên gốc ghép khỏe; cây sinh trưởng tốt, chống chịu tốt.</span></div>
                     </div>
+                </div>
+
+                <!-- Mô-đun 4: Chế biến thực phẩm -->
+                <div id="g9-m4" class="hidden space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900">Mô-đun 4: Chế biến thực phẩm — quy trình chế biến món ăn</h3>
+                    <div id="stp-g9cb" class="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-4 items-center"></div>
+                    <div class="p-4 rounded-xl bg-orange-50 border border-orange-200 space-y-2">
+                        <b class="text-sm text-orange-900"><i class="fa-solid fa-utensils mr-1"></i> Trò chơi: Món ăn quê em chế biến bằng phương pháp nào?</b>
+                        <div id="g9-cb-quiz" class="space-y-2"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-2 text-xs">
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><b>1. Giữ sạch</b><br>Rửa tay, dụng cụ, nơi chế biến.</div>
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><b>2. Để riêng sống – chín</b><br>Không dùng chung dao, thớt.</div>
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><b>3. Nấu chín kĩ</b><br>Nhất là thịt, cá, trứng.</div>
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><b>4. Bảo quản đúng nhiệt độ</b><br>Không để thức ăn chín lâu ở nhiệt độ phòng.</div>
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><b>5. Nước và nguyên liệu an toàn</b><br>Dùng nước sạch, thực phẩm rõ nguồn gốc.</div>
+                    </div>
+                    <p class="text-[11px] text-slate-500">5 nguyên tắc an toàn thực phẩm theo khuyến cáo của Tổ chức Y tế Thế giới (WHO).</p>
                 </div>
 
                 <!-- Mô-đun 2: Lắp đặt mạng điện trong nhà (mạch điện cũ) -->
@@ -1431,23 +1450,32 @@ async function geminiRaw(key, model, body) {
     const r = await fetch(`${API}/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) });
     return { ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) };
 }
-async function gemini(key, model, parts, json = true) {
+// Model dự phòng khi model chính quá tải (Google báo 503/500) hoặc hết lượt theo phút (429): mỗi model có hạn mức riêng
+const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function gemini(key, model, parts, json = true, quiet = false) {
     const body = { contents: [{ role: 'user', parts }], generationConfig: json ? { responseMimeType: 'application/json', temperature: 0.4 } : { temperature: 0.7 } };
-    let r, j;
-    if (key === 'PROXY') { const x = await callProxy({ action: 'generate', model, body }); r = { ok: x.ok, status: x.status }; j = x.j; }
-    else {
-        r = await fetch(`${API}/models/${model}:generateContent`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body)
-        });
-        j = await r.json().catch(() => ({}));
+    const models = [model, ...FALLBACK_MODELS.filter(m => m !== model)].slice(0, 4);
+    let last = { status: 0, msg: '' }, tries = 0;
+    for (let i = 0; i < models.length; i++) {
+        for (let a = 0; a < 2; a++) {
+            const x = await geminiRaw(key, models[i], body);
+            if (x.ok) {
+                const txt = (x.j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+                if (!txt) throw new Error('AI không trả lời (ảnh có thể bị bộ lọc an toàn chặn hoặc quá mờ). Hãy chụp lại rõ hơn.');
+                return txt;
+            }
+            const msg = x.j?.error?.message || ''; last = { status: x.status, msg };
+            if (msg.startsWith('[EduHub] ')) throw new Error(friendlyError(x.status, msg));   // lỗi của máy chủ trường: sai mã lớp, hết lượt ngày…
+            if (x.status === 404) { if (!i) localStorage.removeItem('eduhub_models_' + key.slice(-6)); break; }   // model không còn → sang model khác
+            if (!(x.status >= 500 || x.status === 429)) throw new Error(friendlyError(x.status, msg)); // khóa sai, ảnh lỗi… → báo ngay
+            tries++;
+            if (!quiet) try { setStatus(`<i class="fa-solid fa-rotate fa-spin mr-1"></i> Máy chủ Google đang bận — EduHub tự thử lại${i ? ' bằng model dự phòng' : ''} (lần ${tries + 1})...`); } catch (e) { }
+            if (x.status === 429) break;                     // hết lượt theo phút của model này → đổi model ngay
+            await sleep(a ? 4000 : 1500);
+        }
     }
-    if (!r.ok) {
-        if (r.status === 404) localStorage.removeItem('eduhub_models_' + key.slice(-6));
-        throw new Error(friendlyError(r.status, j?.error?.message));
-    }
-    const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-    if (!txt) throw new Error('AI không trả lời (ảnh có thể bị bộ lọc an toàn chặn hoặc quá mờ). Hãy chụp lại rõ hơn.');
-    return txt;
+    throw new Error(friendlyError(last.status, last.msg) + (tries ? ' (EduHub đã tự thử lại ' + tries + ' lần.)' : ''));
 }
 function parseJSON(txt) {
     let t = txt.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
@@ -1489,6 +1517,7 @@ const PROMPT = `Bạn là trợ lý dạy học THCS Việt Nam (Chương trình
  "nhan_vat": null hoặc {"ten":"", "cuoc_doi":"", "su_nghiep":"", "dieu_thu_vi":""},
  "tran_danh": null hoặc {"ten":"", "thoi_gian":"", "dia_hinh":[{"loai":"bien|song|nui|thanh|rung|coc","x":0-100,"y":0-100,"w":0-100,"h":0-100,"nhan":""}], "giai_doan":[{"tieu_de":"", "mo_ta":"", "don_vi":[{"id":"t1","phe":"ta|dich","nhan":"","x":0-100,"y":0-100}], "mui_ten":[{"phe":"ta|dich","tu":[x,y],"den":[x,y]}]}], "y_nghia":""},
  "tu_vung": null hoặc [{"tu":"", "phien_am":"/IPA/", "tu_loai":"", "nghia":"", "vi_du":""}],
+ "quy_trinh": null hoặc {"ten":"Tên quy trình", "buoc":[{"ten":"Tên bước", "mo_ta":"làm gì, làm thế nào", "dung_cu":"dụng cụ / nguyên liệu", "an_toan":"lưu ý an toàn – vệ sinh"}]},
  "kich_ban_video": {"tieu_de":"", "canh":[{"bieu_tuong":"1 emoji", "loi_dan":"1–2 câu đọc lời", "mo_ta_hinh":"mô tả hình ảnh cảnh quay"}]},
  "cau_hoi": [{"hoi":"", "lua_chon":["A","B","C","D"], "dap_an":0, "giai_thich":""}]
 }
@@ -1498,6 +1527,7 @@ QUY TẮC THEO MÔN:
 - Toán hình học: điền "dung_hinh" (tọa độ thật của hình, ví dụ hình chóp, lăng trụ, tam giác...) và "huong_giai". Toán đại số/số học: chỉ "huong_giai" + "kien_thuc_can_biet". Hướng giải gợi mở từng bước, có đáp số ở cuối.
 - Ngữ văn: điền "van_hoc" (ý chính, điểm nổi bật, biện pháp tu từ, tác giả). Nếu ảnh là CHÂN DUNG tác giả/nhân vật lịch sử ở bất kỳ môn nào: điền "nhan_vat" (cuộc đời, sự nghiệp, một điều thú vị).
 - Lịch sử: nếu là trận đánh/cuộc khởi nghĩa: điền "tran_danh" 3–5 giai đoạn, mỗi đơn vị có "id" cố định qua các giai đoạn để mô phỏng chuyển động; tọa độ 0–100 trên sa bàn (x trái→phải, y trên→dưới). Nếu là hiện vật: điền "vat_the_3d".
+- QUY TRÌNH: nếu trang sách trình bày các bước thực hiện (Công nghệ: gia công cơ khí, lắp đặt mạng điện, chế biến/bảo quản thực phẩm, trồng trọt, chăn nuôi, cắt may; KHTN: các bước thí nghiệm; Tin học: thuật toán) thì điền "quy_trinh" 4–8 bước theo đúng thứ tự trong SGK.
 - Tiếng Anh: điền "tu_vung" (5–10 từ trong ảnh) với phiên âm IPA.
 - Luôn điền "kich_ban_video" (4–5 cảnh) và "cau_hoi" (3 câu trắc nghiệm).`;
 
@@ -1590,6 +1620,7 @@ function renderResult(d, opt = {}) {
     const tabs = [];
     if (d.vat_the_3d?.bo_phan?.length) tabs.push(['obj', 'fa-cube', 'Mô hình 3D & bóc tách'], ['proj', 'fa-vector-square', '3 hình chiếu'], ['cut', 'fa-scissors', 'Mặt cắt']);
     if (d.dung_hinh?.diem?.length) tabs.push(['geo', 'fa-shapes', 'Dựng hình']);
+    if (d.quy_trinh?.buoc?.length) tabs.push(['proc', 'fa-list-ol', 'Quy trình công nghệ']);
     if (d.huong_giai) tabs.push(['solve', 'fa-lightbulb', 'Cách giải']);
     if (d.van_hoc) tabs.push(['lit', 'fa-feather', 'Ý chính & nghệ thuật']);
     if (d.tran_danh?.giai_doan?.length) tabs.push(['battle', 'fa-chess-rook', 'Sa bàn trận đánh']);
@@ -1623,7 +1654,7 @@ window.scanShow = function (k) {
     document.querySelectorAll('.scan-tab').forEach(b => b.className = 'scan-tab px-3 py-2 rounded-xl text-xs font-bold ' + (b.dataset.tab === k ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-700'));
     const P = $('scan-panel'), d = current.d;
     ({ obj: () => panelObject(P, d.vat_the_3d, false), cut: () => panelObject(P, d.vat_the_3d, true), proj: () => panelProjections(P, d.vat_the_3d),
-       geo: () => panelGeometry(P, d.dung_hinh), solve: () => panelSolve(P, d.huong_giai), lit: () => panelLit(P, d.van_hoc),
+       geo: () => panelGeometry(P, d.dung_hinh), proc: () => panelProcess(P, d.quy_trinh), solve: () => panelSolve(P, d.huong_giai), lit: () => panelLit(P, d.van_hoc),
        person: () => panelPerson(P, d.nhan_vat || d.van_hoc?.tac_gia), battle: () => panelBattle(P, d.tran_danh),
        vocab: () => panelVocab(P, d.tu_vung), video: () => panelVideo(P, d.kich_ban_video, current.opt), quiz: () => panelQuiz(P, d.cau_hoi) })[k]();
     mathify(P);
@@ -1845,6 +1876,27 @@ function panelSolve(P, h) {
     $('solve-next').onclick = () => { const hid = P.querySelector('.solve-step.hidden'); if (hid) hid.classList.remove('hidden'); else $('solve-ans').classList.remove('hidden'); };
 }
 
+// ---------------- QUY TRÌNH CÔNG NGHỆ / THÍ NGHIỆM ----------------
+function panelProcess(P, q) {
+    const B = q.buoc || []; let i = 0;
+    const draw = () => {
+        const b = B[i];
+        P.innerHTML = `<div class="p-4 rounded-xl bg-white border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2"><b class="text-base text-slate-900"><i class="fa-solid fa-list-ol text-indigo-600 mr-1"></i>${esc(q.ten || 'Quy trình')}</b>
+            <button id="proc-read" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold"><i class="fa-solid fa-volume-high mr-1"></i>Đọc bước này</button></div>
+          <div class="flex flex-wrap items-center gap-1">${B.map((x, k) => `<button data-k="${k}" class="proc-dot px-2.5 py-1.5 rounded-lg text-xs font-bold ${k === i ? 'bg-indigo-600 text-white' : k < i ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${k + 1}. ${esc(x.ten || '')}</button>${k < B.length - 1 ? '<i class="fa-solid fa-arrow-right text-slate-300 text-xs"></i>' : ''}`).join('')}</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="md:col-span-2 p-4 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-xs font-bold text-indigo-700 uppercase">Bước ${i + 1}/${B.length}</div><div class="text-lg font-extrabold text-slate-900">${esc(b.ten || '')}</div><p class="text-sm text-slate-700 mt-1">${esc(b.mo_ta || '')}</p></div>
+            <div class="space-y-2">${b.dung_cu ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs"><b>Dụng cụ / nguyên liệu:</b> ${esc(b.dung_cu)}</div>` : ''}${b.an_toan ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs"><b>An toàn:</b> ${esc(b.an_toan)}</div>` : ''}</div>
+          </div>
+          <div class="flex gap-2"><button id="proc-prev" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold" ${i ? '' : 'disabled'}>← Bước trước</button><button id="proc-next" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold" ${i < B.length - 1 ? '' : 'disabled'}>Bước tiếp →</button></div></div>`;
+        P.querySelectorAll('.proc-dot').forEach(x => x.onclick = () => { i = +x.dataset.k; draw(); });
+        $('proc-prev').onclick = () => { i--; draw(); }; $('proc-next').onclick = () => { i++; draw(); };
+        $('proc-read').onclick = () => speak(`Bước ${i + 1}. ${b.ten}. ${b.mo_ta || ''}`);
+    };
+    if (B.length) draw();
+}
+
 // ---------------- NGỮ VĂN ----------------
 function panelLit(P, v) {
     const read = [...(v.y_chinh || []), ...(v.diem_noi_bat || [])].join('. ');
@@ -2001,6 +2053,12 @@ function panelQuiz(P, qs) {
 // ------------------------------------------------------------------
 const DEMOS = {
   congnghe: { mon: 'congnghe', ten_mon: 'Công nghệ', lop: '8', chu_de: 'Bản vẽ kĩ thuật — Gối đỡ trục', do_tin_cay: 95,
+    quy_trinh: { ten: 'Quy trình gia công gối đỡ bằng tay (Công nghệ 8)', buoc: [
+      { ten: 'Đọc bản vẽ', mo_ta: 'Đọc khung tên, hình biểu diễn, kích thước và yêu cầu kĩ thuật của gối đỡ.', dung_cu: 'Bản vẽ chi tiết', an_toan: '' },
+      { ten: 'Đo và vạch dấu', mo_ta: 'Lấy dấu kích thước đế và thân gối đỡ lên phôi theo bản vẽ.', dung_cu: 'Thước lá, mũi vạch, compa, chấm dấu', an_toan: 'Cầm mũi vạch cẩn thận, không chĩa vào người khác.' },
+      { ten: 'Cắt phôi', mo_ta: 'Kẹp phôi trên ê tô, cưa theo đường vạch dấu.', dung_cu: 'Ê tô, cưa tay', an_toan: 'Kẹp chặt phôi; không dùng tay đỡ phần phôi sắp đứt.' },
+      { ten: 'Dũa hoàn thiện', mo_ta: 'Dũa phẳng các mặt, kiểm tra độ phẳng và kích thước.', dung_cu: 'Dũa dẹt, thước cặp', an_toan: 'Không thổi phoi bằng miệng.' },
+      { ten: 'Khoan lỗ trục', mo_ta: 'Đột dấu tâm, khoan lỗ vuông góc với mặt phôi, kiểm tra lại sản phẩm.', dung_cu: 'Máy khoan, mũi khoan', an_toan: 'Đeo kính bảo hộ, không đeo găng tay khi khoan.' }] },
     tom_tat: ['Gối đỡ gồm đế, thân đỡ và ổ trục.', 'Hình chiếu đứng, bằng, cạnh thể hiện hình dạng từ 3 hướng.', 'Lỗ trục và lỗ bắt bulông thể hiện bằng nét đứt khi bị khuất.'],
     kien_thuc_can_biet: ['Các mặt phẳng hình chiếu', 'Nét liền đậm – nét đứt', 'Vị trí các hình chiếu trên bản vẽ'],
     vat_the_3d: { ten: 'Gối đỡ trục', mo_ta: 'Chi tiết đỡ trục quay trong máy, gồm đế, thân và ổ trục có lỗ.', bo_phan: [
@@ -2175,7 +2233,7 @@ async function runVerification(key, model, d, image, text, logId) {
     try {
         const parts = [{ text: VERIFY_PROMPT + (text ? `\n\nVĂN BẢN GỐC:\n${text}` : '') + `\n\nKẾT QUẢ CẦN PHẢN BIỆN:\n${JSON.stringify(d)}` }];
         if (image) parts.push({ inline_data: { mime_type: 'image/jpeg', data: image.split(',')[1] } });
-        const v = parseJSON(await gemini(key, model, parts));
+        const v = parseJSON(await gemini(key, model, parts, true, true));
         const loi = Array.isArray(v.loi) ? v.loi : [];
         if (current?.opt?.logId === logId) current.opt.verify = v;
         updateLog(logId, { verify_score: v.diem_tin_cay ?? '', verify_errors: loi.length });
@@ -2349,6 +2407,7 @@ var IS_PHONE = IS_PHONE_FN();
 const PEER_PREFIX = 'eduhub-caidau-';
 const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
+let liveCall = null, liveStream = null, hostLive = null;
 
 function loadScript(src) {
     return new Promise((res, rej) => { if ([...document.scripts].some(s => s.src === src)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Không tải được thư viện kết nối (kiểm tra Internet).')); document.head.appendChild(s); });
@@ -2388,6 +2447,13 @@ window.remoteHost = async function () {
             });
             conn.on('close', () => { hostConns = hostConns.filter(x => x !== ph); updateHostUI(); });
         });
+        // HS lia camera → hình trực tiếp hiện trên màn hình lớp / TV
+        peer.on('call', call => {
+            const ph = hostConns.find(x => x.conn.peer === call.peer) || { conn: null, label: 'Điện thoại' };
+            call.answer();
+            call.on('stream', st => liveShow(st, ph, call));
+            call.on('close', () => liveHide(call)); call.on('error', () => liveHide(call));
+        });
         peer.on('error', e => {
             if (e.type === 'unavailable-id') { peer.destroy(); peer = null; return window.remoteHost(); }
             $('pm-status').innerHTML = `<span class="text-rose-600">Lỗi kết nối (${esc(e.type || e.message)}). Kiểm tra Internet rồi bấm lại.</span>`;
@@ -2398,7 +2464,7 @@ async function runQueue() {
     if (busy || !queue.length) return; busy = true;
     const { ph, msg } = queue.shift();
     try {
-        closePhoneModal();
+        closePhoneModal(); liveMini(true);
         const tab = window.__eduhubTab;
         if (!SEL[tab] && tab !== 'scanner') switchTab('scanner');
         if (msg.mon) $('scan-subject').value = msg.mon;
@@ -2434,7 +2500,7 @@ function openPhoneModal() {
             <h3 class="text-xl font-extrabold text-slate-900"><i class="fa-solid fa-mobile-screen-button text-indigo-600 mr-2"></i>Kết nối điện thoại học sinh</h3>
             <ol class="text-sm text-slate-700 list-decimal pl-5 space-y-1">
               <li>Học sinh mở <b>Camera</b> (hoặc Zalo → Quét mã QR) và quét mã bên trái.</li>
-              <li>Trên điện thoại bấm <b>Chụp trang SGK</b>, hoặc chọn ảnh chụp màn hình <b>SGK điện tử</b>.</li>
+              <li>Trên điện thoại bấm <b>Lia camera</b>: camera hướng đến đâu, màn hình lớp/TV hiện đến đó. Dừng lại, bấm <b>Dừng & chụp gửi</b>. (Hoặc <b>Chụp trang SGK</b> / chọn ảnh <b>SGK điện tử</b>.)</li>
               <li>Ảnh hiện lên màn hình lớp, AI phân tích và chiếu cho cả lớp; kết quả gửi lại điện thoại HS.</li>
             </ol>
             <div class="p-3 rounded-xl bg-indigo-50 text-center"><div class="text-[11px] font-bold text-indigo-700 uppercase">Mã phòng</div><div id="pm-code" class="text-4xl font-extrabold tracking-widest text-indigo-900">------</div></div>
@@ -2450,6 +2516,56 @@ function openPhoneModal() {
 }
 window.closePhoneModal = () => $('phone-modal')?.classList.add('hidden');
 
+// ---------- MÀN HÌNH TRỰC TIẾP TỪ CAMERA ĐIỆN THOẠI (trên laptop / TV) ----------
+function liveShow(st, ph, call) {
+    closePhoneModal();
+    let box = $('live-box');
+    if (!box) {
+        box = document.createElement('div'); box.id = 'live-box';
+        box.innerHTML = `<div class="live-bar flex flex-wrap items-center gap-2 p-3 bg-slate-900/90 text-white">
+            <span class="inline-flex items-center gap-2 font-extrabold"><span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse"></span> TRỰC TIẾP — <span id="live-label"></span></span>
+            <span class="live-hint text-xs text-slate-300 flex-1">HS lia camera đến đâu, màn hình lớp hiện đến đó. HS bấm <b>Dừng & chụp</b> trên điện thoại, hoặc cô bấm nút bên cạnh.</span>
+            <button id="live-snap" class="px-3 py-2 rounded-lg bg-amber-400 text-slate-900 text-xs font-extrabold"><i class="fa-solid fa-camera mr-1"></i>Chụp khung hình này & phân tích</button>
+            <button id="live-size" class="px-3 py-2 rounded-lg bg-white/15 text-xs font-bold"><i class="fa-solid fa-down-left-and-up-right-to-center mr-1"></i>Thu nhỏ</button>
+            <button id="live-off" class="px-3 py-2 rounded-lg bg-white/15 text-xs font-bold">✖</button></div>
+          <video id="live-video" autoplay playsinline muted class="w-full flex-1 bg-black object-contain"></video>`;
+        document.body.appendChild(box);
+        const st2 = document.createElement('style');
+        st2.textContent = `#live-box{position:fixed;z-index:60;display:flex;flex-direction:column;background:#000;inset:0}
+          #live-box.hidden{display:none}
+          #live-box.mini{inset:auto 16px 16px auto;width:300px;height:220px;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4);cursor:pointer}
+          #live-box.mini .live-hint,#live-box.mini #live-snap{display:none}#live-box.mini .live-bar{padding:6px;font-size:11px}`;
+        document.head.appendChild(st2);
+        $('live-size').onclick = e => { e.stopPropagation(); liveMini(!box.classList.contains('mini')); };
+        box.onclick = () => { if (box.classList.contains('mini')) liveMini(false); };
+        $('live-off').onclick = e => { e.stopPropagation(); hostLive?.call?.close(); liveHide(); };
+        $('live-snap').onclick = e => { e.stopPropagation(); hostSnap(); };
+    }
+    hostLive = { st, ph, call };
+    $('live-label').innerText = ph.label; $('live-video').srcObject = st; $('live-video').play().catch(() => { });
+    box.classList.remove('hidden'); liveMini(false);
+}
+function liveMini(on) {
+    const box = $('live-box'); if (!box || box.classList.contains('hidden')) return;
+    box.classList.toggle('mini', on);
+    $('live-size').innerHTML = on ? '<i class="fa-solid fa-expand"></i>' : '<i class="fa-solid fa-down-left-and-up-right-to-center mr-1"></i>Thu nhỏ';
+}
+function liveHide(call) {
+    if (call && hostLive?.call !== call) return;
+    hostLive = null; const box = $('live-box'); if (box) { box.classList.add('hidden'); $('live-video').srcObject = null; }
+}
+function frameOf(v, max = 1600) {
+    const s = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight)); const c = document.createElement('canvas');
+    c.width = v.videoWidth * s; c.height = v.videoHeight * s; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85);
+}
+function hostSnap() {
+    const v = $('live-video'); if (!v?.videoWidth || !hostLive) return;
+    queue.push({ ph: hostLive.ph, msg: { type: 'image', image: frameOf(v), mon: '' } });
+    remoteReply(hostLive.ph, { type: 'status', msg: 'Cô đã chụp khung hình từ camera của em, AI đang phân tích...' });
+    runQueue();
+}
+
 // ---------- ĐIỆN THOẠI HỌC SINH ----------
 function phoneBanner(state) {
     const b = $('phone-banner'); if (!b) return;
@@ -2460,12 +2576,40 @@ function phoneBanner(state) {
         <div class="font-extrabold text-lg">${ok ? 'Đã kết nối với màn hình lớp' + (phoneConn.label ? ' — ' + esc(phoneConn.label) : '') : state === 'err' ? 'Chưa kết nối được' : 'Đang kết nối với màn hình lớp...'}</div>
         ${state === 'err' ? '<div class="text-xs mt-1">Kiểm tra Internet, nhờ GV mở lại mã QR, rồi bấm <button onclick="phoneConnect()" class="underline font-bold">Thử lại</button>. Vẫn có thể tự phân tích trên điện thoại nếu có khóa API.</div>' : ''}
       </div>
-      <label class="mt-3 cursor-pointer w-full bg-amber-400 active:bg-amber-300 text-slate-900 py-4 rounded-2xl font-extrabold text-lg shadow flex items-center justify-center gap-2">
+      ${ok ? `<button onclick="phoneLive()" class="mt-3 w-full bg-rose-600 active:bg-rose-500 text-white py-4 rounded-2xl font-extrabold text-lg shadow flex items-center justify-center gap-2">
+        <i class="fa-solid fa-video"></i> Lia camera — chiếu trực tiếp lên TV</button>` : ''}
+      <label class="mt-2 cursor-pointer w-full bg-amber-400 active:bg-amber-300 text-slate-900 py-4 rounded-2xl font-extrabold text-lg shadow flex items-center justify-center gap-2">
         <i class="fa-solid fa-camera"></i> Chụp trang SGK<input type="file" accept="image/*" capture="environment" onchange="scanFromFile(event)" class="hidden"></label>
       <label class="mt-2 cursor-pointer w-full bg-white border-2 border-indigo-200 text-indigo-700 py-3 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
         <i class="fa-solid fa-tablet-screen-button"></i> Chọn ảnh SGK điện tử / ảnh có sẵn<input type="file" accept="image/*" onchange="scanFromFile(event)" class="hidden"></label>
       <p class="text-[11px] text-slate-500 mt-2">SGK điện tử: mở trang sách trên điện thoại, chụp màn hình, rồi bấm nút trên để chọn ảnh đó. Mẹo: chụp thẳng, đủ sáng, lấy trọn hình hoặc đoạn cần hỏi.</p>`;
 }
+// Lia camera: hình trực tiếp gửi lên màn hình lớp; dừng lại → chụp ảnh nét → gửi AI phân tích
+window.phoneLive = async function () {
+    if (!phoneConn?.open) { phoneBanner('err'); return; }
+    try { liveStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+    catch (e) { setStatus('Không mở được camera (' + esc(e.name) + '). Nếu đang mở trong Zalo: bấm ⋯ → <b>Mở bằng trình duyệt</b>. Hoặc dùng nút <b>Chụp trang SGK</b>.', 'err'); return; }
+    liveCall = peer.call(PEER_PREFIX + PHONE_CODE, liveStream);
+    let ov = $('phone-live');
+    if (!ov) {
+        ov = document.createElement('div'); ov.id = 'phone-live'; ov.className = 'fixed inset-0 z-[70] bg-black flex flex-col';
+        ov.innerHTML = `<div class="p-3 text-white text-sm font-bold flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse"></span> Đang chiếu lên màn hình lớp — lia chậm, giữ máy thẳng</div>
+          <video id="pl-video" autoplay playsinline muted class="flex-1 w-full object-contain"></video>
+          <div class="p-4 grid grid-cols-3 gap-3"><button onclick="phoneLiveStop()" class="py-4 rounded-2xl bg-white/15 text-white font-bold">✖ Tắt</button>
+            <button onclick="phoneSnap()" class="col-span-2 py-4 rounded-2xl bg-amber-400 text-slate-900 font-extrabold text-lg"><i class="fa-solid fa-camera mr-1"></i> Dừng & chụp gửi</button></div>`;
+        document.body.appendChild(ov);
+    }
+    ov.classList.remove('hidden'); $('pl-video').srcObject = liveStream; $('pl-video').play().catch(() => { });
+};
+window.phoneLiveStop = function () {
+    try { liveCall?.close(); } catch (e) { } liveCall = null;
+    liveStream?.getTracks().forEach(t => t.stop()); liveStream = null;
+    $('phone-live')?.classList.add('hidden');
+};
+window.phoneSnap = function () {
+    const v = $('pl-video'); if (!v?.videoWidth) return;
+    const url = frameOf(v); window.phoneLiveStop(); submitImage(url);
+};
 window.phoneConnect = async function () {
     phoneBanner();
     try {
@@ -2480,7 +2624,7 @@ window.phoneConnect = async function () {
                 if (msg?.type === 'status') setStatus(esc(msg.msg), msg.kind === 'err' ? 'err' : 'info');
                 if (msg?.type === 'result' && msg.data) { setStatus(`✔ Màn hình lớp đã phân tích xong (${(msg.ms / 1000).toFixed(1)} giây). Xem kết quả bên dưới.`, 'ok'); renderResult(msg.data, { source: 'remote' }); }
             });
-            phoneConn.on('close', () => phoneBanner('err'));
+            phoneConn.on('close', () => { window.phoneLiveStop(); phoneBanner('err'); });
         };
         if (peer.open) go(); else peer.on('open', go);
         peer.on('error', () => phoneBanner('err'));
@@ -2820,7 +2964,7 @@ window.clearLocalKey = function () {
     function stepper(id, steps, fruit) {
         let i = 0; const box = $(id); if (!box) return;
         const draw = () => {
-            box.innerHTML = `<div>${plantSVG(Math.min(i + (fruit ? 1 : 0), 5), fruit)}</div>
+            box.innerHTML = `<div>${steps[i][2] ? `<div class="rounded-xl bg-orange-50 border border-orange-200 h-48 flex items-center justify-center text-7xl">${steps[i][2]}</div>` : plantSVG(Math.min(i + (fruit ? 1 : 0), 5), fruit)}</div>
               <div class="space-y-3"><div class="flex flex-wrap gap-1">${steps.map((s, k) => `<button data-k="${k}" class="px-2.5 py-1 rounded-lg text-xs font-bold ${k === i ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Bước ${k + 1}</button>`).join('')}</div>
               <h4 class="font-bold text-slate-900">Bước ${i + 1}. ${steps[i][0]}</h4><p class="text-sm text-slate-700">${steps[i][1]}</p>
               <div class="flex gap-2"><button data-d="-1" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold" ${i ? '' : 'disabled'}>← Trước</button><button data-d="1" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold" ${i < steps.length - 1 ? '' : 'disabled'}>Tiếp →</button></div></div>`;
@@ -2839,6 +2983,28 @@ window.clearLocalKey = function () {
         ['Trồng cây', 'Bóc bầu, đặt cây giữa hố, lấp đất và nén chặt quanh gốc, cắm cọc giữ cây, tưới đẫm nước.'],
         ['Chăm sóc', 'Tưới nước, làm cỏ, bón phân thúc; tỉa cành tạo tán cho cây thông thoáng; phòng trừ sâu bệnh.'],
         ['Thu hoạch, bảo quản', 'Thu hoạch khi quả đạt độ chín thích hợp; nhẹ tay, tránh dập; phân loại và bảo quản nơi thoáng mát.']];
+
+    // ---------- Lớp 9: chế biến thực phẩm ----------
+    const STEPS_CB = [['Chọn, mua nguyên liệu', 'Chọn thực phẩm tươi, rõ nguồn gốc; rau củ không dập úng; thịt cá có màu và mùi tự nhiên.', '🛒'],
+        ['Sơ chế', 'Rửa sạch dưới vòi nước, loại bỏ phần không ăn được, cắt thái phù hợp món ăn; dùng thớt, dao riêng cho đồ sống và đồ chín.', '🔪'],
+        ['Chế biến', 'Chọn phương pháp phù hợp (luộc, hấp, kho, xào, rán, nướng, trộn, muối chua); nấu chín kĩ, nêm nếm vừa ăn.', '🍳'],
+        ['Trình bày món ăn', 'Bày món vào dụng cụ sạch, cân đối màu sắc; trang trí đơn giản bằng rau thơm, củ quả.', '🍽️'],
+        ['Bảo quản, vệ sinh', 'Thức ăn thừa để nguội rồi đậy kín, cất tủ lạnh; vệ sinh dụng cụ và khu vực nấu ăn.', '🧼']];
+    const DISH = [['Rau muống luộc', 0], ['Cá lóc kho tộ', 0], ['Canh chua cá', 0], ['Cá rô chiên giòn', 1], ['Rau cải xào tỏi', 1], ['Bánh bò hấp', 2], ['Cá lóc nướng trui', 3], ['Gỏi ngó sen', 4], ['Dưa cải muối chua', 4], ['Trứng chiên', 1]];
+    const METHOD = ['Dùng nhiệt qua nước (luộc, nấu, kho)', 'Dùng nhiệt qua chất béo (rán, xào)', 'Dùng hơi nước (hấp)', 'Dùng nhiệt trực tiếp (nướng)', 'Không dùng nhiệt (trộn, muối chua)'];
+    let dq = 0, dScore = 0, dDone = 0;
+    function cbQuiz(ans) {
+        const box = $('g9-cb-quiz'); if (!box) return;
+        let fb = '';
+        if (ans !== undefined) {
+            const ok = ans === DISH[dq][1]; dDone++; if (ok) dScore++;
+            fb = `<div class="text-sm font-bold ${ok ? 'text-emerald-700' : 'text-rose-700'}">${ok ? '✔ Đúng!' : '✘ Chưa đúng.'} "${DISH[dq][0]}": ${METHOD[DISH[dq][1]]}.</div>`;
+            dq = (dq + 1) % DISH.length;
+        }
+        box.innerHTML = `${fb}<div class="text-base font-extrabold text-slate-900">Món: ${DISH[dq][0]}</div><div class="text-xs text-slate-500">Món này chế biến bằng phương pháp nào? (đúng ${dScore}/${dDone})</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${METHOD.map((m, k) => `<button onclick="g9Cb(${k})" class="text-left px-3 py-2 rounded-lg border border-orange-200 bg-white text-sm hover:bg-orange-50">${m}</button>`).join('')}</div>`;
+    }
+    window.g9Cb = k => cbQuiz(k);
 
     // ---------- Lớp 7: nước ao ----------
     const POND = [['Nhiệt độ', '°C', 15, 38, 28, 25, 32], ['Độ pH', '', 4, 11, 7.5, 6.5, 8.5], ['Oxy hòa tan', 'mg/L', 0, 10, 5, 4, 10]];
@@ -2864,7 +3030,7 @@ window.clearLocalKey = function () {
     }
     window.g9Pick = i => { pick = pick.includes(i) ? pick.filter(x => x !== i) : [...pick, i].slice(-2); g9Interest(); };
     window.g9Mod = function (m) {
-        ['m1', 'm2', 'm3'].forEach(k => {
+        ['m1', 'm2', 'm3', 'm4'].forEach(k => {
             $('g9-' + k).classList.toggle('hidden', k !== m);
             $('g9b-' + k).className = 'px-3 py-2 rounded-lg text-xs font-bold ' + (k === m ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700');
         });
@@ -2875,7 +3041,7 @@ window.clearLocalKey = function () {
         g6Render();
         $('g6-dev').innerHTML = DEV.map((d, i) => `<option value="${i}">${d[0]} (${d[1]} W)</option>`).join(''); g6Energy();
         $('g6-house').innerHTML = ROOMS.map(r => `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center"><div class="text-2xl">${r[0]}</div><div class="text-xs font-bold mt-1">${r[1]}</div></div>`).join('');
-        stepper('stp-g7', STEPS7, false); stepper('stp-g9', STEPS9, true);
+        stepper('stp-g7', STEPS7, false); stepper('stp-g9', STEPS9, true); stepper('stp-g9cb', STEPS_CB, false); cbQuiz();
         $('g7-pond').innerHTML = POND.map((p, k) => `<label class="block"><span class="text-xs font-bold text-slate-600">${p[0]}: <b id="g7pv${k}">${p[4]}</b> ${p[1]} <span class="font-normal text-slate-400">(thích hợp ${p[5]}–${p[6]})</span></span>
             <input id="g7p${k}" type="range" min="${p[2]}" max="${p[3]}" step="0.5" value="${p[4]}" oninput="g7Pond()" class="w-full"></label>`).join(''); g7Pond();
         g9Interest(); g9Mod('m1');
