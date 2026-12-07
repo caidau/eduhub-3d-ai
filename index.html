@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduHub 3D & AI v7.0 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
+    <title>EduHub 3D & AI v7.1 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -36,7 +36,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg md:text-xl font-extrabold tracking-tight">EDUHUB 3D & AI</h1>
-                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v7.0 — 15 MÔN THCS • AI SOI SGK</span>
+                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v7.1 — 15 MÔN THCS • AI SOI SGK</span>
                     </div>
                     <p class="text-xs text-blue-100">Hệ sinh thái SGK Sống đa phương thức & Kho học liệu Google Drive Dự Án</p>
                 </div>
@@ -690,18 +690,13 @@
                         <button onclick="setBattlePhase(3)" id="bp-3" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100">3. Tổng phản công</button>
                     </div>
                 </div>
-                <div class="bg-sky-950 rounded-2xl p-5 text-white">
-                    <svg viewBox="0 0 800 280" class="w-full h-auto rounded-xl bg-sky-900">
-                        <path d="M0,0 L800,0 L800,65 Q600,85 400,60 T0,75 Z" fill="#15803d"/>
-                        <path d="M0,280 L800,280 L800,215 Q550,195 350,220 T0,205 Z" fill="#166534"/>
-                        <g id="stakes-group" opacity="0.25">
-                            <polygon points="360,100 366,80 372,100" fill="#f59e0b"/><polygon points="390,135 396,115 402,135" fill="#f59e0b"/>
-                            <polygon points="355,170 361,150 367,170" fill="#f59e0b"/><polygon points="410,190 416,170 422,190" fill="#f59e0b"/>
-                        </g>
-                        <g id="enemy-fleet" transform="translate(550, 125)"><rect width="95" height="32" rx="8" fill="#dc2626"/><text x="47" y="20" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">THUYỀN ĐỊCH</text></g>
-                        <g id="vn-vanguard" transform="translate(410, 128)"><rect width="85" height="26" rx="6" fill="#eab308"/><text x="42" y="17" fill="#0f172a" font-size="10" font-weight="bold" text-anchor="middle">THUYỀN NHỬ</text></g>
-                    </svg>
-                    <p id="battle-desc" class="mt-3 text-sm text-sky-100"><b>Giai đoạn 1:</b> Thủy triều lên cao che phủ bãi cọc ngầm, thuyền nhẹ của ta nhử đoàn thuyền địch tiến sâu vào trận địa.</p>
+                <div class="bg-sky-950 rounded-2xl p-4 text-white space-y-3">
+                    <div class="flex flex-wrap items-center gap-2"><span id="bd-title" class="font-bold text-amber-200 text-sm mr-auto"></span>
+                        <button onclick="bdYear(938)" data-y="938" class="bd-year px-3 py-1.5 rounded-lg text-xs font-bold">Năm 938</button>
+                        <button onclick="bdYear(1288)" data-y="1288" class="bd-year px-3 py-1.5 rounded-lg text-xs font-bold">Năm 1288</button>
+                        <button onclick="bdPlay()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white">▶ Chạy toàn bộ trận (có lời kể)</button></div>
+                    <canvas id="bd-cv" class="w-full rounded-xl bg-sky-900"></canvas>
+                    <p id="battle-desc" class="text-sm text-sky-100"></p>
                 </div>
             </div>
         </section>
@@ -1256,13 +1251,6 @@ Tổng tiền thanh toán: 155610 VNĐ
             };
         }
 
-        function setBattlePhase(p) {
-            [1, 2, 3].forEach(i => document.getElementById('bp-' + i).className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100");
-            document.getElementById('bp-' + p).className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white";
-            document.getElementById('stakes-group').setAttribute('opacity', p === 1 ? '0.25' : '1');
-            document.getElementById('enemy-fleet').setAttribute('transform', p === 1 ? 'translate(550, 125)' : 'translate(350, 125)');
-            document.getElementById('battle-desc').innerText = p === 1 ? "Giai đoạn 1: Thủy triều lên che phủ bãi cọc ngầm, thuyền ta nhử địch tiến sâu." : (p === 2 ? "Giai đoạn 2: Thủy triều rút nhanh làm lộ bãi cọc nhọn đâm thủng thuyền địch." : "Giai đoạn 3: Đại quân mai phục hai bên bờ tổng phản công đại phá quân địch.");
-        }
 
         function setLitOutput(mode) {
             document.getElementById('lit-scene-box').classList.toggle('hidden', mode !== 'scene');
@@ -2046,7 +2034,9 @@ function panelBattle(P, b) {
         g.fillStyle = '#a3b18a'; g.fillRect(0, 0, W, H);
         (b.dia_hinh || []).forEach(t => {
             g.fillStyle = terrainColor[t.loai] || '#64748b';
-            if (t.loai === 'coc') { for (let i = 0; i < 40; i++) { const px = X(t.x) + (i % 8) / 8 * X(t.w), py = Y(t.y) + Math.floor(i / 8) / 5 * Y(t.h); g.beginPath(); g.moveTo(px, py - 10); g.lineTo(px - 5, py + 6); g.lineTo(px + 5, py + 6); g.fill(); } }
+            if (t.loai === 'coc') { g.fillStyle = '#5b3a1a'; for (let i = 0; i < 40; i++) { const px = X(t.x) + (i % 8) / 8 * X(t.w) + (Math.floor(i / 8) % 2) * 8, py = Y(t.y) + Math.floor(i / 8) / 5 * Y(t.h); g.beginPath(); g.moveTo(px, py - 14); g.lineTo(px - 4, py + 6); g.lineTo(px + 4, py + 6); g.fill(); } }
+            else if (t.loai === 'bien' || t.loai === 'song') { const wg = g.createLinearGradient(0, Y(t.y), 0, Y(t.y + t.h)); wg.addColorStop(0, '#1e6fa8'); wg.addColorStop(0.5, '#1d4e89'); wg.addColorStop(1, '#1e6fa8'); g.fillStyle = wg; g.fillRect(X(t.x), Y(t.y), X(t.w), Y(t.h));
+                g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2; for (let yy = Y(t.y) + 14; yy < Y(t.y + t.h); yy += 22) { g.beginPath(); for (let xx = X(t.x) + ((now / 30 + yy) % 60); xx < X(t.x + t.w) - 20; xx += 60) { g.moveTo(xx, yy); g.quadraticCurveTo(xx + 10, yy - 4, xx + 20, yy); } g.stroke(); } }
             else if (t.loai === 'nui') { g.beginPath(); g.moveTo(X(t.x), Y(t.y + t.h)); g.lineTo(X(t.x + t.w / 2), Y(t.y)); g.lineTo(X(t.x + t.w), Y(t.y + t.h)); g.fill(); }
             else g.fillRect(X(t.x), Y(t.y), X(t.w), Y(t.h));
             if (t.nhan) { g.fillStyle = '#fff'; g.font = 'bold 18px Arial'; g.fillText(t.nhan, X(t.x) + 6, Y(t.y) + 22); }
@@ -2059,9 +2049,17 @@ function panelBattle(P, b) {
         });
         (cur.don_vi || []).forEach(u => {
             const p0 = pos(from, u.id) || u; const x = X(p0.x + (u.x - p0.x) * e), y = Y(p0.y + (u.y - p0.y) * e);
-            g.fillStyle = u.phe === 'ta' ? '#facc15' : '#dc2626'; g.strokeStyle = '#111'; g.lineWidth = 2;
-            g.beginPath(); g.ellipse(x, y, 22, 11, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-            g.fillStyle = '#111'; g.font = 'bold 15px Arial'; g.fillText(u.nhan || '', x + 26, y + 5);
+            const onWater = (b.dia_hinh || []).some(t => ['bien', 'song', 'coc'].includes(t.loai) && u.x >= t.x - 3 && u.x <= t.x + t.w + 3 && u.y >= t.y - 3 && u.y <= t.y + t.h + 3);
+            if (onWater && window.drawBoatCanvas) {   // trận thủy: thuyền nhỏ (ta), thuyền chiến lớn (địch)
+                const dx = u.x - p0.x, dir = Math.abs(dx) > 0.5 ? Math.sign(dx) : (u.phe === 'ta' ? 1 : -1);
+                window.drawBoatCanvas(g, x, y, u.phe !== 'ta', dir, { t: now / 1000 + u.x, scale: u.phe === 'ta' ? 0.9 : 0.65 });
+            } else {   // trận bộ: lá cờ + người lính
+                const c = u.phe === 'ta' ? '#facc15' : '#dc2626';
+                g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, y + 14, 16, 5, 0, 0, 7); g.fill();
+                g.fillStyle = c; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.arc(x, y - 6, 7, 0, 7); g.fill(); g.stroke(); g.fillRect(x - 7, y + 1, 14, 13); g.strokeRect(x - 7, y + 1, 14, 13);
+                g.beginPath(); g.moveTo(x + 10, y + 14); g.lineTo(x + 10, y - 26); g.stroke(); g.fillStyle = c; g.beginPath(); g.moveTo(x + 10, y - 26); g.lineTo(x + 30 + Math.sin(now / 200) * 3, y - 21); g.lineTo(x + 10, y - 15); g.fill(); g.stroke();
+            }
+            g.font = 'bold 15px Arial'; g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.85)'; g.strokeText(u.nhan || '', x + 30, y + 22); g.fillStyle = '#111'; g.fillText(u.nhan || '', x + 30, y + 22);
         });
         g.fillStyle = 'rgba(15,23,42,.75)'; g.fillRect(0, H - 46, W, 46); g.fillStyle = '#fde68a'; g.font = 'bold 22px Arial'; g.fillText(`Giai đoạn ${ph + 1}: ${cur.tieu_de}`, 16, H - 16);
         requestAnimationFrame(draw);
@@ -2528,15 +2526,21 @@ function renderChecks(d, opt) {
         : src === 'shared' ? ({ dung: '<div class="text-emerald-700 font-bold">✔ Cô đã duyệt: đúng</div>', mot_phan: '<div class="text-amber-800 font-bold">◐ Cô đã duyệt: đúng một phần</div>', mau: '<div class="text-emerald-700 font-bold">✔ Bài mẫu của nhóm</div>' }[SHARED?.r] || '<div class="text-amber-700">Chưa được cô duyệt — đọc kĩ phần giải thích.</div>') + (SHARED?.n ? `<div class="mt-1 p-2 rounded bg-amber-50 border border-amber-200"><b>Ghi chú của cô:</b> ${esc(SHARED.n)}</div>` : '')
         : src === 'remote' ? '<div class="text-indigo-700">Giáo viên duyệt trên màn hình lớp.</div>'
         : src === 'library' ? (opt.item?.review === 'mot_phan' ? '<div class="text-amber-800 font-bold">◐ GV duyệt: đúng một phần</div>' : '<div class="text-emerald-700 font-bold">✔ GV duyệt: đúng</div>') + (opt.item?.note ? `<div class="mt-1 p-2 rounded bg-amber-50 border border-amber-200"><b>Ghi chú GV:</b> ${esc(opt.item.note)}</div>` : '') : '<div class="text-slate-500">Dành cho kết quả soi thật.</div>';
-    box.innerHTML = `<div class="mt-2 pt-3 border-t border-slate-200">
-      <div class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2"><i class="fa-solid fa-shield-halved text-indigo-600 mr-1"></i> Kiểm chứng 3 tầng</div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+    // mặc định THU GỌN để màn hình dạy học rộng; GV/BGK bấm mới mở (nhớ lựa chọn trên máy này)
+    const open = localStorage.getItem('eduhub_show_check') === '1';
+    box.innerHTML = `<div class="mt-2 pt-2 border-t border-slate-200">
+      <button onclick="toggleChecks()" class="text-[11px] font-bold text-slate-500 hover:text-indigo-700 flex items-center gap-1"><i class="fa-solid fa-shield-halved text-indigo-500"></i> Kiểm chứng 3 tầng <span class="font-normal">(máy ${c1.length - nErr}/${c1.length} đạt • AI phản biện • GV duyệt)</span> <i id="chk-caret" class="fa-solid ${open ? 'fa-chevron-up' : 'fa-chevron-down'} ml-1"></i></button>
+      <div id="chk-body" class="${open ? '' : 'hidden'} grid grid-cols-1 md:grid-cols-3 gap-2 text-xs mt-2">
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b class="text-slate-800">Tầng 1 — Máy tự kiểm</b> <span class="${nErr ? 'text-amber-700' : 'text-emerald-700'} font-bold">(${c1.length - nErr}/${c1.length} đạt)</span>
           ${c1.map(x => `<div class="${x.ok ? 'text-emerald-700' : 'text-rose-700'}">${x.ok ? '✔' : '✘'} ${esc(x.msg)}</div>`).join('')}</div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b class="text-slate-800">Tầng 2 — AI phản biện</b>${t2}</div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b class="text-slate-800">Tầng 3 — Giáo viên duyệt</b>${t3}</div>
       </div></div>`;
 }
+window.toggleChecks = () => {
+    const b = $('chk-body'); if (!b) return; const open = b.classList.toggle('hidden') === false;
+    localStorage.setItem('eduhub_show_check', open ? '1' : '0'); $('chk-caret').className = 'fa-solid ' + (open ? 'fa-chevron-up' : 'fa-chevron-down') + ' ml-1';
+};
 window.scanReview = v => {
     if (!current?.opt?.logId) return; current.opt.review = v;
     updateLog(current.opt.logId, { review: v });
@@ -2668,7 +2672,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.0-0812';
+const EDUHUB_BUILD = '7.1-0812';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -3391,6 +3395,7 @@ function say(text, lang = 'vi-VN', rate = 1, onend) {
 }
 speak = say;   // thay hàm speak của phần soi SGK
 window.speakText = (text, lang, rate) => say(text, lang, rate || 1);
+window.eduSay = say;
 window.scanSpeak = (t, lang) => say(t, lang || 'vi-VN');
 function voiceNote(msg) { const el = $('voice-note'); if (el) el.innerHTML = esc(msg); }
 function voiceInfo() {
@@ -3550,6 +3555,151 @@ function renderVoiceBox() {
         $('g7-pond').innerHTML = POND.map((p, k) => `<label class="block"><span class="text-xs font-bold text-slate-600">${p[0]}: <b id="g7pv${k}">${p[4]}</b> ${p[1]} <span class="font-normal text-slate-400">(thích hợp ${p[5]}–${p[6]})</span></span>
             <input id="g7p${k}" type="range" min="${p[2]}" max="${p[3]}" step="0.5" value="${p[4]}" oninput="g7Pond()" class="w-full"></label>`).join(''); g7Pond();
         g9Interest(); g9Mod('m1');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+    </script>
+    <script>
+
+// ============ v7.1 — SA BÀN ĐỘNG TRẬN BẠCH ĐẰNG: thuyền nhỏ (ta), thuyền chiến lớn (địch), thủy triều, bãi cọc ============
+// Vẽ 1 chiếc thuyền lên canvas. big=false: thuyền nhẹ quân ta; big=true: thuyền chiến lớn quân địch.
+// dir = 1 mũi hướng sang phải, -1 sang trái. o: {sink 0..1, fire 0..1, t thời gian, scale}
+window.drawBoatCanvas = function (g, x, y, big, dir, o = {}) {
+    const s = o.scale || 1, t = o.t || 0, sink = o.sink || 0;
+    g.save(); g.translate(x, y + Math.sin(t * 2 + x) * 2 * (1 - sink) + sink * 14 * s); g.rotate(sink * 0.35 * dir); g.scale(dir * s, s);
+    g.globalAlpha = 1 - sink * 0.45;
+    if (!big) {
+        // thuyền nhẹ quân ta: thân gỗ thon, mái chèo, buồm nhỏ, cờ vàng
+        g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(0, 9, 34, 5, 0, 0, 7); g.fill();
+        g.fillStyle = '#8b5a2b'; g.beginPath(); g.moveTo(-32, -2); g.quadraticCurveTo(-28, 10, 0, 10); g.quadraticCurveTo(28, 10, 36, -6); g.lineTo(30, -2); g.lineTo(-32, -2); g.fill();
+        g.fillStyle = '#facc15'; g.fillRect(-28, -3, 56, 3);
+        g.strokeStyle = '#3f2a14'; g.lineWidth = 2; for (let k = -16; k <= 16; k += 16) { const a = Math.sin(t * 6 + k) * 0.5; g.beginPath(); g.moveTo(k, 2); g.lineTo(k - 10 - a * 6, 14); g.stroke(); }
+        g.fillStyle = '#1f2937'; for (let k = -18; k <= 18; k += 12) { g.beginPath(); g.arc(k, -6, 3, 0, 7); g.fill(); }
+        g.strokeStyle = '#5b3a1a'; g.lineWidth = 2; g.beginPath(); g.moveTo(4, -2); g.lineTo(4, -34); g.stroke();
+        g.fillStyle = '#fde68a'; g.beginPath(); g.moveTo(5, -32); g.quadraticCurveTo(20, -18, 6, -6); g.closePath(); g.fill();
+        g.fillStyle = '#eab308'; g.beginPath(); g.moveTo(4, -34); g.lineTo(-10 + Math.sin(t * 5) * 2, -31); g.lineTo(4, -28); g.fill();
+    } else {
+        // thuyền chiến lớn quân địch: thân cao, lầu đuôi, 2 cột buồm cánh dơi, cờ đỏ đen
+        g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(0, 16, 70, 8, 0, 0, 7); g.fill();
+        g.fillStyle = '#3f1d1d'; g.beginPath(); g.moveTo(-66, -14); g.lineTo(-58, 14); g.quadraticCurveTo(0, 20, 56, 12); g.lineTo(72, -12); g.closePath(); g.fill();
+        g.fillStyle = '#b91c1c'; g.fillRect(-60, -8, 124, 5);
+        g.fillStyle = '#fef3c7'; for (let k = -48; k <= 48; k += 16) g.fillRect(k, 0, 6, 5);
+        g.fillStyle = '#57271f'; g.fillRect(-64, -32, 30, 20); g.fillStyle = '#7f1d1d'; g.fillRect(-68, -36, 38, 6);
+        for (const mx of [-6, 34]) {
+            g.strokeStyle = '#2b1a12'; g.lineWidth = 3; g.beginPath(); g.moveTo(mx, -12); g.lineTo(mx, -70); g.stroke();
+            g.fillStyle = '#d6c7a1'; g.beginPath(); g.moveTo(mx + 2, -66); g.lineTo(mx + 26, -62); g.lineTo(mx + 30, -18); g.lineTo(mx + 2, -18); g.closePath(); g.fill();
+            g.strokeStyle = '#8a7a55'; g.lineWidth = 1.2; for (let yy = -58; yy < -20; yy += 8) { g.beginPath(); g.moveTo(mx + 2, yy); g.lineTo(mx + 28, yy + 2); g.stroke(); }
+        }
+        g.fillStyle = '#dc2626'; g.beginPath(); g.moveTo(-6, -70); g.lineTo(-24 + Math.sin(t * 4) * 3, -66); g.lineTo(-6, -61); g.fill();
+        g.fillStyle = '#111827'; g.fillRect(-20, -66, 4, 4);
+    }
+    g.globalAlpha = 1;
+    if (o.fire > 0) {   // cháy + khói
+        for (let k = 0; k < (big ? 6 : 3); k++) {
+            const fx = (k - 2.5) * (big ? 18 : 10), fl = (big ? 26 : 14) * o.fire * (0.7 + 0.3 * Math.sin(t * 12 + k * 2));
+            g.fillStyle = k % 2 ? '#f97316' : '#facc15'; g.beginPath(); g.moveTo(fx - 7, -6); g.quadraticCurveTo(fx, -6 - fl * 1.6, fx + 7, -6); g.fill();
+            g.fillStyle = 'rgba(71,85,105,' + 0.35 * o.fire + ')'; g.beginPath(); g.arc(fx + Math.sin(t + k) * 6, -30 - ((t * 30 + k * 17) % 50), 8 + k, 0, 7); g.fill();
+        }
+    }
+    g.restore();
+};
+
+(function () {
+    const W = 1200, H = 520, RT = 150, RB = 370;   // lòng sông: từ y=RT tới y=RB
+    const DATA = {
+        938: { ten: 'Trận Bạch Đằng năm 938 — Ngô Quyền đánh quân Nam Hán', ta: 'Ngô Quyền', dich: 'Hoằng Tháo (Nam Hán)' },
+        1288: { ten: 'Trận Bạch Đằng năm 1288 — Trần Hưng Đạo đánh quân Nguyên Mông', ta: 'Trần Hưng Đạo', dich: 'Ô Mã Nhi (Nguyên Mông)' }
+    };
+    const PH = [
+        { t: 'Nhử địch', d: 'Thủy triều lên cao che kín bãi cọc ngầm. Thuyền nhẹ của ta ra khiêu chiến rồi giả thua, nhử đoàn thuyền chiến lớn của địch đuổi theo vào sâu trận địa.' },
+        { t: 'Triều rút & bãi cọc', d: 'Thủy triều rút nhanh, bãi cọc nhọn nhô lên. Thuyền lớn của địch nặng nề, đâm vào cọc, bị thủng và mắc kẹt.' },
+        { t: 'Tổng phản công', d: 'Quân ta mai phục hai bên bờ đồng loạt xông ra, thuyền nhẹ quay lại tấn công. Thuyền địch bốc cháy, đắm; quân địch đại bại.' }
+    ];
+    // vị trí thuyền theo từng giai đoạn [x, y]
+    const TA = [[[690, 230], [720, 270], [700, 310]], [[300, 225], [280, 265], [310, 305]], [[370, 225], [350, 275], [380, 325]]];
+    const AMB = [[[430, 0], [560, 0], [690, 0]], [[450, 0], [580, 0], [710, 0]]];   // thuyền mai phục (bờ trên, bờ dưới) — chỉ ra ở giai đoạn 3
+    const DI = [[[1010, 215], [1090, 275], [1000, 330]], [[500, 220], [560, 275], [490, 325]], [[505, 222], [565, 278], [495, 328]]];
+    const STAKES = []; for (let i = 0; i < 26; i++) STAKES.push([440 + (i % 6) * 26 + ((i / 6 | 0) % 2) * 12, RT + 22 + (i / 6 | 0) * 50 + (i % 3) * 6]);
+    const TREES = []; for (let i = 0; i < 70; i++) { const top = i % 2 === 0; TREES.push([((i * 97) % 1200), top ? 20 + ((i * 37) % 90) : 420 + ((i * 53) % 90), 10 + (i % 4) * 3]); }
+    let cv, g, ph = 0, from = 0, t0 = 0, year = 938, auto = null, running = false;
+    const lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
+
+    function scene(now) {
+        if (!cv || !document.body.contains(cv)) { running = false; return; }
+        if (!cv.offsetParent) { requestAnimationFrame(scene); return; }   // tab Lịch sử đang ẩn → không vẽ
+        const t = now / 1000, k = ease(Math.min(1, (now - t0) / 2600));
+        const tideFrom = from === 0 ? 1 : 0, tideTo = ph === 0 ? 1 : 0, tide = lerp(tideFrom, tideTo, k);   // 1 = triều lên
+        // trời + bờ
+        g.fillStyle = '#14532d'; g.fillRect(0, 0, W, H);
+        const land = g.createLinearGradient(0, 0, 0, H); land.addColorStop(0, '#3f6212'); land.addColorStop(0.5, '#4d7c0f'); land.addColorStop(1, '#365314'); g.fillStyle = land; g.fillRect(0, 0, W, H);
+        // núi bờ trên
+        g.fillStyle = '#365314'; g.beginPath(); g.moveTo(0, 110); for (let x = 0; x <= W; x += 60) g.lineTo(x, 70 + Math.sin(x / 90) * 30 + Math.cos(x / 37) * 10); g.lineTo(W, 110); g.fill();
+        // bãi bồi lộ ra khi triều rút
+        const mud = (1 - tide) * 26;
+        g.fillStyle = '#a16207'; g.beginPath(); g.moveTo(0, RT - 8); for (let x = 0; x <= W; x += 40) g.lineTo(x, RT - 8 + Math.sin(x / 140) * 14); g.lineTo(W, RB + 8); for (let x = W; x >= 0; x -= 40) g.lineTo(x, RB + 8 + Math.sin(x / 120 + 1) * 14); g.fill();
+        // nước
+        const wg = g.createLinearGradient(0, RT, 0, RB); wg.addColorStop(0, tide > 0.5 ? '#1e6fa8' : '#245d84'); wg.addColorStop(0.5, '#1d4e89'); wg.addColorStop(1, '#1e6fa8');
+        g.fillStyle = wg; g.beginPath(); g.moveTo(0, RT - 6 + mud); for (let x = 0; x <= W; x += 40) g.lineTo(x, RT - 6 + mud + Math.sin(x / 140) * 14); g.lineTo(W, RB + 6 - mud); for (let x = W; x >= 0; x -= 40) g.lineTo(x, RB + 6 - mud + Math.sin(x / 120 + 1) * 14); g.fill();
+        // sóng chảy (triều lên chảy vào trong, triều rút chảy ra biển)
+        g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2;
+        for (let r = 0; r < 9; r++) { const yy = RT + 20 + r * 24, off = ((t * (tide > 0.5 ? -40 : 70)) + r * 50) % 120; g.beginPath(); for (let x = -120; x < W + 120; x += 120) { g.moveTo(x + off, yy); g.quadraticCurveTo(x + off + 15, yy - 5, x + off + 30, yy); } g.stroke(); }
+        const drawStakes = () => {
+        STAKES.forEach(([sx, sy]) => {
+            const hgt = 44, vis = lerp(0.18, 1, 1 - tide);
+            g.globalAlpha = vis; g.fillStyle = '#5b3a1a'; g.beginPath(); g.moveTo(sx - 5, sy + hgt * 0.4); g.lineTo(sx - 3, sy - hgt * 0.5); g.lineTo(sx, sy - hgt * 0.8); g.lineTo(sx + 3, sy - hgt * 0.5); g.lineTo(sx + 5, sy + hgt * 0.4); g.fill();
+            g.fillStyle = '#d6a76b'; g.fillRect(sx - 1, sy - hgt * 0.7, 2, hgt * 0.8); g.globalAlpha = 1;
+        });
+        };
+        drawStakes();
+        // cây hai bờ
+        TREES.forEach(([x, y, r]) => { g.fillStyle = '#166534'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#15803d'; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.6, 0, 7); g.fill(); });
+        // quân bộ mai phục trên bờ (giai đoạn 3)
+        const amb = ph === 2 ? k : (from === 2 ? 1 - k : 0);
+        if (amb > 0) for (let i = 0; i < 14; i++) {
+            const top = i < 7, x = 380 + (i % 7) * 45, y = top ? 112 : 410;
+            g.globalAlpha = amb; g.fillStyle = '#facc15'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); g.fillStyle = '#b45309'; g.fillRect(x - 4, y + 4, 8, 10);
+            g.strokeStyle = '#78350f'; g.beginPath(); g.moveTo(x + 6, y + 14); g.lineTo(x + 6, y - 14); g.stroke(); g.fillStyle = '#eab308'; g.fillRect(x + 6, y - 14, 10, 7);
+            // mưa tên
+            g.strokeStyle = 'rgba(253,224,71,.8)'; g.lineWidth = 1.5; const pr = (t * 1.3 + i * 0.13) % 1; const tx = 520, ty = 270;
+            g.beginPath(); g.moveTo(lerp(x, tx, pr), lerp(y, ty, pr) - Math.sin(pr * Math.PI) * 40); g.lineTo(lerp(x, tx, pr + 0.04), lerp(y, ty, pr + 0.04) - Math.sin((pr + 0.04) * Math.PI) * 40); g.stroke(); g.globalAlpha = 1;
+        }
+        // thuyền địch
+        DI[ph].forEach((p, i) => {
+            const q = DI[from][i], x = lerp(q[0], p[0], k), y = lerp(q[1], p[1], k);
+            const sink = ph === 1 ? k * 0.35 : ph === 2 ? 0.35 + k * 0.65 : 0, fire = ph === 2 ? k : 0;
+            window.drawBoatCanvas(g, x, y, true, -1, { t: t + i, sink, fire, scale: 0.9 });
+        });
+        if (tide < 0.5) drawStakes();   // triều rút: cọc nhọn nhô lên, đâm vào thân thuyền địch
+        // thuyền ta (quay đầu khi phản công)
+        TA[ph].forEach((p, i) => { const q = TA[from][i]; window.drawBoatCanvas(g, lerp(q[0], p[0], k), lerp(q[1], p[1], k), false, ph === 2 || (ph === 1 && k > 0.8) ? 1 : -1, { t: t + i * 2, scale: 1.3 }); });
+        if (amb > 0) AMB.forEach((row, side) => row.forEach((p, i) => {
+            const ty = side ? 362 : 178, y = lerp(side ? RB + 40 : RT - 40, ty, amb), x = p[0];
+            g.globalAlpha = amb; window.drawBoatCanvas(g, x, y, false, i % 2 ? -1 : 1, { t: t + i + side, scale: 1.15 }); g.globalAlpha = 1;
+        }));
+        // nhãn + chú thích
+        g.fillStyle = 'rgba(15,23,42,.72)'; g.fillRect(14, 14, 420, 34); g.fillStyle = '#fde68a'; g.font = 'bold 18px "Be Vietnam Pro", Arial'; g.fillText(`Giai đoạn ${ph + 1}: ${PH[ph].t}  •  Triều ${tide > 0.5 ? 'LÊN' : 'RÚT'}`, 24, 37);
+        g.fillStyle = 'rgba(15,23,42,.72)'; g.fillRect(W - 330, H - 46, 316, 34); g.font = 'bold 14px "Be Vietnam Pro", Arial';
+        g.fillStyle = '#facc15'; g.fillText('■ Quân ta: ' + DATA[year].ta, W - 320, H - 24); g.fillStyle = '#f87171'; g.fillText('■ Địch', W - 80, H - 24);
+        requestAnimationFrame(scene);
+    }
+    function go(p) {
+        from = ph; ph = p; t0 = performance.now();
+        [0, 1, 2].forEach(i => { const b = document.getElementById('bp-' + (i + 1)); if (b) b.className = 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (i === p ? 'bg-red-600 text-white' : 'bg-slate-100'); });
+        const d = document.getElementById('battle-desc'); if (d) d.innerHTML = `<b>Giai đoạn ${p + 1} — ${PH[p].t}:</b> ${PH[p].d}`;
+    }
+    window.setBattlePhase = p => { clearTimeout(auto); go(p - 1); };
+    window.bdYear = y => { year = y; document.querySelectorAll('.bd-year').forEach(b => b.className = 'bd-year px-3 py-1.5 rounded-lg text-xs font-bold ' + (+b.dataset.y === y ? 'bg-amber-400 text-slate-900' : 'bg-white/10 text-white')); const h = document.getElementById('bd-title'); if (h) h.innerText = DATA[y].ten; };
+    window.bdPlay = () => {
+        clearTimeout(auto); let i = 0;
+        const say = (txt, cb) => { if (window.eduSay) window.eduSay(txt, 'vi-VN', 1, cb); else auto = setTimeout(cb, 7000); };
+        const nx = () => { go(i); say(`Giai đoạn ${i + 1}. ${PH[i].t}. ${PH[i].d}`, () => { i++; if (i < 3) auto = setTimeout(nx, 800); }); };
+        nx();
+    };
+    function init() {
+        cv = document.getElementById('bd-cv'); if (!cv) return; cv.width = W; cv.height = H; g = cv.getContext('2d');
+        go(0); from = 0; bdYear(938);
+        if (!running) { running = true; requestAnimationFrame(scene); }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
