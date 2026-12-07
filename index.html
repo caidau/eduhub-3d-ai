@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduHub 3D & AI v6.0 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
+    <title>EduHub 3D & AI v6.1 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -36,7 +36,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg md:text-xl font-extrabold tracking-tight">EDUHUB 3D & AI</h1>
-                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v6.0 — 15 MÔN THCS • AI SOI SGK</span>
+                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v6.1 — 15 MÔN THCS • AI SOI SGK</span>
                     </div>
                     <p class="text-xs text-blue-100">Hệ sinh thái SGK Sống đa phương thức & Kho học liệu Google Drive Dự Án</p>
                 </div>
@@ -178,7 +178,7 @@
                             <span class="text-[11px] font-bold bg-blue-600 text-white px-2.5 py-0.5 rounded-full">01 • Lớp 6–9</span>
                         </div>
                         <h3 class="text-lg font-bold text-slate-900">1. Công nghệ</h3>
-                        <p class="text-xs text-slate-600 mt-1">Mô hình 3D AR, 3 hình chiếu vuông góc, quy trình gia công & đủ 3 Mô-đun lớp 9.</p>
+                        <p class="text-xs text-slate-600 mt-1">Lớp 6 → 9: bữa ăn cân đối, điện năng, trồng trọt – thủy sản, 3D & hình chiếu, gia công, đủ 3 mô-đun lớp 9.</p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-blue-600 font-bold text-xs">
                         <span>Mở phòng thực hành 3D</span><i class="fa-solid fa-arrow-right"></i>
@@ -420,9 +420,11 @@
                     <h2 class="text-xl md:text-2xl font-bold text-slate-900">01. Môn Công Nghệ THCS — Chọn Định Dạng Học Liệu</h2>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="selectTechMode('3d')" id="tm-3d" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-blue-600 text-white shadow">1. Mô hình 3D AR & 3 Hình chiếu</button>
-                    <button onclick="selectTechMode('process')" id="tm-process" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700">2. Quy trình công nghệ & Gia công</button>
-                    <button onclick="selectTechMode('g9')" id="tm-g9" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700">3. Lớp 9 (3 Mô-đun CT 2018)</button>
+                    <button onclick="selectTechMode('g6')" id="tm-g6" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700">Lớp 6</button>
+                    <button onclick="selectTechMode('g7')" id="tm-g7" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700">Lớp 7</button>
+                    <button onclick="selectTechMode('3d')" id="tm-3d" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-blue-600 text-white shadow">Lớp 8: 3D & Hình chiếu</button>
+                    <button onclick="selectTechMode('process')" id="tm-process" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700">Lớp 8: Gia công cơ khí</button>
+                    <button onclick="selectTechMode('g9')" id="tm-g9" class="px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700">Lớp 9: 3 Mô-đun</button>
                 </div>
             </div>
 
@@ -474,10 +476,113 @@
                 </div>
             </div>
 
+            <!-- ===== v6.1: CÔNG NGHỆ LỚP 6 ===== -->
+            <div id="tech-mode-g6" class="hidden space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                        <span class="text-xs font-bold uppercase bg-amber-100 text-amber-800 px-3 py-1 rounded-full">Công nghệ 6 • Thực phẩm & dinh dưỡng</span>
+                        <h3 class="text-lg font-bold text-slate-900">Tự xây bữa ăn cân đối</h3>
+                        <p class="text-sm text-slate-600">Chạm vào món ăn để cho vào mâm. Bữa ăn hợp lí cần đủ <b>4 nhóm chất dinh dưỡng</b>.</p>
+                        <div id="g6-foods" class="flex flex-wrap gap-2"></div>
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                            <div class="text-xs font-bold text-amber-900 mb-1">Mâm cơm của em: <span id="g6-tray" class="font-normal">(chưa có món)</span></div>
+                            <div id="g6-groups" class="grid grid-cols-2 gap-2 mt-2"></div>
+                            <div id="g6-verdict" class="text-sm font-bold mt-2"></div>
+                        </div>
+                        <button onclick="g6Reset()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold"><i class="fa-solid fa-rotate-left mr-1"></i> Làm lại</button>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                        <span class="text-xs font-bold uppercase bg-sky-100 text-sky-800 px-3 py-1 rounded-full">Công nghệ 6 • Đồ dùng điện trong gia đình</span>
+                        <h3 class="text-lg font-bold text-slate-900">Tính điện năng tiêu thụ — dùng điện tiết kiệm</h3>
+                        <p class="text-sm text-slate-600">Đọc <b>công suất định mức</b> ghi trên đồ dùng, chọn số giờ dùng mỗi ngày. Điện năng: <b>A = P × t</b>.</p>
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <label class="space-y-1"><span class="text-xs font-bold text-slate-600">Đồ dùng điện</span>
+                                <select id="g6-dev" onchange="g6Energy()" class="w-full p-2 rounded-lg border border-slate-300"></select></label>
+                            <label class="space-y-1"><span class="text-xs font-bold text-slate-600">Số giờ dùng / ngày: <b id="g6-hv">2</b></span>
+                                <input id="g6-h" type="range" min="0.5" max="12" step="0.5" value="2" oninput="g6Energy()" class="w-full"></label>
+                        </div>
+                        <div id="g6-energy" class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-sm"></div>
+                        <ul class="text-xs text-slate-600 list-disc pl-5 space-y-1">
+                            <li>Tắt thiết bị khi không dùng; rút phích cắm thiết bị có chế độ chờ.</li>
+                            <li>Không chạm tay ướt vào ổ cắm, phích cắm; không dùng dây điện bị hở.</li>
+                            <li>Chọn đồ dùng có nhãn tiết kiệm năng lượng, bóng đèn LED.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                    <span class="text-xs font-bold uppercase bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Công nghệ 6 • Nhà ở</span>
+                    <h3 class="text-lg font-bold text-slate-900">Nhà ở đối với con người — nhà ở vùng sông nước An Giang</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm" id="g6-house"></div>
+                    <p class="text-xs text-slate-600"><b>Liên hệ địa phương:</b> vùng sông nước có nhà sàn, nhà ven kênh, nhà nổi để thích ứng mùa nước nổi. <b>Ngôi nhà thông minh:</b> các thiết bị được điều khiển tự động hoặc từ xa (đèn tự bật, camera, cảm biến báo cháy) giúp an toàn, tiện nghi, tiết kiệm năng lượng.</p>
+                </div>
+            </div>
+
+            <!-- ===== v6.1: CÔNG NGHỆ LỚP 7 ===== -->
+            <div id="tech-mode-g7" class="hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                    <span class="text-xs font-bold uppercase bg-lime-100 text-lime-800 px-3 py-1 rounded-full">Công nghệ 7 • Trồng trọt</span>
+                    <h3 class="text-lg font-bold text-slate-900">Quy trình trồng trọt — xem cây lớn lên theo từng bước</h3>
+                    <div id="stp-g7" class="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-4 items-center"></div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                        <span class="text-xs font-bold uppercase bg-lime-100 text-lime-800 px-3 py-1 rounded-full">Công nghệ 7 • Nhân giống cây</span>
+                        <h3 class="text-lg font-bold text-slate-900">Nhân giống vô tính bằng giâm cành</h3>
+                        <ol class="text-sm text-slate-700 space-y-2 list-decimal pl-5">
+                            <li><b>Chọn cành giâm:</b> cành bánh tẻ (không quá non, không quá già), khỏe, không sâu bệnh.</li>
+                            <li><b>Cắt cành giâm:</b> cắt đoạn có vài mắt lá, vết cắt vát, tỉa bớt lá.</li>
+                            <li><b>Xử lí cành:</b> nhúng gốc cành vào dung dịch kích thích ra rễ (theo hướng dẫn).</li>
+                            <li><b>Cắm cành:</b> cắm nghiêng vào giá thể ẩm, sạch.</li>
+                            <li><b>Chăm sóc:</b> giữ ẩm, che bớt nắng; khi cành ra rễ thì đem trồng.</li>
+                        </ol>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                        <span class="text-xs font-bold uppercase bg-cyan-100 text-cyan-800 px-3 py-1 rounded-full">Công nghệ 7 • Thủy sản</span>
+                        <h3 class="text-lg font-bold text-slate-900">Kiểm tra nước ao nuôi cá</h3>
+                        <p class="text-xs text-slate-600">Kéo thanh trượt để mô phỏng chỉ số nước ao. Ngưỡng dưới đây là <b>mức tham khảo</b> cho cá nước ngọt — GV đối chiếu SGK đang dùng.</p>
+                        <div id="g7-pond" class="space-y-2 text-sm"></div>
+                        <div id="g7-pond-v" class="p-3 rounded-xl text-sm font-bold"></div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Tech Mode 3: Grade 9 (3 Modules) -->
             <div id="tech-mode-g9" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+                <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+                    <button onclick="g9Mod('m1')" id="g9b-m1" class="px-3 py-2 rounded-lg text-xs font-bold">Mô-đun 1: Định hướng nghề nghiệp (bắt buộc)</button>
+                    <button onclick="g9Mod('m2')" id="g9b-m2" class="px-3 py-2 rounded-lg text-xs font-bold">Mô-đun 2: Lắp đặt mạng điện trong nhà</button>
+                    <button onclick="g9Mod('m3')" id="g9b-m3" class="px-3 py-2 rounded-lg text-xs font-bold">Mô-đun 3: Trồng cây ăn quả</button>
+                </div>
+                <p class="text-[11px] text-slate-500 -mt-2">Theo CT GDPT 2018, Công nghệ 9 gồm mô-đun Định hướng nghề nghiệp (bắt buộc) và mô-đun lựa chọn; EduHub minh họa 2 mô-đun lựa chọn phù hợp địa phương.</p>
+
+                <!-- Mô-đun 1: Định hướng nghề nghiệp -->
+                <div id="g9-m1" class="hidden space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900">Mô-đun 1: Định hướng nghề nghiệp — "Cây nghề nghiệp" của em</h3>
+                    <p class="text-sm text-slate-600">Rễ cây là <b>sở thích, khả năng, tính cách, giá trị nghề nghiệp</b> của em; chọn nghề từ rễ (bản thân) thì quả mới ngọt. Hãy chọn <b>tối đa 2</b> nhóm sở thích giống em nhất:</p>
+                    <div id="g9-interest" class="grid grid-cols-1 md:grid-cols-3 gap-2"></div>
+                    <div id="g9-career" class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-900">Chọn sở thích để xem gợi ý.</div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                        <div class="p-3 rounded-xl bg-slate-50 border"><b>Hướng 1 — Học THPT</b><br><span class="text-xs text-slate-600">Tiếp tục học văn hóa, sau đó cao đẳng / đại học.</span></div>
+                        <div class="p-3 rounded-xl bg-slate-50 border"><b>Hướng 2 — Giáo dục nghề nghiệp</b><br><span class="text-xs text-slate-600">Học trung cấp (có thể học kết hợp văn hóa THPT) hoặc sơ cấp nghề.</span></div>
+                        <div class="p-3 rounded-xl bg-slate-50 border"><b>Hướng 3 — Vừa học vừa làm</b><br><span class="text-xs text-slate-600">Học nghề ngắn hạn, tham gia lao động phù hợp lứa tuổi và pháp luật.</span></div>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Gợi ý chỉ để tham khảo, giúp em tự tìm hiểu; nên trao đổi thêm với gia đình và thầy cô.</p>
+                </div>
+
+                <!-- Mô-đun 3: Trồng cây ăn quả -->
+                <div id="g9-m3" class="hidden space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900">Mô-đun 3: Trồng cây ăn quả — liên hệ vườn xoài, cây có múi ở An Giang</h3>
+                    <div id="stp-g9" class="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-4 items-center"></div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                        <div class="p-3 rounded-xl bg-orange-50 border border-orange-200"><b>Nhân giống bằng chiết cành</b><br><span class="text-xs text-slate-700">Khoanh vỏ cành, bó bầu đất ẩm; cành ra rễ thì cắt rời đem trồng. Cây giữ đặc tính cây mẹ, sớm ra quả.</span></div>
+                        <div class="p-3 rounded-xl bg-orange-50 border border-orange-200"><b>Nhân giống bằng ghép</b><br><span class="text-xs text-slate-700">Gắn mắt ghép / cành ghép của giống tốt lên gốc ghép khỏe; cây sinh trưởng tốt, chống chịu tốt.</span></div>
+                    </div>
+                </div>
+
+                <!-- Mô-đun 2: Lắp đặt mạng điện trong nhà (mạch điện cũ) -->
+                <div id="g9-m2" class="space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h3 class="text-lg font-bold text-slate-900">Mô-đun 1 (Lớp 9): Mạch điện 1 công tắc 2 cực điều khiển 1 đèn</h3>
+                    <h3 class="text-lg font-bold text-slate-900">Mô-đun 2: Lắp đặt mạng điện trong nhà — Mạch 1 công tắc 2 cực điều khiển 1 đèn</h3>
                     <div class="flex gap-2">
                         <button onclick="toggleBreaker()" id="btn-cb" class="px-3.5 py-2 rounded-lg font-bold text-xs bg-slate-200 text-slate-700">Aptomat: NGẮT</button>
                         <button onclick="toggleSwitch()" id="btn-sw" class="px-3.5 py-2 rounded-lg font-bold text-xs bg-slate-200 text-slate-700">Công tắc: TẮT</button>
@@ -502,6 +607,7 @@
                         <text x="595" y="95" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">ĐÈN</text>
                     </svg>
                     <div id="circuit-status" class="mt-2 text-xs md:text-sm font-medium text-amber-300">Trạng thái: Mạch hở — Hãy đóng Aptomat trước!</div>
+                </div>
                 </div>
             </div>
         </section>
@@ -1071,7 +1177,7 @@ Tổng tiền thanh toán: 155610 VNĐ
         }
 
         function selectTechMode(m) {
-            ['3d', 'process', 'g9'].forEach(k => {
+            ['g6', 'g7', '3d', 'process', 'g9'].forEach(k => {
                 document.getElementById('tech-mode-' + k).classList.add('hidden');
                 document.getElementById('tm-' + k).className = "px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700";
             });
@@ -2662,6 +2768,120 @@ window.clearLocalKey = function () {
     if (!confirm('Xóa khóa API riêng trên máy này? (Máy sẽ dùng máy chủ chung nếu đã cấu hình.)')) return;
     localStorage.removeItem(KEY_STORE); $('gemini-key-input').value = ''; $('srv-status').innerHTML = serverStatusText();
 };
+
+    </script>
+    <script>
+// ===== v6.1: Công nghệ lớp 6, lớp 7 và 3 mô-đun lớp 9 =====
+(function () {
+    const $ = id => document.getElementById(id);
+
+    // ---------- Lớp 6: bữa ăn cân đối ----------
+    const GROUPS = { tb: ['Chất bột đường (tinh bột)', 'bg-yellow-100 text-yellow-900'], da: ['Chất đạm', 'bg-rose-100 text-rose-900'],
+        be: ['Chất béo', 'bg-orange-100 text-orange-900'], vk: ['Vitamin & chất khoáng', 'bg-green-100 text-green-900'] };
+    const FOODS = [['🍚 Cơm', 'tb'], ['🍞 Bánh mì', 'tb'], ['🥔 Khoai lang', 'tb'], ['🐟 Cá kho', 'da'], ['🥚 Trứng', 'da'], ['🍗 Thịt gà', 'da'],
+        ['🍲 Đậu hũ', 'da'], ['🫒 Dầu ăn', 'be'], ['🥜 Đậu phộng', 'be'], ['🥬 Rau muống', 'vk'], ['🥦 Cải xanh', 'vk'], ['🍌 Chuối', 'vk'], ['🍊 Cam', 'vk']];
+    let tray = [];
+    function g6Render() {
+        $('g6-foods').innerHTML = FOODS.map((f, i) => `<button onclick="g6Add(${i})" class="px-2.5 py-1.5 rounded-lg border text-sm ${tray.includes(i) ? 'bg-amber-200 border-amber-400' : 'bg-white border-slate-300'}">${f[0]}</button>`).join('');
+        $('g6-tray').innerText = tray.length ? tray.map(i => FOODS[i][0]).join(', ') : '(chưa có món)';
+        const have = new Set(tray.map(i => FOODS[i][1]));
+        $('g6-groups').innerHTML = Object.entries(GROUPS).map(([k, [n, c]]) => `<div class="px-2 py-1.5 rounded-lg text-xs font-bold ${have.has(k) ? c : 'bg-slate-100 text-slate-400'}">${have.has(k) ? '✔' : '○'} ${n}</div>`).join('');
+        const miss = Object.keys(GROUPS).filter(k => !have.has(k)).map(k => GROUPS[k][0]);
+        $('g6-verdict').innerHTML = !tray.length ? '' : miss.length ? `<span class="text-amber-700">Còn thiếu: ${miss.join(', ')}.</span>` : '<span class="text-emerald-700">🎉 Mâm cơm đủ 4 nhóm chất — bữa ăn cân đối!</span>';
+    }
+    window.g6Add = i => { tray = tray.includes(i) ? tray.filter(x => x !== i) : [...tray, i]; g6Render(); };
+    window.g6Reset = () => { tray = []; g6Render(); };
+
+    // ---------- Lớp 6: điện năng ----------
+    const DEV = [['Bóng đèn LED', 9], ['Quạt điện', 45], ['Ti vi', 80], ['Nồi cơm điện', 600], ['Bàn là (bàn ủi)', 1000], ['Máy lạnh 1 HP', 900]];
+    window.g6Energy = function () {
+        const [n, P] = DEV[+$('g6-dev').value], h = +$('g6-h').value; $('g6-hv').innerText = h.toLocaleString('vi-VN');
+        const day = P * h / 1000, month = day * 30;
+        $('g6-energy').innerHTML = `<b>${n}</b>: công suất định mức <b>${P} W</b><br>Mỗi ngày: A = ${P} W × ${h.toLocaleString('vi-VN')} h = <b>${(P * h).toLocaleString('vi-VN')} Wh</b> = ${day.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} kWh (số điện)<br>Mỗi tháng (30 ngày): khoảng <b>${month.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} kWh</b>`
+            + `<div class="text-[11px] text-slate-500 mt-1">Công suất là số minh họa thường gặp — em hãy đọc nhãn thật trên đồ dùng ở nhà và nhập lại.</div>`;
+    };
+
+    // ---------- Lớp 6: nhà ở ----------
+    const ROOMS = [['🛋️', 'Khu sinh hoạt chung'], ['🛏️', 'Khu nghỉ ngơi'], ['🙏', 'Khu thờ cúng'], ['🍳', 'Khu nấu ăn'], ['🚿', 'Khu vệ sinh']];
+
+    // ---------- Bộ bước có hình cây lớn dần ----------
+    function plantSVG(stage, fruit) {
+        const h = [0, 12, 40, 70, 95, 110][stage], soil = '<rect x="0" y="150" width="240" height="40" fill="#92400e"/><rect x="0" y="146" width="240" height="6" fill="#a16207"/>';
+        let p = '';
+        if (stage === 0) p = '<path d="M40 150 q20 -10 40 0 q20 -10 40 0 q20 -10 40 0 q20 -10 40 0" stroke="#78350f" stroke-width="3" fill="none"/>';
+        if (stage >= 1) p += `<line x1="120" y1="150" x2="120" y2="${150 - h}" stroke="#15803d" stroke-width="${fruit ? 6 : 4}"/>`;
+        if (stage >= 1) p += `<ellipse cx="108" cy="${150 - h * .5}" rx="${6 + stage * 3}" ry="${4 + stage}" fill="#22c55e"/><ellipse cx="132" cy="${150 - h * .65}" rx="${6 + stage * 3}" ry="${4 + stage}" fill="#16a34a"/>`;
+        if (stage >= 3) p += `<circle cx="120" cy="${150 - h}" r="${fruit ? 34 : 14}" fill="#16a34a" opacity=".9"/>`;
+        if (stage === 3) p += '<circle cx="80" cy="60" r="5" fill="#f87171"/><text x="70" y="50" font-size="10" fill="#b91c1c">sâu?</text>';
+        if (stage >= 4) p += fruit ? '<circle cx="104" cy="52" r="7" fill="#f59e0b"/><circle cx="134" cy="48" r="7" fill="#f59e0b"/><circle cx="122" cy="66" r="7" fill="#fb923c"/>' : '<circle cx="112" cy="40" r="6" fill="#facc15"/><circle cx="128" cy="36" r="6" fill="#facc15"/>';
+        if (stage === 2) p += '<path d="M190 30 l-6 14 M200 34 l-6 14 M210 30 l-6 14" stroke="#38bdf8" stroke-width="3"/>';
+        return `<svg viewBox="0 0 240 190" class="w-full h-auto max-h-60 mx-auto rounded-xl bg-sky-50 border">${soil}${p}</svg>`;
+    }
+    function stepper(id, steps, fruit) {
+        let i = 0; const box = $(id); if (!box) return;
+        const draw = () => {
+            box.innerHTML = `<div>${plantSVG(Math.min(i + (fruit ? 1 : 0), 5), fruit)}</div>
+              <div class="space-y-3"><div class="flex flex-wrap gap-1">${steps.map((s, k) => `<button data-k="${k}" class="px-2.5 py-1 rounded-lg text-xs font-bold ${k === i ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Bước ${k + 1}</button>`).join('')}</div>
+              <h4 class="font-bold text-slate-900">Bước ${i + 1}. ${steps[i][0]}</h4><p class="text-sm text-slate-700">${steps[i][1]}</p>
+              <div class="flex gap-2"><button data-d="-1" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold" ${i ? '' : 'disabled'}>← Trước</button><button data-d="1" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold" ${i < steps.length - 1 ? '' : 'disabled'}>Tiếp →</button></div></div>`;
+            box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { i = +b.dataset.k; draw(); });
+            box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { i = Math.max(0, Math.min(steps.length - 1, i + +b.dataset.d)); draw(); });
+        };
+        draw();
+    }
+    const STEPS7 = [['Làm đất, bón phân lót', 'Cày, bừa, làm nhỏ đất, dọn cỏ dại, lên luống; bón phân lót (phân chuồng hoai, phân lân) trước khi gieo trồng.'],
+        ['Gieo trồng', 'Gieo hạt hoặc trồng cây con đúng thời vụ, đúng mật độ và khoảng cách; tưới nhẹ sau khi gieo.'],
+        ['Chăm sóc', 'Tưới nước, tỉa và dặm cây, làm cỏ, vun xới, bón phân thúc theo từng giai đoạn.'],
+        ['Phòng trừ sâu, bệnh', 'Thường xuyên thăm đồng; ưu tiên biện pháp canh tác, sinh học, thủ công; chỉ dùng thuốc hóa học khi cần, đúng cách, an toàn.'],
+        ['Thu hoạch, bảo quản', 'Thu hoạch đúng lúc, nhanh gọn, cẩn thận; bảo quản và chế biến để giữ chất lượng sản phẩm.']];
+    const STEPS9 = [['Chuẩn bị đất, đào hố trồng', 'Làm sạch cỏ, đào hố, trộn đất mặt với phân hữu cơ hoai bón lót; vùng thấp nên lên mô, đắp liếp cho thoát nước tốt.'],
+        ['Chọn cây giống', 'Chọn cây chiết, cây ghép đúng giống, khỏe, sạch sâu bệnh, có nguồn gốc rõ ràng.'],
+        ['Trồng cây', 'Bóc bầu, đặt cây giữa hố, lấp đất và nén chặt quanh gốc, cắm cọc giữ cây, tưới đẫm nước.'],
+        ['Chăm sóc', 'Tưới nước, làm cỏ, bón phân thúc; tỉa cành tạo tán cho cây thông thoáng; phòng trừ sâu bệnh.'],
+        ['Thu hoạch, bảo quản', 'Thu hoạch khi quả đạt độ chín thích hợp; nhẹ tay, tránh dập; phân loại và bảo quản nơi thoáng mát.']];
+
+    // ---------- Lớp 7: nước ao ----------
+    const POND = [['Nhiệt độ', '°C', 15, 38, 28, 25, 32], ['Độ pH', '', 4, 11, 7.5, 6.5, 8.5], ['Oxy hòa tan', 'mg/L', 0, 10, 5, 4, 10]];
+    window.g7Pond = function () {
+        const bad = [];
+        POND.forEach((p, k) => { const v = +$('g7p' + k).value; $('g7pv' + k).innerText = v; if (v < p[5] || v > p[6]) bad.push(p[0]); });
+        const el = $('g7-pond-v');
+        el.className = 'p-3 rounded-xl text-sm font-bold ' + (bad.length ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200');
+        el.innerText = bad.length ? `⚠ Chưa phù hợp: ${bad.join(', ')}. Cần thay nước, sục khí hoặc điều chỉnh (bón vôi khi pH thấp...).` : '✔ Nước ao trong khoảng thích hợp, cá sinh trưởng tốt.';
+    };
+
+    // ---------- Lớp 9: định hướng nghề nghiệp ----------
+    const INT = [['🔧', 'Thích làm việc bằng tay, máy móc, cây trồng vật nuôi', 'Thợ điện dân dụng, kĩ thuật viên cơ khí, sửa chữa ô tô – xe máy, kĩ thuật viên nông nghiệp, nuôi trồng thủy sản'],
+        ['🔬', 'Thích tìm hiểu, khám phá, giải bài toán khó', 'Kĩ sư công nghệ thông tin, kĩ sư điện – điện tử, kĩ sư nông nghiệp công nghệ cao, kĩ thuật viên phòng thí nghiệm'],
+        ['🎨', 'Thích sáng tạo, vẽ, thiết kế', 'Thiết kế đồ họa, thiết kế thời trang – cắt may, kiến trúc, thiết kế nội thất'],
+        ['🤝', 'Thích giúp đỡ, giao tiếp với mọi người', 'Giáo viên, nhân viên y tế, hướng dẫn viên du lịch (Núi Sam, Trà Sư…), công tác xã hội'],
+        ['📈', 'Thích tổ chức, buôn bán, lãnh đạo nhóm', 'Kinh doanh nông sản, quản lí trang trại, chủ cơ sở dịch vụ, thương mại điện tử'],
+        ['📋', 'Thích làm việc cẩn thận, có quy trình, số liệu', 'Kế toán, nhân viên văn phòng, kiểm tra chất lượng sản phẩm, quản lí kho']];
+    let pick = [];
+    function g9Interest() {
+        $('g9-interest').innerHTML = INT.map((x, i) => `<button onclick="g9Pick(${i})" class="text-left p-3 rounded-xl border text-sm ${pick.includes(i) ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white border-slate-300'}">${x[0]} ${x[1]}</button>`).join('');
+        $('g9-career').innerHTML = pick.length ? pick.map(i => `<div class="mb-1"><b>${INT[i][0]} Nghề gợi ý:</b> ${INT[i][2]}.</div>`).join('') + '<div class="text-xs mt-2">Tiếp theo: tìm hiểu yêu cầu của nghề, nơi đào tạo gần nhà và nhu cầu lao động ở địa phương; đối chiếu với kết quả học tập và sức khỏe của em.</div>' : 'Chọn sở thích để xem gợi ý.';
+    }
+    window.g9Pick = i => { pick = pick.includes(i) ? pick.filter(x => x !== i) : [...pick, i].slice(-2); g9Interest(); };
+    window.g9Mod = function (m) {
+        ['m1', 'm2', 'm3'].forEach(k => {
+            $('g9-' + k).classList.toggle('hidden', k !== m);
+            $('g9b-' + k).className = 'px-3 py-2 rounded-lg text-xs font-bold ' + (k === m ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700');
+        });
+    };
+
+    function init() {
+        if (!$('g6-foods')) return;
+        g6Render();
+        $('g6-dev').innerHTML = DEV.map((d, i) => `<option value="${i}">${d[0]} (${d[1]} W)</option>`).join(''); g6Energy();
+        $('g6-house').innerHTML = ROOMS.map(r => `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center"><div class="text-2xl">${r[0]}</div><div class="text-xs font-bold mt-1">${r[1]}</div></div>`).join('');
+        stepper('stp-g7', STEPS7, false); stepper('stp-g9', STEPS9, true);
+        $('g7-pond').innerHTML = POND.map((p, k) => `<label class="block"><span class="text-xs font-bold text-slate-600">${p[0]}: <b id="g7pv${k}">${p[4]}</b> ${p[1]} <span class="font-normal text-slate-400">(thích hợp ${p[5]}–${p[6]})</span></span>
+            <input id="g7p${k}" type="range" min="${p[2]}" max="${p[3]}" step="0.5" value="${p[4]}" oninput="g7Pond()" class="w-full"></label>`).join(''); g7Pond();
+        g9Interest(); g9Mod('m1');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
 
     </script>
 </body>
