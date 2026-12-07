@@ -1273,17 +1273,30 @@ const KEY_STORE = 'eduhub_gemini_key';
 // 1. KẾT NỐI GEMINI: tự chọn model còn hoạt động, báo lỗi dễ hiểu
 // ------------------------------------------------------------------
 function friendlyError(status, msg = '') {
+    if (msg.startsWith('[EduHub] ')) return msg.slice(9);
     const m = msg.toLowerCase();
-    if (m.includes('api key not valid') || m.includes('api_key_invalid')) return 'Khóa API không hợp lệ. Hãy sao chép lại khóa từ Google AI Studio (bắt đầu bằng AIza...).';
+    if (m.includes('api key not valid') || m.includes('api_key_invalid')) return 'Khóa API không hợp lệ. Hãy bấm "Sao chép khóa" trong Google AI Studio rồi dán lại (khóa dạng AQ.… hoặc AIza…).';
     if (status === 403) return 'Khóa API bị từ chối (chưa bật Gemini API hoặc khóa bị giới hạn tên miền). Chi tiết: ' + msg;
     if (status === 429) return 'Đã hết lượt dùng miễn phí trong phút/ngày. Đợi khoảng 1 phút rồi thử lại.';
     if (status === 404) return 'Model AI không còn khả dụng, hệ thống sẽ tự chọn model khác ở lần sau.';
     if (status >= 500) return 'Máy chủ Google đang bận, thử lại sau ít phút.';
     return msg || ('Lỗi HTTP ' + status);
 }
+// ---- Máy chủ AI chung của trường (Google Apps Script giữ khóa) — HS/GV không cần nhập khóa ----
+const PROXY_STORE = 'eduhub_proxy';
+function proxyCfg() { try { return JSON.parse(localStorage.getItem(PROXY_STORE) || 'null'); } catch (e) { return null; } }
+function getAuth() { return localStorage.getItem(KEY_STORE) || (proxyCfg()?.url ? 'PROXY' : ''); }
+async function callProxy(payload, cfg = proxyCfg()) {
+    let r; try { r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...payload, lop: cfg.lop || '' }) }); }
+    catch (e) { throw new Error('Không gọi được máy chủ AI của trường (kiểm tra Internet hoặc địa chỉ máy chủ).'); }
+    const j = await r.json().catch(() => ({ error: { code: 502, message: 'Máy chủ trả về dữ liệu lạ — kiểm tra lại bước triển khai Apps Script (quyền truy cập: Bất kỳ ai).' } }));
+    const status = j.__status || (j.error ? j.error.code || 500 : 200);
+    return { ok: status < 400, status, j };
+}
 async function listModels(key) {
-    const r = await fetch(`${API}/models?pageSize=200&key=${encodeURIComponent(key)}`);
-    const j = await r.json().catch(() => ({}));
+    let r, j;
+    if (key === 'PROXY') { const x = await callProxy({ action: 'models' }); r = { ok: x.ok, status: x.status }; j = x.j; }
+    else { r = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } }); j = await r.json().catch(() => ({})); }
     if (!r.ok) throw new Error(friendlyError(r.status, j?.error?.message));
     return (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''));
 }
@@ -1306,12 +1319,22 @@ async function getModels(key, force = false) {
     localStorage.setItem(cacheKey, JSON.stringify(v));
     return v;
 }
+// gọi generateContent: qua máy chủ chung ('PROXY') hoặc trực tiếp, khóa gửi trong header x-goog-api-key (hợp cả khóa AQ.… lẫn AIza…)
+async function geminiRaw(key, model, body) {
+    if (key === 'PROXY') return callProxy({ action: 'generate', model, body });
+    const r = await fetch(`${API}/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) });
+    return { ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) };
+}
 async function gemini(key, model, parts, json = true) {
     const body = { contents: [{ role: 'user', parts }], generationConfig: json ? { responseMimeType: 'application/json', temperature: 0.4 } : { temperature: 0.7 } };
-    const r = await fetch(`${API}/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-    });
-    const j = await r.json().catch(() => ({}));
+    let r, j;
+    if (key === 'PROXY') { const x = await callProxy({ action: 'generate', model, body }); r = { ok: x.ok, status: x.status }; j = x.j; }
+    else {
+        r = await fetch(`${API}/models/${model}:generateContent`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body)
+        });
+        j = await r.json().catch(() => ({}));
+    }
     if (!r.ok) {
         if (r.status === 404) localStorage.removeItem('eduhub_models_' + key.slice(-6));
         throw new Error(friendlyError(r.status, j?.error?.message));
@@ -1419,7 +1442,7 @@ function setStatus(msg, kind = 'info') {
 async function analyze({ image, text, from }) {
     pending = { image, text, from };
     if (image) showPreview(image, true);
-    const key = localStorage.getItem(KEY_STORE);
+    const key = getAuth();
     if (!key) {
         if (!IS_PHONE) { window.openApiModal?.(); const st = $('api-test-status'); if (st) st.innerHTML = '<span class="text-amber-700">Ảnh trang SGK đang chờ. Dán khóa → <b>Kiểm tra khóa</b> → <b>Lưu cấu hình</b>, hệ thống sẽ tự phân tích ngay.</span>'; }
         setStatus('Chưa có khóa Gemini API nên AI chưa đọc được ảnh thật. Bấm <b>Cấu hình API Key</b>, hoặc bấm một <b>Ví dụ mẫu</b> bên dưới để xem cách hệ thống hoạt động.', 'err');
@@ -1838,12 +1861,11 @@ function panelVideo(P, kb, opt) {
     };
     $('vid-copy').onclick = () => navigator.clipboard.writeText(promptAll).then(() => $('vid-note').innerText = 'Đã sao chép prompt. Dán vào Google Flow / Veo để tạo video thật.');
     if (opt.imageModel) $('vid-img').onclick = async () => {
-        const key = localStorage.getItem(KEY_STORE); $('vid-note').innerText = 'AI đang vẽ ảnh từng cảnh...';
+        const key = getAuth(); $('vid-note').innerText = 'AI đang vẽ ảnh từng cảnh...';
         try {
             for (let i = 0; i < scenes.length; i++) {
-                const r = await fetch(`${API}/models/${opt.imageModel}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: 'Vẽ ảnh minh họa giáo dục khổ ngang 16:9, phong cách hoạt hình 3D tươi sáng, không có chữ: ' + scenes[i].mo_ta_hinh }] }], generationConfig: { responseModalities: ['IMAGE', 'TEXT'] } }) });
-                const j = await r.json(); if (!r.ok) throw new Error(friendlyError(r.status, j?.error?.message));
+                const { ok, status, j } = await geminiRaw(key, opt.imageModel, { contents: [{ parts: [{ text: 'Vẽ ảnh minh họa giáo dục khổ ngang 16:9, phong cách hoạt hình 3D tươi sáng, không có chữ: ' + scenes[i].mo_ta_hinh }] }], generationConfig: { responseModalities: ['IMAGE', 'TEXT'] } });
+                if (!ok) throw new Error(friendlyError(status, j?.error?.message));
                 const part = (j.candidates?.[0]?.content?.parts || []).find(p => p.inlineData || p.inline_data); const d = part?.inlineData || part?.inline_data;
                 if (d) { const im = new Image(); im.src = `data:${d.mimeType || d.mime_type};base64,${d.data}`; await im.decode(); imgs[i] = im; go(i); }
                 $('vid-note').innerText = `Đã vẽ ${i + 1}/${scenes.length} cảnh.`;
@@ -2062,7 +2084,7 @@ function verifyHTML(v) {
       ${loi.map(l => `<div class="mt-1 pl-2 border-l-2 border-amber-400"><b>${esc(l.truong)}:</b> ${esc(l.van_de)}${l.sua ? ` <i class="text-emerald-700">→ ${esc(l.sua)}</i>` : ''}</div>`).join('')}
       ${v.ket_luan ? `<div class="mt-1 italic text-slate-600">${esc(v.ket_luan)}</div>` : ''}`;
 }
-window.scanReverify = () => { const k = localStorage.getItem(KEY_STORE); if (k && current) getModels(k).then(m => runVerification(k, m.text, current.d, current.opt.image, '', current.opt.logId)); };
+window.scanReverify = () => { const k = getAuth(); if (k && current) getModels(k).then(m => runVerification(k, m.text, current.d, current.opt.image, '', current.opt.logId)); };
 
 function renderChecks(d, opt) {
     const box = $('check-box'); if (!box) return;
@@ -2279,7 +2301,7 @@ async function runQueue() {
         await analyze({ image: msg.image, from: ph });
     } finally { busy = false; updateHostUI(); runQueue(); }
 }
-function phoneURL() { return location.origin + location.pathname + '?phone=' + peer.code; }
+function phoneURL() { return location.origin + location.pathname + '?phone=' + peer.code + cfgQuery(); }
 function drawQR() {
     const url = phoneURL();
     const qr = window.qrcode(0, 'M'); qr.addData(url); qr.make();
@@ -2392,7 +2414,7 @@ setupDevice();
 
 // lưu khóa xong thì tự phân tích ảnh/văn bản đang chờ
 const _saveKey = window.saveApiKey;
-window.saveApiKey = function () { _saveKey(); if (pending && localStorage.getItem(KEY_STORE)) analyze(pending); };
+window.saveApiKey = function () { _saveKey(); if (pending && getAuth()) analyze(pending); };
 
 // ------------------------------------------------------------------
 // 12. TRÌNH CHIẾU TV & GỬI BÀI CHO HỌC SINH XEM Ở NHÀ (link Zalo, không cần máy chủ, không cần khóa API)
@@ -2452,7 +2474,7 @@ window.shareLesson = async function () {
     const note = prompt('Lời dặn gửi kèm cho học sinh (không bắt buộc):', 'Các em xem mô hình, video rồi làm phần Câu hỏi ôn tập nhé.');
     if (note === null) return;
     const payload = { v: 1, d: current.d, t: new Date().toLocaleDateString('vi-VN'), g: (note || '').slice(0, 200), r: reviewed || '', n: it?.note || '' };
-    const url = location.origin + location.pathname + '#bai=' + await packLesson(payload);
+    const q0 = cfgQuery(); const url = location.origin + location.pathname + (q0 ? '?' + q0.slice(1) : '') + '#bai=' + await packLesson(payload);
     const title = 'EduHub – ' + (current.d.chu_de || 'Bài học');
     let m = $('share-modal');
     if (!m) { m = document.createElement('div'); m.id = 'share-modal'; m.className = 'fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4'; m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); }); document.body.appendChild(m); }
@@ -2567,7 +2589,7 @@ window.openClassQR = async function () {
           </div></div>`;
         document.body.appendChild(m);
         const draw = () => {
-            const k = $('cls-mon').value; const url = location.origin + location.pathname + (k ? '?mon=' + k : '');
+            const k = $('cls-mon').value; const qq = (k ? '&mon=' + k : '') + cfgQuery(); const url = location.origin + location.pathname + (qq ? '?' + qq.slice(1) : '');
             const q = qrMake(url); $('cls-qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); $('cls-qr').querySelector('svg')?.setAttribute('style', 'width:100%;height:auto');
             $('cls-url').innerText = url; m.dataset.url = url;
         };
@@ -2587,6 +2609,59 @@ window.openClassQR = async function () {
 })();
 // ?mon=toan → mở thẳng thẻ môn
 (function () { const k = new URLSearchParams(location.search).get('mon'); if (k && SEL[k] && !location.hash) switchTab(k); })();
+
+// ------------------------------------------------------------------
+// 14. MÁY CHỦ AI CHUNG CỦA TRƯỜNG — cài 1 lần, sau đó GV & HS không ai phải nhập khóa
+//   Khóa Gemini nằm trong Google Apps Script (tài khoản Google của GV), không lộ ra web.
+//   Mọi link / mã QR GV gửi đều mang sẵn địa chỉ máy chủ (?s=...&lop=...) nên điện thoại HS tự cấu hình.
+// ------------------------------------------------------------------
+const SCRIPT_RE = /script\.google\.com\/macros\/s\/([\w-]{20,})\/exec/;
+function proxyFromId(id, lop) { return { url: `https://script.google.com/macros/s/${id}/exec`, id, lop: lop || '' }; }
+function cfgQuery() { const c = proxyCfg(); return c?.id ? `&s=${encodeURIComponent(c.id)}${c.lop ? '&lop=' + encodeURIComponent(c.lop) : ''}` : ''; }
+(function readLinkConfig() {
+    const q = new URLSearchParams(location.search); const id = q.get('s');
+    if (id && /^[\w-]{20,}$/.test(id)) localStorage.setItem(PROXY_STORE, JSON.stringify(proxyFromId(id, q.get('lop'))));
+})();
+
+function serverStatusText() {
+    const c = proxyCfg(), k = localStorage.getItem(KEY_STORE);
+    if (k) return '<span class="text-emerald-700">✔ Máy này dùng khóa API riêng.</span>' + (c ? ' (Đã có máy chủ chung — dùng khi xóa khóa riêng.)' : '');
+    if (c) return `<span class="text-emerald-700">✔ Đang dùng máy chủ AI chung của trường${c.lop ? ' • mã lớp ' + esc(c.lop) : ''} — không cần khóa.</span>`;
+    return '<span class="text-amber-700">Chưa cấu hình AI trên máy này.</span>';
+}
+(function injectServerUI() {
+    const inp = $('gemini-key-input'); if (!inp || $('srv-box')) return;
+    const box = document.createElement('div'); box.id = 'srv-box';
+    box.className = 'mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2';
+    box.innerHTML = `<div class="text-xs font-extrabold text-emerald-900"><i class="fa-solid fa-server mr-1"></i> Máy chủ AI chung của trường (khuyên dùng)</div>
+      <p class="text-[11px] text-emerald-900">Cài 1 lần (xem tệp <b>HUONG_DAN_MAY_CHU_AI.docx</b> trong hồ sơ). Sau đó mọi link / mã QR cô gửi tự mang cấu hình: <b>HS và GV không phải nhập khóa</b>, kể cả khi làm ở nhà.</p>
+      <input id="srv-url" placeholder="Dán địa chỉ Web app: https://script.google.com/macros/s/.../exec" class="w-full p-2 rounded-lg border border-emerald-300 text-xs">
+      <input id="srv-lop" placeholder="Mã lớp (đặt trong Apps Script, ví dụ CAIDAU9)" class="w-full p-2 rounded-lg border border-emerald-300 text-xs">
+      <div class="flex gap-2"><button onclick="saveServer()" class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Kiểm tra & lưu máy chủ</button>
+        <button onclick="clearLocalKey()" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold" title="Xóa khóa riêng trên máy này để chỉ dùng máy chủ chung">Xóa khóa riêng</button></div>
+      <div id="srv-status" class="text-[11px] font-semibold"></div>`;
+    (inp.closest('div') || inp.parentElement).after(box);
+    const _open = window.openApiModal;
+    window.openApiModal = function () { _open(); const c = proxyCfg(); $('srv-url').value = c?.url || ''; $('srv-lop').value = c?.lop || ''; $('srv-status').innerHTML = serverStatusText(); };
+})();
+window.saveServer = async function () {
+    const st = $('srv-status'), raw = $('srv-url').value.trim(), lop = $('srv-lop').value.trim();
+    const m = raw.match(SCRIPT_RE); if (!m) { st.innerHTML = '<span class="text-rose-600">Địa chỉ phải có dạng https://script.google.com/macros/s/.../exec (bước Triển khai → Ứng dụng web).</span>'; return; }
+    const cfg = proxyFromId(m[1], lop);
+    st.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang kiểm tra máy chủ...';
+    try {
+        const x = await callProxy({ action: 'models' }, cfg);
+        if (!x.ok) throw new Error(friendlyError(x.status, x.j?.error?.message));
+        localStorage.setItem(PROXY_STORE, JSON.stringify(cfg)); localStorage.removeItem('eduhub_models_PROXY');
+        st.innerHTML = `<span class="text-emerald-700">✔ Máy chủ hoạt động (${(x.j.models || []).length} model). Đã lưu — link/QR gửi HS từ giờ tự mang cấu hình này.</span>`;
+        if (pending && !localStorage.getItem(KEY_STORE)) { closeApiModal(); analyze(pending); }
+    } catch (e) { st.innerHTML = `<span class="text-rose-600">✘ ${esc(e.message)}</span>`; }
+};
+window.clearLocalKey = function () {
+    if (!localStorage.getItem(KEY_STORE)) { $('srv-status').innerHTML = serverStatusText(); return; }
+    if (!confirm('Xóa khóa API riêng trên máy này? (Máy sẽ dùng máy chủ chung nếu đã cấu hình.)')) return;
+    localStorage.removeItem(KEY_STORE); $('gemini-key-input').value = ''; $('srv-status').innerHTML = serverStatusText();
+};
 
     </script>
 </body>
