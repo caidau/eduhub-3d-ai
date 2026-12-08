@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduHub 3D & AI v7.5 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
+    <title>EduHub 3D & AI v7.7 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -36,7 +36,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg md:text-xl font-extrabold tracking-tight">EDUHUB 3D & AI</h1>
-                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v7.5 — 15 MÔN THCS • AI SOI SGK</span>
+                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v7.7 — 15 MÔN THCS • AI SOI SGK</span>
                     </div>
                     <p class="text-xs text-blue-100">Hệ sinh thái SGK Sống đa phương thức & Kho học liệu Google Drive Dự Án</p>
                 </div>
@@ -1560,7 +1560,7 @@ const PROMPT = `Bạn là trợ lý dạy học THCS Việt Nam (Chương trình
 
 {
  "mon": "một trong: congnghe|toan|vatly|hoahoc|sinhhoc|nguvan|lichsu|dialy|tienganh|gdcd|tinhoc|gddp|nghethuat|gdtc|hdtn",
- "ten_mon": "Tên môn", "lop": "6|7|8|9 hoặc null — xem QUY TẮC LỚP", "chu_de": "Tên bài/chủ đề", "do_tin_cay": 0-100,
+ "ten_mon": "Tên môn", "can_cu_lop": null hoặc "chép NGUYÊN VĂN chữ trên ảnh cho biết lớp, vd 'Âm nhạc 9', 'TOÁN 8 – Tập một', 'Lớp 7'", "lop": null hoặc số lớp lấy từ can_cu_lop, "chu_de": "Tên bài/chủ đề", "do_tin_cay": 0-100,
  "tom_tat": ["3 ý cốt lõi"],
  "kien_thuc_can_biet": ["kiến thức nền cần nắm trước khi học/giải"],
  "vat_the_3d": null hoặc {"ten":"", "mo_ta":"", "bo_phan":[{"ten":"", "chuc_nang":"", "hinh":"box|cylinder|sphere|cone|torus|rod", "kich_thuoc":[...], "vi_tri":[x,y,z], "xoay":[độ x,độ y,độ z], "mau":"#rrggbb", "tu":[x,y,z], "den":[x,y,z]}]},
@@ -1590,7 +1590,7 @@ QUY TẮC THEO MÔN:
 - QUY TRÌNH: nếu trang sách trình bày các bước thực hiện (Công nghệ: gia công cơ khí, lắp đặt mạng điện, chế biến/bảo quản thực phẩm, trồng trọt, chăn nuôi, cắt may; KHTN: các bước thí nghiệm; Tin học: thuật toán) thì điền "quy_trinh" 4–8 bước theo đúng thứ tự trong SGK.
 - Tiếng Anh: điền "tu_vung" (5–10 từ trong ảnh) với phiên âm IPA; nếu có đoạn văn/hội thoại thì chép vào "van_ban_goc".
 - ÂM NHẠC: nếu ảnh có bản nhạc (bài đọc nhạc, gam, bài hát có khuông nhạc) thì điền "ban_nhac": chép LẦN LƯỢT TỪNG NỐT của bản nhạc đầu tiên trên trang (tối đa 64 nốt), đọc đúng vị trí trên khuông khóa Son: dòng kẻ phụ dưới = C4, khe dưới dòng 1 = D4, dòng 1 = E4, khe 1 = F4, dòng 2 = G4, khe 2 = A4, dòng 3 = B4, khe 3 = C5, dòng 4 = D5, khe 4 = E5, dòng 5 = F5; có dấu thăng/giáng thì ghi C#4, Bb4. "d" = số phách theo nốt đen: nốt tròn 4, trắng 2, trắng chấm dôi 3, đen 1, đen chấm dôi 1.5, móc đơn 0.5, móc kép 0.25; dấu lặng ghi "n":"R". Chỉ có tiết tấu (không cao độ) thì "n":"X". Nếu trang là lí thuyết (quãng, hợp âm, gam) thì chép các ví dụ nốt nhạc trên trang theo thứ tự.
-- QUY TẮC LỚP: chỉ ghi "lop" khi THẤY RÕ trên ảnh (tên sách như "Âm nhạc 9", "Toán 8 tập 1", đầu trang, chân trang, mã bài) hoặc khi kiến thức chỉ có ở đúng một lớp theo CT GDPT 2018 và em chắc chắn; nếu không chắc thì để null — TUYỆT ĐỐI KHÔNG đoán. Nếu giáo viên đã chọn lớp thì dùng đúng lớp đó.
+- QUY TẮC LỚP: "lop" CHỈ được ghi khi "can_cu_lop" là chữ THẬT SỰ nhìn thấy trên ảnh (tên sách, đầu trang, chân trang). Không thấy chữ nào ghi lớp thì "can_cu_lop": null và "lop": null — TUYỆT ĐỐI KHÔNG đoán lớp theo nội dung, không mặc định lớp 6.
 - "kich_ban_video" và "cau_hoi" luôn để null (một luồng khác tạo song song).`;
 // Luồng phụ chạy song song với luồng chính → kết quả chính hiện sớm, video + câu hỏi đến ngay sau
 const PROMPT_EXTRA = `Bạn là trợ lý dạy học THCS Việt Nam (CT GDPT 2018). Dựa vào trang SGK / văn bản học sinh gửi, trả về DUY NHẤT JSON:
@@ -1674,7 +1674,7 @@ async function analyze({ image, text, from }) {
         const m = await getModels(key);
         const img = image ? [{ inline_data: { mime_type: 'image/jpeg', data: image.split(',')[1] } }] : [];
         const grade = $('scan-grade')?.value || '';
-        const extra0 = (hint ? `\nGợi ý: nội dung thuộc môn "${hint}".` : '') + (grade ? `\nGiáo viên đã chọn: SGK LỚP ${grade} (ghi "lop": "${grade}").` : '') + (text ? `\n\nVĂN BẢN HỌC SINH NHẬP:\n${text}` : '');
+        const extra0 = (hint ? `\nGợi ý: nội dung thuộc môn "${hint}".` : '') + (grade ? `\nLớp đang học: ${grade} (nếu trên ảnh ghi rõ lớp khác thì theo ảnh).` : '') + (text ? `\n\nVĂN BẢN HỌC SINH NHẬP:\n${text}` : '');
         const parts = [{ text: PROMPT + extra0 }, ...img];
         // luồng phụ (video + câu hỏi) chạy SONG SONG, không chặn kết quả chính
         const extraP = gemini(key, m.text, [{ text: PROMPT_EXTRA + extra0 }, ...img], true, true).then(parseJSON).catch(() => null);
@@ -1684,7 +1684,8 @@ async function analyze({ image, text, from }) {
         try { [data, usedModel] = await race(once, m.text, m.fast, 15000); }
         catch (e) { if (e instanceof SyntaxError) data = parseJSON(await gemini(key, m.text, parts)); else throw e; }
         clearInterval(tick);
-        if (grade) data.lop = grade;
+        // lớp: chỉ tin khi AI chép được chữ ghi lớp trên ảnh; không có thì dùng lớp đang học, không có nữa thì để trống cho HS bấm chọn
+        { const ev = String(data.can_cu_lop || ''), m = ev.match(/(?:^|[^0-9])([6-9])(?![0-9])/); data.lop = m ? m[1] : (grade || null); data.lop_nguon = m ? 'anh' : grade ? 'chon' : ''; }
         const ms = Math.round(performance.now() - t0);
         setStatus(`✔ Đã phân tích xong sau ${(ms / 1000).toFixed(1)} giây. Video ngắn và câu hỏi ôn tập đang được thêm vào...`, 'ok');
         const logId = logScan({ mon: data.mon, chu_de: data.chu_de, source: image ? 'anh' : 'van_ban', model: usedModel, ms, ai_conf: data.do_tin_cay ?? '', chi_tiet: GTRACE.join(' | ') });
@@ -1747,6 +1748,7 @@ function renderResult(d, opt = {}) {
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-[11px] font-bold bg-indigo-600 text-white px-2.5 py-1 rounded-full">${esc(d.ten_mon || MON[d.mon] || 'Môn học')}<span class="grade-txt">${d.lop ? ' • Lớp ' + esc(d.lop) : ''}</span></span>
+          ${!d.lop ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 flex items-center gap-1">Ảnh không ghi lớp — em học lớp mấy? ${['6', '7', '8', '9'].map(g => `<button onclick="scanSetGrade('${g}')" class="px-2 rounded-full bg-white hover:bg-amber-200">${g}</button>`).join('')}</span>` : d.lop_nguon === 'anh' ? `<span class="text-[11px] text-emerald-700 font-bold" title="${esc(d.can_cu_lop || '')}">✔ lớp đọc từ trang sách</span>` : ''}
           <select onchange="scanSetGrade(this.value)" title="AI nhận sai lớp? Chọn lại" class="text-[11px] font-bold px-2 py-1 rounded-full border border-indigo-200 bg-indigo-50 text-indigo-800">${['', '6', '7', '8', '9'].map(g => `<option value="${g}" ${String(d.lop || '') === g ? 'selected' : ''}>${g ? 'Lớp ' + g : 'Sửa lớp…'}</option>`).join('')}</select>
           ${conf !== null ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${conf >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">Độ tin cậy AI: ${esc(conf)}%${conf < 80 ? ' — cần GV kiểm tra' : ''}</span>` : ''}
           ${MON[d.mon] ? `<button onclick="switchTab('${d.mon}')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200">Mở thẻ môn ${esc(MON[d.mon])} →</button>` : ''}
@@ -1781,6 +1783,8 @@ function addResultTabs(d) {
 window.scanSetGrade = function (g) {
     if (!current?.d) return; current.d.lop = g || null;
     document.querySelectorAll('#scan-result .grade-txt').forEach(e => e.textContent = g ? ' • Lớp ' + g : '');
+    document.querySelectorAll('#scan-result button[onclick^="scanSetGrade"]').forEach(b => b.parentElement.remove());
+    const sel = document.querySelector('#scan-result select[onchange^="scanSetGrade"]'); if (sel) sel.value = g || '';
     if (g) { const s = $('scan-grade'); if (s) { s.value = g; localStorage.setItem('eduhub_grade', g); } }
 };
 window.scanShow = function (k) {
@@ -2803,6 +2807,17 @@ window.mountScanner = function (tab) { _mount(tab); if (tab === 'research') rend
 window.EduResearch = { autoCheck, renderResearch, logScan, load };
 if (window.__eduhubTab) window.mountScanner(window.__eduhubTab); else renderLibList();
 
+// ---------- Tự nạp Thư viện của GV: tệp thu_vien.json đặt cạnh index.html (máy HS hoặc trên GitHub) ----------
+(async () => {
+    if (!/^https?:/.test(location.protocol)) return;
+    try {
+        const r = await fetch('thu_vien.json', { cache: 'no-store' }); if (!r.ok) return;
+        const arr = await r.json(); if (!Array.isArray(arr)) return;
+        const lib = load(LIB), ids = new Set(lib.map(x => x.id)), add = arr.filter(x => x && x.id && x.data && !ids.has(x.id));
+        if (add.length && save(LIB, lib.concat(add))) { renderLibList(); const t = document.createElement('div'); t.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow-lg'; t.textContent = `Đã nạp ${add.length} bài từ Thư viện của giáo viên — xem được ngay, không cần mạng AI.`; document.body.appendChild(t); setTimeout(() => t.remove(), 6000); }
+    } catch (e) { }
+})();
+
 // ------------------------------------------------------------------
 // 11. KẾT NỐI ĐIỆN THOẠI HỌC SINH ↔ MÀN HÌNH LỚP (QR + WebRTC/PeerJS, không cần máy chủ riêng)
 //   Máy tính GV: bấm "Kết nối điện thoại HS" → hiện mã QR trên máy chiếu.
@@ -2816,7 +2831,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.5-0812';
+const EDUHUB_BUILD = '7.7-0912';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -4589,6 +4604,64 @@ window.drawBoatCanvas = function (g, x, y, big, dir, o = {}) {
             }
         }
     });
+})();
+
+    </script>
+    <script>
+
+// ============ v7.7 — Hiệu ứng khi rê chuột / chọn thẻ môn học ============
+(function () {
+    const css = `
+    .cfx { position: relative; overflow: hidden; transform-style: preserve-3d; will-change: transform;
+           transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s, opacity .3s, filter .3s, border-color .3s !important; }
+    .cfx::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+           background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--cc, #6366f1) 26%, transparent), transparent 45%); }
+    .cfx::after { content: ''; position: absolute; top: 0; left: -75%; width: 50%; height: 100%; pointer-events: none;
+           background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); }
+    .cfx:hover::before, .cfx:focus-visible::before { opacity: 1; }
+    .cfx:hover::after { animation: cfx-shine .9s ease; }
+    .cfx:hover, .cfx:focus-visible { box-shadow: 0 22px 40px -12px color-mix(in srgb, var(--cc, #6366f1) 55%, transparent), 0 0 0 3px color-mix(in srgb, var(--cc, #6366f1) 35%, transparent) !important; z-index: 2; outline: none; }
+    .cfx .cfx-ic { transition: transform .45s cubic-bezier(.34,1.56,.64,1); }
+    .cfx:hover .cfx-ic, .cfx:focus-visible .cfx-ic { transform: translateZ(30px) scale(1.2) rotate(-8deg); }
+    .cfx h3 { transition: transform .35s, color .3s; }
+    .cfx:hover h3 { transform: translateZ(20px) translateX(4px); color: var(--cc); }
+    .cfx .cfx-go { transition: transform .3s, letter-spacing .3s; }
+    .cfx:hover .cfx-go { transform: translateX(6px); letter-spacing: .02em; }
+    .cfx-grid:hover > .cfx:not(:hover) { opacity: .62; filter: saturate(.6); transform: scale(.97); }
+    .cfx-ripple { position: absolute; border-radius: 50%; pointer-events: none; transform: scale(0); opacity: .45; background: var(--cc, #6366f1); animation: cfx-rip .6s ease-out forwards; }
+    .cfx-pick { animation: cfx-pick .45s ease; }
+    @keyframes cfx-shine { to { left: 130%; } }
+    @keyframes cfx-rip { to { transform: scale(1); opacity: 0; } }
+    @keyframes cfx-pick { 40% { transform: scale(.95); } 100% { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) { .cfx, .cfx * { animation: none !important; transition: none !important; } }`;
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+    function setup() {
+        const cards = [...document.querySelectorAll('.card-hover')].filter(c => !c.classList.contains('cfx'));
+        cards.forEach(c => {
+            c.classList.add('cfx'); c.parentElement && c.parentElement.classList.add('cfx-grid');
+            const ic = c.querySelector('.w-11, .w-12, .w-10'); if (ic) ic.classList.add('cfx-ic');
+            const go = c.querySelector('.border-t'); if (go) go.classList.add('cfx-go');
+            // màu riêng của từng môn: lấy từ màu chữ của ô biểu tượng
+            c.style.setProperty('--cc', ic ? getComputedStyle(ic).color : '#6366f1');
+            if (!c.hasAttribute('tabindex') && c.tagName !== 'A') { c.tabIndex = 0; c.setAttribute('role', 'button'); }
+            c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } });
+            const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+            c.addEventListener('pointermove', e => {
+                const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+                c.style.setProperty('--mx', x * 100 + '%'); c.style.setProperty('--my', y * 100 + '%');
+                if (fine) c.style.transform = `perspective(800px) rotateX(${(0.5 - y) * 10}deg) rotateY(${(x - 0.5) * 12}deg) translateY(-6px) scale(1.03)`;
+            });
+            c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+            c.addEventListener('pointerdown', e => {
+                const r = c.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, d = document.createElement('span');
+                d.className = 'cfx-ripple'; d.style.width = d.style.height = s + 'px'; d.style.left = (e.clientX - r.left - s / 2) + 'px'; d.style.top = (e.clientY - r.top - s / 2) + 'px';
+                c.appendChild(d); c.classList.remove('cfx-pick'); void c.offsetWidth; c.classList.add('cfx-pick'); setTimeout(() => d.remove(), 650);
+            });
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
+    setTimeout(setup, 800);   // thẻ được thêm muộn (nếu có)
 })();
 
     </script>
