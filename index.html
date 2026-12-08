@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduHub 3D & AI v7.3 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
+    <title>EduHub 3D & AI v7.5 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -36,7 +36,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg md:text-xl font-extrabold tracking-tight">EDUHUB 3D & AI</h1>
-                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v7.3 — 15 MÔN THCS • AI SOI SGK</span>
+                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v7.5 — 15 MÔN THCS • AI SOI SGK</span>
                     </div>
                     <p class="text-xs text-blue-100">Hệ sinh thái SGK Sống đa phương thức & Kho học liệu Google Drive Dự Án</p>
                 </div>
@@ -115,6 +115,10 @@
                             <label class="font-bold text-slate-600">Môn (không bắt buộc):</label>
                             <select id="scan-subject" class="p-2 rounded-lg border border-slate-300 text-xs">
                                 <option value="">AI tự nhận diện</option><option>Công nghệ</option><option>Toán học</option><option>Vật lí</option><option>Hóa học</option><option>Sinh học</option><option>Ngữ văn</option><option>Lịch sử</option><option>Địa lí</option><option>Tiếng Anh</option><option>GD Công dân</option><option>Tin học</option><option>GD Địa phương An Giang</option><option>Nghệ thuật</option><option>GD Thể chất</option><option>HĐ Trải nghiệm, Hướng nghiệp</option>
+                            </select>
+                            <label class="font-bold text-slate-600 ml-1">Lớp:</label>
+                            <select id="scan-grade" onchange="localStorage.setItem('eduhub_grade', this.value)" class="p-2 rounded-lg border border-slate-300 text-xs">
+                                <option value="">AI tự nhận</option><option value="6">Lớp 6</option><option value="7">Lớp 7</option><option value="8">Lớp 8</option><option value="9">Lớp 9</option>
                             </select>
                         </div>
                         <div id="scan-cam-box" class="hidden bg-black rounded-2xl p-2 relative">
@@ -1556,7 +1560,7 @@ const PROMPT = `Bạn là trợ lý dạy học THCS Việt Nam (Chương trình
 
 {
  "mon": "một trong: congnghe|toan|vatly|hoahoc|sinhhoc|nguvan|lichsu|dialy|tienganh|gdcd|tinhoc|gddp|nghethuat|gdtc|hdtn",
- "ten_mon": "Tên môn", "lop": "6|7|8|9 hoặc null", "chu_de": "Tên bài/chủ đề", "do_tin_cay": 0-100,
+ "ten_mon": "Tên môn", "lop": "6|7|8|9 hoặc null — xem QUY TẮC LỚP", "chu_de": "Tên bài/chủ đề", "do_tin_cay": 0-100,
  "tom_tat": ["3 ý cốt lõi"],
  "kien_thuc_can_biet": ["kiến thức nền cần nắm trước khi học/giải"],
  "vat_the_3d": null hoặc {"ten":"", "mo_ta":"", "bo_phan":[{"ten":"", "chuc_nang":"", "hinh":"box|cylinder|sphere|cone|torus|rod", "kich_thuoc":[...], "vi_tri":[x,y,z], "xoay":[độ x,độ y,độ z], "mau":"#rrggbb", "tu":[x,y,z], "den":[x,y,z]}]},
@@ -1569,6 +1573,7 @@ const PROMPT = `Bạn là trợ lý dạy học THCS Việt Nam (Chương trình
  "nguyen_ly": null hoặc {"ten":"Nguyên lý hoạt động của ...", "tom_tat":"1 câu", "buoc":[{"bo_phan":"tên đúng như trong vat_the_3d", "mo_ta":"bộ phận này làm gì, tác động tới bộ phận nào"}]},
  "ban_do": null hoặc {"ten":"", "dia_hinh":[{"loai":"nui|cao_nguyen|dong_bang|song|bien|ho|rung|thanh_pho","x":0-100,"y":0-100,"w":0-100,"h":0-100,"cao":0-10,"nhan":""}], "chu_thich":["đặc điểm chính"]},
  "tran_danh": null hoặc {"ten":"", "thoi_gian":"", "dia_hinh":[{"loai":"bien|song|nui|thanh|rung|coc","x":0-100,"y":0-100,"w":0-100,"h":0-100,"nhan":""}], "giai_doan":[{"tieu_de":"", "mo_ta":"", "don_vi":[{"id":"t1","phe":"ta|dich","nhan":"","x":0-100,"y":0-100}], "mui_ten":[{"phe":"ta|dich","tu":[x,y],"den":[x,y]}]}], "y_nghia":""},
+ "ban_nhac": null hoặc {"ten":"tên bài đọc nhạc / bài hát", "nhip":"2/4|3/4|4/4", "toc_do":"Vừa phải|Chậm|Nhanh", "not":[{"n":"C4", "d":1}], "ghi_chu":""},
  "tu_vung": null hoặc [{"tu":"", "phien_am":"/IPA/", "tu_loai":"", "nghia":"", "vi_du":""}],
  "quy_trinh": null hoặc {"ten":"Tên quy trình", "buoc":[{"ten":"Tên bước", "mo_ta":"làm gì, làm thế nào", "dung_cu":"dụng cụ / nguyên liệu", "an_toan":"lưu ý an toàn – vệ sinh"}]},
  "kich_ban_video": {"tieu_de":"", "canh":[{"bieu_tuong":"1 emoji", "loi_dan":"1–2 câu đọc lời", "mo_ta_hinh":"mô tả hình ảnh cảnh quay"}]},
@@ -1584,6 +1589,8 @@ QUY TẮC THEO MÔN:
 - Lịch sử: nếu là trận đánh/cuộc khởi nghĩa: điền "tran_danh" 3–5 giai đoạn, mỗi đơn vị có "id" cố định qua các giai đoạn để mô phỏng chuyển động; tọa độ 0–100 trên sa bàn (x trái→phải, y trên→dưới). Nếu là hiện vật: điền "vat_the_3d".
 - QUY TRÌNH: nếu trang sách trình bày các bước thực hiện (Công nghệ: gia công cơ khí, lắp đặt mạng điện, chế biến/bảo quản thực phẩm, trồng trọt, chăn nuôi, cắt may; KHTN: các bước thí nghiệm; Tin học: thuật toán) thì điền "quy_trinh" 4–8 bước theo đúng thứ tự trong SGK.
 - Tiếng Anh: điền "tu_vung" (5–10 từ trong ảnh) với phiên âm IPA; nếu có đoạn văn/hội thoại thì chép vào "van_ban_goc".
+- ÂM NHẠC: nếu ảnh có bản nhạc (bài đọc nhạc, gam, bài hát có khuông nhạc) thì điền "ban_nhac": chép LẦN LƯỢT TỪNG NỐT của bản nhạc đầu tiên trên trang (tối đa 64 nốt), đọc đúng vị trí trên khuông khóa Son: dòng kẻ phụ dưới = C4, khe dưới dòng 1 = D4, dòng 1 = E4, khe 1 = F4, dòng 2 = G4, khe 2 = A4, dòng 3 = B4, khe 3 = C5, dòng 4 = D5, khe 4 = E5, dòng 5 = F5; có dấu thăng/giáng thì ghi C#4, Bb4. "d" = số phách theo nốt đen: nốt tròn 4, trắng 2, trắng chấm dôi 3, đen 1, đen chấm dôi 1.5, móc đơn 0.5, móc kép 0.25; dấu lặng ghi "n":"R". Chỉ có tiết tấu (không cao độ) thì "n":"X". Nếu trang là lí thuyết (quãng, hợp âm, gam) thì chép các ví dụ nốt nhạc trên trang theo thứ tự.
+- QUY TẮC LỚP: chỉ ghi "lop" khi THẤY RÕ trên ảnh (tên sách như "Âm nhạc 9", "Toán 8 tập 1", đầu trang, chân trang, mã bài) hoặc khi kiến thức chỉ có ở đúng một lớp theo CT GDPT 2018 và em chắc chắn; nếu không chắc thì để null — TUYỆT ĐỐI KHÔNG đoán. Nếu giáo viên đã chọn lớp thì dùng đúng lớp đó.
 - "kich_ban_video" và "cau_hoi" luôn để null (một luồng khác tạo song song).`;
 // Luồng phụ chạy song song với luồng chính → kết quả chính hiện sớm, video + câu hỏi đến ngay sau
 const PROMPT_EXTRA = `Bạn là trợ lý dạy học THCS Việt Nam (CT GDPT 2018). Dựa vào trang SGK / văn bản học sinh gửi, trả về DUY NHẤT JSON:
@@ -1666,7 +1673,8 @@ async function analyze({ image, text, from }) {
         remoteReply(from, { type: 'status', msg: 'Màn hình lớp đã nhận ảnh, AI đang phân tích...' });
         const m = await getModels(key);
         const img = image ? [{ inline_data: { mime_type: 'image/jpeg', data: image.split(',')[1] } }] : [];
-        const extra0 = (hint ? `\nGợi ý: nội dung thuộc môn "${hint}".` : '') + (text ? `\n\nVĂN BẢN HỌC SINH NHẬP:\n${text}` : '');
+        const grade = $('scan-grade')?.value || '';
+        const extra0 = (hint ? `\nGợi ý: nội dung thuộc môn "${hint}".` : '') + (grade ? `\nGiáo viên đã chọn: SGK LỚP ${grade} (ghi "lop": "${grade}").` : '') + (text ? `\n\nVĂN BẢN HỌC SINH NHẬP:\n${text}` : '');
         const parts = [{ text: PROMPT + extra0 }, ...img];
         // luồng phụ (video + câu hỏi) chạy SONG SONG, không chặn kết quả chính
         const extraP = gemini(key, m.text, [{ text: PROMPT_EXTRA + extra0 }, ...img], true, true).then(parseJSON).catch(() => null);
@@ -1676,6 +1684,7 @@ async function analyze({ image, text, from }) {
         try { [data, usedModel] = await race(once, m.text, m.fast, 15000); }
         catch (e) { if (e instanceof SyntaxError) data = parseJSON(await gemini(key, m.text, parts)); else throw e; }
         clearInterval(tick);
+        if (grade) data.lop = grade;
         const ms = Math.round(performance.now() - t0);
         setStatus(`✔ Đã phân tích xong sau ${(ms / 1000).toFixed(1)} giây. Video ngắn và câu hỏi ôn tập đang được thêm vào...`, 'ok');
         const logId = logScan({ mon: data.mon, chu_de: data.chu_de, source: image ? 'anh' : 'van_ban', model: usedModel, ms, ai_conf: data.do_tin_cay ?? '', chi_tiet: GTRACE.join(' | ') });
@@ -1713,6 +1722,7 @@ function renderResult(d, opt = {}) {
     if (d.vat_the_3d?.bo_phan?.length) tabs.push(['obj', 'fa-cube', 'Mô hình 3D & bóc tách'], ['proj', 'fa-vector-square', '3 hình chiếu'], ['cut', 'fa-scissors', 'Mặt cắt']);
     if (d.nguyen_ly?.buoc?.length) tabs.push(['principle', 'fa-gears', 'Nguyên lý hoạt động']);
     if (d.ban_do?.dia_hinh?.length) tabs.push(['map', 'fa-mountain-sun', 'Sa bàn địa hình 3D']);
+    if (d.ban_nhac?.not?.length) tabs.push(['music', 'fa-music', 'Nghe & đọc nhạc']);
     if (d.van_ban_goc) tabs.push(['read', 'fa-book-open-reader', d.mon === 'tienganh' ? 'Đọc đoạn văn' : 'Đọc diễn cảm']);
     if (d.dung_hinh?.diem?.length) tabs.push(['geo', 'fa-shapes', 'Dựng hình']);
     if (d.quy_trinh?.buoc?.length) tabs.push(['proc', 'fa-list-ol', 'Quy trình công nghệ']);
@@ -1731,12 +1741,13 @@ function renderResult(d, opt = {}) {
     $('scan-result').innerHTML = `
       <div class="rounded-2xl p-4 mb-3 bg-gradient-to-r ${S.bg} text-white shadow flex items-center gap-4">
         <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl shrink-0"><i class="fa-solid ${S.ic}"></i></div>
-        <div class="min-w-0"><div class="text-[11px] font-bold uppercase tracking-wider opacity-90">Phòng học ${esc(MON[d.mon] || d.ten_mon || 'môn học')}${d.lop ? ' • Lớp ' + esc(d.lop) : ''}</div>
+        <div class="min-w-0"><div class="text-[11px] font-bold uppercase tracking-wider opacity-90">Phòng học ${esc(MON[d.mon] || d.ten_mon || 'môn học')}<span class="grade-txt">${d.lop ? ' • Lớp ' + esc(d.lop) : ''}</span></div>
           <div class="font-extrabold text-lg leading-tight truncate">${esc(d.chu_de || '')}</div>
           <div class="text-xs opacity-90 mt-0.5">Đầu ra của môn: ${S.ra}</div></div></div>
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-[11px] font-bold bg-indigo-600 text-white px-2.5 py-1 rounded-full">${esc(d.ten_mon || MON[d.mon] || 'Môn học')}${d.lop ? ' • Lớp ' + esc(d.lop) : ''}</span>
+          <span class="text-[11px] font-bold bg-indigo-600 text-white px-2.5 py-1 rounded-full">${esc(d.ten_mon || MON[d.mon] || 'Môn học')}<span class="grade-txt">${d.lop ? ' • Lớp ' + esc(d.lop) : ''}</span></span>
+          <select onchange="scanSetGrade(this.value)" title="AI nhận sai lớp? Chọn lại" class="text-[11px] font-bold px-2 py-1 rounded-full border border-indigo-200 bg-indigo-50 text-indigo-800">${['', '6', '7', '8', '9'].map(g => `<option value="${g}" ${String(d.lop || '') === g ? 'selected' : ''}>${g ? 'Lớp ' + g : 'Sửa lớp…'}</option>`).join('')}</select>
           ${conf !== null ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${conf >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">Độ tin cậy AI: ${esc(conf)}%${conf < 80 ? ' — cần GV kiểm tra' : ''}</span>` : ''}
           ${MON[d.mon] ? `<button onclick="switchTab('${d.mon}')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200">Mở thẻ môn ${esc(MON[d.mon])} →</button>` : ''}
         </div>
@@ -1767,6 +1778,11 @@ function addResultTabs(d) {
     add.forEach(([k, ic, lb]) => bar.insertAdjacentHTML('beforeend', `<button data-tab="${k}" onclick="scanShow('${k}')" class="scan-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 ring-2 ring-amber-300"><i class="fa-solid ${ic} mr-1"></i>${lb} <span class="text-amber-600">mới</span></button>`));
     if (empty && add.length) window.scanShow(add[0][0]);
 }
+window.scanSetGrade = function (g) {
+    if (!current?.d) return; current.d.lop = g || null;
+    document.querySelectorAll('#scan-result .grade-txt').forEach(e => e.textContent = g ? ' • Lớp ' + g : '');
+    if (g) { const s = $('scan-grade'); if (s) { s.value = g; localStorage.setItem('eduhub_grade', g); } }
+};
 window.scanShow = function (k) {
     disposeAll();
     document.querySelectorAll('.scan-tab').forEach(b => b.className = 'scan-tab px-3 py-2 rounded-xl text-xs font-bold ' + (b.dataset.tab === k ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-700'));
@@ -1775,7 +1791,7 @@ window.scanShow = function (k) {
        geo: () => panelGeometry(P, d.dung_hinh), proc: () => panelProcess(P, d.quy_trinh), solve: () => panelSolve(P, d.huong_giai), lit: () => panelLit(P, d.van_hoc),
        person: () => panelPerson(P, d.nhan_vat || d.van_hoc?.tac_gia), battle: () => panelBattle(P, d.tran_danh),
        vocab: () => panelVocab(P, d.tu_vung), video: () => panelVideo(P, d.kich_ban_video, current.opt), quiz: () => panelQuiz(P, d.cau_hoi),
-       principle: () => panelPrinciple(P, d), map: () => panelMap3D(P, d.ban_do), read: () => panelRead(P, d), life: () => panelLife(P, d) })[k]();
+       principle: () => panelPrinciple(P, d), map: () => panelMap3D(P, d.ban_do), read: () => panelRead(P, d), life: () => panelLife(P, d), music: () => panelMusic(P, d.ban_nhac) })[k]();
     mathify(P);
 };
 function mathify(el) {
@@ -2324,7 +2340,7 @@ const SUBJ = {
     gdcd: { bg: 'from-purple-700 to-fuchsia-600', ic: 'fa-scale-balanced', ra: 'ý chính • tình huống • video', order: ['lit', 'proc', 'video', 'quiz'] },
     tinhoc: { bg: 'from-slate-800 to-blue-700', ic: 'fa-laptop-code', ra: 'thuật toán / các bước thực hiện • định hướng giải', order: ['proc', 'solve', 'video', 'quiz'] },
     gddp: { bg: 'from-teal-700 to-green-600', ic: 'fa-map-location-dot', ra: 'sa bàn địa phương 3D • hiện vật • nhân vật An Giang', order: ['map', 'obj', 'person', 'life', 'battle', 'video', 'quiz'] },
-    nghethuat: { bg: 'from-fuchsia-700 to-pink-600', ic: 'fa-palette', ra: 'tác giả & tác phẩm • video • hình khối 3D', order: ['person', 'life', 'read', 'obj', 'video', 'quiz'] },
+    nghethuat: { bg: 'from-fuchsia-700 to-pink-600', ic: 'fa-music', ra: 'nghe & đọc bản nhạc trên trang • nhạc sĩ, họa sĩ & tác phẩm • video • hình khối 3D', order: ['music', 'solve', 'person', 'life', 'read', 'obj', 'video', 'quiz'] },
     gdtc: { bg: 'from-orange-600 to-red-600', ic: 'fa-person-running', ra: 'các bước động tác • lưu ý an toàn', order: ['proc', 'video', 'quiz'] },
     hdtn: { bg: 'from-cyan-700 to-sky-600', ic: 'fa-people-group', ra: 'các bước hoạt động • định hướng nghề', order: ['proc', 'person', 'video', 'quiz'] },
     _: { bg: 'from-indigo-700 to-purple-700', ic: 'fa-book-open', ra: 'nội dung theo trang sách', order: [] }
@@ -2449,6 +2465,110 @@ function panelLife(P, d) {
             ...(p.dieu_thu_vi ? [{ bieu_tuong: '💡', loi_dan: 'Điều thú vị: ' + p.dieu_thu_vi, mo_ta_hinh: p.dieu_thu_vi }] : [])]
     };
     panelVideo(P, kb, current.opt);
+}
+
+// ---------- ÂM NHẠC: dựng lại bản nhạc AI chép từ trang SGK → nghe, đọc tên nốt, gõ phách ----------
+setTimeout(() => { const s = $('scan-grade'); if (s) s.value = localStorage.getItem('eduhub_grade') || ''; }, 0);
+const SOLF = { C: 'Đô', D: 'Rê', E: 'Mi', F: 'Pha', G: 'Son', A: 'La', B: 'Si' }, LET = 'CDEFGAB', SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function parseNote(n) {
+    const m = /^([A-Ga-g])([#b♯♭]?)(\d)$/.exec(String(n || '').trim()); if (!m) return null;
+    const L = m[1].toUpperCase(), acc = m[2] === '#' || m[2] === '♯' ? 1 : m[2] ? -1 : 0, oct = +m[3];
+    return { L, acc, oct, step: LET.indexOf(L) + oct * 7, freq: 440 * Math.pow(2, ((oct + 1) * 12 + SEMI[L] + acc - 69) / 12), name: SOLF[L] + (acc > 0 ? ' thăng' : acc < 0 ? ' giáng' : '') };
+}
+let MAC = null;
+function macTone(f, start, dur, vol = 0.22, type = 'triangle') {
+    const o = MAC.createOscillator(), o2 = MAC.createOscillator(), g = MAC.createGain();
+    o.type = type; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2;
+    g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol, start + 0.015); g.gain.exponentialRampToValueAtTime(vol * 0.5, start + Math.min(0.25, dur * 0.5)); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g); o2.connect(g); g.connect(MAC.destination); o.start(start); o2.start(start); o.stop(start + dur + 0.05); o2.stop(start + dur + 0.05);
+    return [o, o2];
+}
+function panelMusic(P, bn) {
+    const [nu, de] = String(bn.nhip || '2/4').split('/').map(Number), barBeats = (nu || 2) * 4 / (de || 4);
+    const notes = []; let pos = 0;
+    for (const x of bn.not || []) { const d = Math.max(0.25, Math.min(4, +x.d || 1)); const kind = String(x.n).toUpperCase() === 'R' ? 'R' : String(x.n).toUpperCase() === 'X' ? 'X' : 'N'; const p = kind === 'N' ? parseNote(x.n) : null; if (kind === 'N' && !p) continue; notes.push({ kind, p, d, at: pos }); pos += d; }
+    const total = pos, perRow = barBeats * (barBeats <= 2 ? 4 : 3), rows = Math.max(1, Math.ceil(total / perRow - 1e-9));
+    const bpm0 = /chậm/i.test(bn.toc_do || '') ? 66 : /nhanh/i.test(bn.toc_do || '') ? 116 : 88;
+    P.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 rounded-2xl p-2" style="background:#1e1b4b"><canvas id="mu-cv" class="w-full rounded-xl cursor-pointer"></canvas></div>
+      <div class="space-y-3">
+        <div class="p-4 rounded-xl bg-fuchsia-50 border border-fuchsia-200"><div class="font-extrabold text-fuchsia-900">${esc(bn.ten || 'Bản nhạc trên trang')}</div>
+          <div class="text-xs text-slate-600 mt-1">Nhịp <b>${esc(bn.nhip || '2/4')}</b> • ${esc(bn.toc_do || 'Vừa phải')} • ${notes.length} nốt</div>
+          <div id="mu-now" class="mt-3 text-center text-4xl font-black text-fuchsia-700 h-12">♪</div></div>
+        <div class="flex gap-2"><button id="mu-play" class="flex-1 px-3 py-3 rounded-xl bg-fuchsia-600 text-white font-extrabold"><i class="fa-solid fa-play mr-1"></i> Nghe giai điệu</button><button id="mu-stop" class="px-3 py-3 rounded-xl bg-slate-100 font-bold text-sm">■</button></div>
+        <label class="block text-xs font-bold text-slate-600">Tốc độ: <span id="mu-bpmv">${bpm0}</span> phách/phút<input id="mu-bpm" type="range" min="50" max="140" value="${bpm0}" class="w-full"></label>
+        <div class="flex flex-wrap gap-3 text-xs font-bold text-slate-700">
+          <label><input id="mu-met" type="checkbox" checked> Gõ phách</label><label><input id="mu-names" type="checkbox" checked> Hiện tên nốt</label><label><input id="mu-loop" type="checkbox"> Lặp lại</label><label><input id="mu-mel" type="checkbox" checked> Tiếng đàn</label></div>
+        <div class="text-[11px] text-slate-500">Bấm vào một nốt trên khuông để nghe riêng nốt đó và phát từ chỗ đó. Tắt <b>Tiếng đàn</b>, chỉ để <b>Gõ phách</b> để HS tự đọc nhạc theo nhịp.</div>
+        <div class="text-[11px] p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800"><b>Lưu ý:</b> AI chép nốt từ ảnh — GV đối chiếu với SGK trước khi cho HS hát theo.${bn.ghi_chu ? ' ' + esc(bn.ghi_chu) : ''}</div></div></div>`;
+    const cv = $('mu-cv'), W = 1200, RH = 170, TOP = 30, KB = 150, H = TOP + rows * RH + KB + 20; cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    const X0 = 120, X1 = W - 30, unit = (X1 - X0) / perRow, HS = 9;     // HS: nửa khoảng cách dòng kẻ
+    const rowOf = at => Math.min(rows - 1, Math.floor(at / perRow + 1e-9)), nx = n => X0 + (n.at - rowOf(n.at) * perRow) * unit + Math.min(unit * n.d, 60) / 2 + 6;
+    const lineY = (r, i) => TOP + 50 + r * RH + (4 - i) * 2 * HS;   // dòng i = 0 (dưới) … 4 (trên)
+    const ny = (r, step) => lineY(r, 0) - (step - 30) * HS;          // E4 (step 30) nằm trên dòng 1
+    let cur = -1, playing = false, nodes = [], t0 = 0, startBeat = 0, raf = 0, spb = 60 / bpm0;
+    const opt = id => $(id).checked;
+    function draw() {
+        g.fillStyle = '#1e1b4b'; g.fillRect(0, 0, W, H);
+        for (let r = 0; r < rows; r++) {
+            g.strokeStyle = '#e2e8f0'; g.lineWidth = 2; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(30, lineY(r, i)); g.lineTo(X1, lineY(r, i)); g.stroke(); }
+            g.font = '104px "Segoe UI Symbol", "Noto Music", serif'; g.fillStyle = '#fde68a'; g.fillText('𝄞', 34, lineY(r, 0) + 22);
+            if (r === 0) { g.font = 'bold 30px Georgia, serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(String(nu || 2), 100, lineY(0, 2) - 4); g.fillText(String(de || 4), 100, lineY(0, 0) - 4); g.textAlign = 'left'; }
+            for (let b = barBeats; b <= perRow + 1e-9; b += barBeats) { const at = r * perRow + b; if (at > total + 1e-9) break; const x = X0 + b * unit; g.strokeStyle = '#e2e8f0'; g.lineWidth = at >= total - 1e-9 ? 5 : 2; g.beginPath(); g.moveTo(x, lineY(r, 4)); g.lineTo(x, lineY(r, 0)); g.stroke(); }
+        }
+        notes.forEach((n, i) => {
+            const r = rowOf(n.at), x = nx(n), on = i === cur, col = on ? '#facc15' : '#f0abfc';
+            if (n.kind === 'R') { g.font = '44px "Segoe UI Symbol", serif'; g.fillStyle = col; g.textAlign = 'center'; g.fillText(n.d >= 2 ? '▬' : n.d >= 1 ? '𝄽' : '𝄾', x, lineY(r, 2) + 14); g.textAlign = 'left'; return; }
+            const step = n.kind === 'X' ? 34 : n.p.step, y = ny(r, step);
+            if (on) { g.fillStyle = 'rgba(250,204,21,.18)'; g.fillRect(x - 22, lineY(r, 4) - 40, 44, 8 * HS + 80); }
+            g.strokeStyle = '#e2e8f0'; g.lineWidth = 2;
+            for (let s = 28; s >= step; s -= 2) { const ly = ny(r, s); g.beginPath(); g.moveTo(x - 20, ly); g.lineTo(x + 20, ly); g.stroke(); }
+            for (let s = 40; s <= step; s += 2) { const ly = ny(r, s); g.beginPath(); g.moveTo(x - 20, ly); g.lineTo(x + 20, ly); g.stroke(); }
+            g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 3;
+            if (n.kind === 'X') { g.lineWidth = 4; g.beginPath(); g.moveTo(x - 9, y - 8); g.lineTo(x + 9, y + 8); g.moveTo(x + 9, y - 8); g.lineTo(x - 9, y + 8); g.stroke(); g.lineWidth = 3; }
+            else { g.save(); g.translate(x, y); g.rotate(-0.35); g.beginPath(); g.ellipse(0, 0, 12, 8.5, 0, 0, 7); if (n.d >= 2) { g.lineWidth = 4; g.stroke(); } else g.fill(); g.restore(); g.lineWidth = 3; }
+            if (n.p?.acc) { g.font = 'bold 26px "Segoe UI Symbol", serif'; g.fillText(n.p.acc > 0 ? '♯' : '♭', x - 34, y + 9); }
+            if (n.d < 4) { const up = step < 34, sx = up ? x + 11 : x - 11, ey = up ? y - 62 : y + 62; g.beginPath(); g.moveTo(sx, y); g.lineTo(sx, ey); g.stroke();
+                const flags = n.d < 0.4 ? 2 : n.d < 0.9 ? 1 : 0; for (let f = 0; f < flags; f++) { const fy = ey + (up ? f * 12 : -f * 12); g.beginPath(); g.moveTo(sx, fy); g.quadraticCurveTo(sx + 16, fy + (up ? 16 : -16), sx + 10, fy + (up ? 34 : -34)); g.stroke(); } }
+            if ([3, 1.5, 0.75].includes(n.d)) { g.beginPath(); g.arc(x + 20, y - (step % 2 === 0 ? 5 : 0), 3.5, 0, 7); g.fill(); }
+            if (opt('mu-names') && n.p) { g.font = 'bold 17px "Be Vietnam Pro", Arial'; g.fillStyle = on ? '#fde047' : '#e9d5ff'; g.textAlign = 'center'; g.fillText(SOLF[n.p.L], x, lineY(r, 0) + 62); g.textAlign = 'left'; }
+        });
+        // phím đàn C4 → C6
+        const ky = TOP + rows * RH + 10, kw = (W - 60) / 15, curP = notes[cur]?.p;
+        for (let i = 0; i < 15; i++) { const L = LET[i % 7], oct = 4 + Math.floor(i / 7), lit = curP && !curP.acc && curP.L === L && curP.oct === oct;
+            g.fillStyle = lit ? '#facc15' : '#f8fafc'; g.fillRect(30 + i * kw + 1, ky, kw - 2, KB - 10); g.fillStyle = '#0f172a'; g.font = 'bold 15px "Be Vietnam Pro", Arial'; g.textAlign = 'center'; g.fillText(SOLF[L], 30 + i * kw + kw / 2, ky + KB - 22); g.textAlign = 'left'; }
+        for (let i = 0; i < 14; i++) { if ([2, 6].includes(i % 7)) continue; const L = LET[i % 7], oct = 4 + Math.floor(i / 7), lit = curP && curP.acc && ((curP.acc > 0 && curP.L === L) || (curP.acc < 0 && curP.L === LET[(i + 1) % 7])) && curP.oct === oct; g.fillStyle = lit ? '#facc15' : '#0f172a'; g.fillRect(30 + (i + 1) * kw - kw * 0.3, ky, kw * 0.6, (KB - 10) * 0.6); }
+    }
+    function stop(keep) { nodes.forEach(o => { try { o.stop(); } catch (e) { } }); nodes = []; playing = false; cancelAnimationFrame(raf); $('mu-play') && ($('mu-play').innerHTML = '<i class="fa-solid fa-play mr-1"></i> Nghe giai điệu'); if (!keep) { cur = -1; startBeat = 0; draw(); } }
+    function play(fromBeat = 0) {
+        MAC = MAC || new (window.AudioContext || window.webkitAudioContext)(); MAC.resume?.();
+        stop(true); spb = 60 / +$('mu-bpm').value; startBeat = fromBeat; t0 = MAC.currentTime + 0.12; playing = true;
+        $('mu-play').innerHTML = '<i class="fa-solid fa-pause mr-1"></i> Tạm dừng';
+        notes.forEach(n => { if (n.at + 1e-9 < fromBeat) return; const st = t0 + (n.at - fromBeat) * spb, du = n.d * spb * 0.92;
+            if (n.kind === 'N' && opt('mu-mel')) nodes.push(...macTone(n.p.freq, st, du));
+            if (n.kind === 'X' && opt('mu-mel')) nodes.push(...macTone(784, st, 0.08, 0.3, 'square')); });
+        if (opt('mu-met')) for (let b = Math.ceil(fromBeat - 1e-9); b < total; b++) nodes.push(...macTone(b % barBeats === 0 ? 1568 : 1175, t0 + (b - fromBeat) * spb, 0.05, b % barBeats === 0 ? 0.16 : 0.09, 'sine'));
+        const tick = () => {
+            if (!playing) return; const beat = fromBeat + (MAC.currentTime - t0) / spb;
+            const i = notes.findIndex(n => beat >= n.at && beat < n.at + n.d);
+            if (i !== cur) { cur = i; const n = notes[i]; $('mu-now').textContent = !n ? '♪' : n.kind === 'R' ? 'lặng' : n.kind === 'X' ? 'tắc' : `${n.p.name}`; draw(); }
+            if (beat >= total + 0.3) { if (opt('mu-loop')) return play(0); stop(); $('mu-now').textContent = '♪'; return; }
+            raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+    }
+    $('mu-play').onclick = () => { if (playing) { const b = startBeat + (MAC.currentTime - t0) / spb; stop(true); startBeat = b; } else play(cur >= 0 ? notes[cur].at : startBeat >= total ? 0 : startBeat); };
+    $('mu-stop').onclick = () => { stop(); $('mu-now').textContent = '♪'; };
+    $('mu-bpm').oninput = e => { $('mu-bpmv').textContent = e.target.value; if (playing) play(startBeat + (MAC.currentTime - t0) / spb); };
+    ['mu-names'].forEach(id => $(id).onchange = draw);
+    cv.onclick = e => {
+        const rc = cv.getBoundingClientRect(), x = (e.clientX - rc.left) * W / rc.width, y = (e.clientY - rc.top) * H / rc.height;
+        let best = -1, bd = 1e9; notes.forEach((n, i) => { const r = rowOf(n.at), d = Math.abs(nx(n) - x) + (y < lineY(r, 4) - 60 || y > lineY(r, 0) + 70 ? 1e6 : 0); if (d < bd) { bd = d; best = i; } });
+        if (best < 0 || bd > 40) return; const n = notes[best]; stop(true); cur = best; startBeat = n.at; draw();
+        $('mu-now').textContent = n.p ? n.p.name : n.kind === 'R' ? 'lặng' : 'tắc';
+        if (n.p) { MAC = MAC || new (window.AudioContext || window.webkitAudioContext)(); MAC.resume?.(); macTone(n.p.freq, MAC.currentTime + 0.02, 0.7); }
+    };
+    draw(); cleanup.push(() => stop(true));
 }
 
 // ------------------------------------------------------------------
@@ -2696,7 +2816,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.3-0812';
+const EDUHUB_BUILD = '7.5-0812';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -3750,15 +3870,15 @@ window.drawBoatCanvas = function (g, x, y, big, dir, o = {}) {
 
     // ---------- khung dùng chung ----------
     function Stage(view, cfg) {
-        const host = document.getElementById('view-' + view); if (!host || host.querySelector('.stage-card')) return;
-        const card = document.createElement('div'); card.className = 'stage-card bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3';
+        const host = document.getElementById('view-' + view), sid = cfg.id || view; if (!host || host.querySelector(`.stage-card[data-sid="${sid}"]`)) return;
+        const card = document.createElement('div'); card.className = 'stage-card bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3'; card.dataset.sid = sid;
         card.innerHTML = `<div class="flex flex-wrap items-center gap-2"><h3 class="font-extrabold text-slate-900 text-lg mr-auto"><i class="fa-solid ${cfg.icon} mr-1" style="color:${cfg.color}"></i> ${cfg.title}</h3>
             ${cfg.phases.map((p, i) => `<button data-i="${i}" class="st-ph px-3 py-1.5 rounded-lg text-xs font-bold">${i + 1}. ${p.t}</button>`).join('')}
             <button class="st-play px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:${cfg.color}">▶ Chạy cả bài (có lời kể)</button></div>
           ${cfg.controls || ''}
           <div class="rounded-2xl p-2" style="background:#0b1324"><canvas class="w-full rounded-xl"></canvas></div>
           <p class="st-desc text-sm text-slate-700"></p>`;
-        const first = host.firstElementChild; first && first.nextSibling ? host.insertBefore(card, first.nextSibling) : host.appendChild(card);
+        const prev = [...host.querySelectorAll('.stage-card')].pop(), first = prev || host.firstElementChild; first && first.nextSibling ? host.insertBefore(card, first.nextSibling) : host.appendChild(card);
         const cv = card.querySelector('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
         const st = { ph: 0, from: 0, t0: performance.now(), card, auto: null };
         const go = i => {
@@ -3770,6 +3890,7 @@ window.drawBoatCanvas = function (g, x, y, big, dir, o = {}) {
         card.querySelector('.st-play').onclick = () => {
             clearTimeout(st.auto); let i = 0;
             const say = (txt, cb) => window.eduSay ? window.eduSay(txt, 'vi-VN', 1, cb) : (st.auto = setTimeout(cb, 7000));
+            cfg.onPlay && cfg.onPlay(st);
             const nx = () => { go(i); say(`${cfg.phases[i].t}. ${cfg.phases[i].d.replace(/<[^>]+>/g, '')}`, () => { i++; if (i < cfg.phases.length) st.auto = setTimeout(nx, 700); }); };
             nx();
         };
@@ -4039,6 +4160,433 @@ window.drawBoatCanvas = function (g, x, y, big, dir, o = {}) {
             [['Châu Đốc', 560, 210], ['Tân Châu', 870, 90], ['Châu Phú ★', 700, 330], ['Long Xuyên', 960, 470]].forEach(([n, x, y]) => { g.fillStyle = n.includes('★') ? '#f43f5e' : '#fbbf24'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); tag(g, n, x, y - 14, '#0f172a', n.includes('★') ? '#fecdd3' : '#fef3c7', 14); });
             if (ph === 3) { for (let i = 0; i < 8; i++) { const a = t + i * 0.8, x = 470 + Math.cos(a) * 60, y = 250 + Math.sin(a) * 30 - 40; g.fillStyle = '#ef4444'; g.beginPath(); g.ellipse(x, y, 7, 9, 0, 0, 7); g.fill(); g.fillStyle = '#fde047'; g.fillRect(x - 1, y + 8, 2, 6); } tag(g, 'Lễ hội Vía Bà Chúa Xứ Núi Sam 🏮', 640, 520, '#fff', 'rgba(185,28,28,.92)', 16); }
             tag(g, '★ Châu Phú: quê hương trường TH & THCS Cái Dầu', 1000, 40, '#9f1239', '#ffe4e6', 14);
+        }
+    });
+    window.EduStage = Stage; window.EduStageKit = { W, H, ease, lerp, clamp, rr, tag, arrow, cloud, sun };
+})();
+
+
+// ============ v7.4 — SA BÀN ĐỘNG CHO 6 MÔN CÒN LẠI: Tin học, GDCD, Âm nhạc, Mĩ thuật, GDTC, HĐTN ============
+(function () {
+    const Stage = window.EduStage, K = window.EduStageKit; if (!Stage || !K) return;
+    const { W, H, ease, lerp, clamp, rr, tag, arrow } = K;
+    const el = st => (performance.now() - st.t0) / 1000;
+    const font = (s, b = 'bold') => `${b} ${s}px "Be Vietnam Pro", Arial`;
+    function text(g, s, x, y, color = '#fff', size = 16, align = 'left', b = 'bold') { g.font = font(size, b); g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y); g.textAlign = 'left'; }
+    function bg(g, c1, c2) { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    function walk(pts, d) {   // điểm cách đầu đường gấp khúc một đoạn d
+        for (let i = 1; i < pts.length; i++) { const [x1, y1] = pts[i - 1], [x2, y2] = pts[i], L = Math.hypot(x2 - x1, y2 - y1); if (d <= L) return [lerp(x1, x2, d / L), lerp(y1, y2, d / L), false]; d -= L; }
+        return [...pts[pts.length - 1], true];
+    }
+
+    // ================= TIN HỌC: thuật toán sắp xếp nổi bọt & tìm kiếm nhị phân =================
+    const A0 = [7, 3, 9, 1, 6, 4, 8, 2], STEPS = [];
+    { const a = [...A0]; for (let p = 0; p < a.length - 1; p++) for (let j = 0; j < a.length - 1 - p; j++) { const sw = a[j] > a[j + 1]; STEPS.push({ arr: [...a], j, sw, pass: p }); if (sw) [a[j], a[j + 1]] = [a[j + 1], a[j]]; } STEPS.push({ arr: [...a], j: -1, sw: false, pass: a.length, done: true }); }
+    const SORTED = STEPS[STEPS.length - 1].arr, FIND = 8, BS = [];
+    { let lo = 0, hi = SORTED.length - 1; while (lo <= hi) { const mid = (lo + hi) >> 1; BS.push({ lo, hi, mid }); if (SORTED[mid] === FIND) break; if (SORTED[mid] < FIND) lo = mid + 1; else hi = mid - 1; } }
+    const CODE_SORT = ['for i ← 1 đến n − 1:', '   for j ← 0 đến n − 1 − i:', '      nếu a[j] > a[j+1]:', '         đổi chỗ a[j] và a[j+1]'];
+    const CODE_BS = ['lo ← 0 ;  hi ← n − 1', 'trong khi lo ≤ hi:', '   mid ← (lo + hi) div 2', '   nếu a[mid] = x: TÌM THẤY', '   nếu a[mid] < x: lo ← mid + 1', '   ngược lại: hi ← mid − 1'];
+    function codePanel(g, lines, hl, title) {
+        g.fillStyle = '#0f172a'; rr(g, 790, 60, 380, 300, 14); g.fill(); g.strokeStyle = '#334155'; g.lineWidth = 2; g.stroke();
+        text(g, title, 810, 92, '#93c5fd', 16);
+        lines.forEach((l, i) => { const y = 130 + i * 36; if (i === hl) { g.fillStyle = 'rgba(250,204,21,.22)'; g.fillRect(800, y - 24, 360, 34); } text(g, l, 812, y, i === hl ? '#fde047' : '#e2e8f0', 16, 'left', '600'); });
+    }
+    Stage('tinhoc', {
+        title: 'Mô phỏng thuật toán: Sắp xếp nổi bọt & Tìm kiếm nhị phân', icon: 'fa-code', color: '#2563eb',
+        phases: [
+            { t: 'Dãy số ban đầu', d: 'Bài toán: sắp xếp dãy <b>7, 3, 9, 1, 6, 4, 8, 2</b> theo thứ tự tăng dần. Mỗi cột là một phần tử, cột càng cao số càng lớn.' },
+            { t: 'Lượt 1: so sánh – đổi chỗ', d: 'Lần lượt so sánh hai phần tử <b>đứng cạnh nhau</b>; nếu số trước lớn hơn số sau thì <b>đổi chỗ</b>. Hết lượt 1, số lớn nhất "nổi" về cuối dãy.' },
+            { t: 'Các lượt còn lại', d: 'Lặp lại với phần chưa sắp xếp (các cột xanh lá đã đúng vị trí). Sau n − 1 lượt, dãy được sắp xếp tăng dần.' },
+            { t: 'Tìm kiếm nhị phân', d: `Trên dãy <b>đã sắp xếp</b>, tìm số <b>${FIND}</b>: xét phần tử ở giữa, so sánh rồi bỏ đi một nửa dãy. Mỗi bước loại bỏ một nửa nên tìm rất nhanh.` }
+        ],
+        draw(g, t, ph, k, st) {
+            bg(g, '#0b1324', '#1e293b');
+            const e = el(st), n = 8, X = i => 60 + i * 88, base = 470, bw = 66;
+            let s = STEPS[0], f = 0, idx = 0;
+            if (ph === 1 || ph === 2) {
+                const [lo, hi, dur] = ph === 1 ? [0, 7, 0.95] : [7, STEPS.length - 1, 0.38], pos = e / dur;
+                idx = Math.min(hi, lo + Math.floor(pos)); f = idx >= hi ? 0 : pos % 1; s = STEPS[idx];
+            } else if (ph === 3) { s = STEPS[STEPS.length - 1]; idx = STEPS.length - 1; }
+            const arr = s.arr, sortedFrom = s.done ? 0 : n - s.pass;
+            const bsi = ph === 3 ? Math.min(BS.length - 1, Math.floor(e / 1.8)) : -1, b = bsi >= 0 ? BS[bsi] : null, found = b && SORTED[b.mid] === FIND && e > bsi * 1.8 + 0.9;
+            for (let i = 0; i < n; i++) {
+                let x = X(i), y = 0, col = '#60a5fa';
+                if (i >= sortedFrom || ph === 3) col = '#4ade80';
+                if (s.j >= 0 && (i === s.j || i === s.j + 1) && ph !== 3) {
+                    col = s.sw && f > 0.45 ? '#f87171' : '#facc15';
+                    if (s.sw && f > 0.45) { const q = ease((f - 0.45) / 0.55); x = lerp(X(i), X(i === s.j ? s.j + 1 : s.j), q); y = -Math.sin(q * Math.PI) * 46 * (i === s.j ? 1 : -0.4); }
+                }
+                if (b) { col = i < b.lo || i > b.hi ? '#334155' : i === b.mid ? (found ? '#22c55e' : '#f59e0b') : '#60a5fa'; }
+                const h = arr[i] * 38;
+                const gr = g.createLinearGradient(0, base - h, 0, base); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(15,23,42,.6)');
+                g.fillStyle = gr; rr(g, x, base - h + y, bw, h, 10); g.fill();
+                text(g, String(arr[i]), x + bw / 2, base - h + y - 10, '#fff', 24, 'center');
+                text(g, `a[${i}]`, X(i) + bw / 2, base + 28, '#94a3b8', 14, 'center', '600');
+            }
+            if (b) {
+                const ptr = (i, name, c, dy) => { arrow(g, X(i) + bw / 2, base + 70 + dy, X(i) + bw / 2, base + 42, c, 4); text(g, name, X(i) + bw / 2, base + 90 + dy, c, 15, 'center'); };
+                const lab = {}; [[b.lo, 'lo'], [b.hi, 'hi'], [b.mid, 'mid']].forEach(([i, nm]) => lab[i] = (lab[i] ? lab[i] + ' = ' : '') + nm); Object.entries(lab).forEach(([i, nm]) => ptr(+i, nm, nm.includes('mid') ? '#fbbf24' : '#93c5fd', 0));
+                const msg = found ? `a[${b.mid}] = ${FIND} → TÌM THẤY sau ${bsi + 1} bước (tìm tuần tự cần ${SORTED.indexOf(FIND) + 1} bước)` : `Bước ${bsi + 1}: a[mid] = a[${b.mid}] = ${SORTED[b.mid]} ${SORTED[b.mid] < FIND ? '<' : '>'} ${FIND} → bỏ nửa ${SORTED[b.mid] < FIND ? 'trái' : 'phải'}`;
+                tag(g, msg, 400, 44, found ? '#bbf7d0' : '#fde68a', 'rgba(15,23,42,.9)', 17);
+                codePanel(g, CODE_BS, found ? 3 : e % 1.8 < 0.6 ? 2 : SORTED[b.mid] < FIND ? 4 : 5, `Tìm x = ${FIND} trong dãy đã sắp xếp`);
+            } else {
+                let msg = 'Dãy chưa sắp xếp — bấm "2. Lượt 1" để bắt đầu';
+                if (s.j >= 0 && ph) msg = `So sánh a[${s.j}] = ${arr[s.j]} và a[${s.j + 1}] = ${arr[s.j + 1]} → ` + (s.sw ? `${arr[s.j]} > ${arr[s.j + 1]} nên ĐỔI CHỖ` : 'giữ nguyên');
+                if (ph === 1 && idx >= 7) msg = 'Hết lượt 1: số lớn nhất (9) đã nổi về cuối dãy ✔';
+                if (s.done && ph) msg = 'Dãy đã sắp xếp tăng dần ✔';
+                tag(g, msg, 400, 44, '#fde68a', 'rgba(15,23,42,.9)', 17);
+                const comps = ph ? idx : 0, swaps = ph ? STEPS.slice(0, idx).filter(x => x.sw).length : 0;
+                codePanel(g, CODE_SORT, s.j < 0 || !ph ? -1 : s.sw && f > 0.45 ? 3 : 2, 'Sắp xếp nổi bọt (Bubble sort)');
+                text(g, `Số lần so sánh: ${comps}`, 810, 400, '#e2e8f0', 18); text(g, `Số lần đổi chỗ: ${swaps}`, 810, 432, '#fca5a5', 18);
+                text(g, `Lượt: ${ph ? Math.min(7, s.pass + (s.done ? 0 : 1)) : 0} / 7`, 810, 464, '#86efac', 18);
+            }
+            [['#60a5fa', 'chưa xếp'], ['#facc15', 'đang so sánh'], ['#f87171', 'đổi chỗ'], ['#4ade80', 'đúng vị trí']].forEach(([c, l], i) => { g.fillStyle = c; rr(g, 810 + (i % 2) * 180, 500 + (i / 2 | 0) * 26, 16, 16, 4); g.fill(); text(g, l, 834 + (i % 2) * 180, 514 + (i / 2 | 0) * 26, '#cbd5e1', 14, 'left', '600'); });
+        }
+    });
+
+    // ================= GDCD: xử lí tình huống bị bôi nhọ trên mạng =================
+    function kid(g, x, y, s, shirt, hair, opt = {}) {
+        g.save(); g.translate(x, y); g.scale(s, s);
+        g.fillStyle = '#1e3a8a'; g.fillRect(-16, 40, 13, 60); g.fillRect(3, 40, 13, 60);           // chân
+        g.fillStyle = shirt; rr(g, -26, -20, 52, 66, 14); g.fill();                                   // áo
+        g.strokeStyle = '#fcd5b5'; g.lineWidth = 9; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(-22, -10); g.lineTo(opt.wave ? -46 : -32, opt.wave ? -42 : 30); g.stroke();
+        g.beginPath(); g.moveTo(22, -10); g.lineTo(opt.phone ? 18 : 32, opt.phone ? 14 : 30); g.stroke();
+        g.fillStyle = '#fcd5b5'; g.beginPath(); g.arc(0, -42, 22, 0, 7); g.fill();                     // đầu
+        g.fillStyle = hair; g.beginPath(); g.arc(0, -48, 23, Math.PI, 0); g.fill(); if (opt.long) { g.fillRect(-23, -48, 8, 34); g.fillRect(15, -48, 8, 34); }
+        g.fillStyle = '#0f172a'; g.beginPath(); g.arc(-8, -42, 2.6, 0, 7); g.arc(8, -42, 2.6, 0, 7); g.fill();
+        g.strokeStyle = '#7c2d12'; g.lineWidth = 2; g.beginPath(); opt.sad ? g.arc(0, -26, 7, Math.PI * 1.15, Math.PI * 1.85) : g.arc(0, -36, 7, 0.2, Math.PI - 0.2); g.stroke();
+        if (opt.glasses) { g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.strokeRect(-14, -47, 11, 9); g.strokeRect(3, -47, 11, 9); }
+        if (opt.phone) { g.fillStyle = '#0f172a'; rr(g, 8, 4, 18, 30, 4); g.fill(); g.fillStyle = '#38bdf8'; g.fillRect(11, 8, 12, 20); }
+        g.restore();
+    }
+    function bubble(g, x, y, s, c = '#fff', fg = '#0f172a', size = 15) {
+        g.font = font(size); const w = g.measureText(s).width + 26; g.fillStyle = c; rr(g, x - w / 2, y - 26, w, 38, 14); g.fill();
+        g.beginPath(); g.moveTo(x - 8, y + 12); g.lineTo(x, y + 26); g.lineTo(x + 8, y + 12); g.fill(); text(g, s, x, y, fg, size, 'center');
+    }
+    Stage('gdcd', {
+        title: 'Tình huống: Bạn bị bôi nhọ trên mạng xã hội — xử lí thế nào?', icon: 'fa-scale-balanced', color: '#be123c',
+        phases: [
+            { t: 'Phát hiện bài đăng xấu', d: 'Một tài khoản lạ đăng <b>ảnh chế, lời lẽ xúc phạm</b> bạn cùng lớp; lượt thích và bình luận tăng rất nhanh. Bạn bị xúc phạm sẽ buồn, xấu hổ, sợ đến trường.' },
+            { t: 'Không chia sẻ, không bình luận', d: 'Mỗi lượt chia sẻ, thả "haha" là <b>tiếp tay</b> cho bắt nạt. Em <b>không lan truyền</b>, không đôi co, không đăng bài trả đũa.' },
+            { t: 'Lưu bằng chứng', d: '<b>Chụp màn hình</b> bài đăng, bình luận, tên tài khoản, <b>ngày giờ</b> và đường liên kết; cất vào một thư mục riêng để người lớn và cơ quan chức năng xử lí.' },
+            { t: 'Báo thầy cô, gia đình', d: 'Báo ngay cho <b>giáo viên chủ nhiệm</b>, cha mẹ hoặc người lớn tin cậy; động viên, ở bên bạn bị bắt nạt. Có thể gọi <b>Tổng đài 111</b> (bảo vệ trẻ em, miễn phí).' },
+            { t: 'Báo cáo – pháp luật bảo vệ', d: 'Dùng chức năng <b>Báo cáo bài viết</b> của mạng xã hội. Pháp luật Việt Nam (Luật An ninh mạng 2018, Bộ luật Dân sự…) <b>nghiêm cấm làm nhục, vu khống</b> người khác trên mạng; người vi phạm có thể bị xử phạt.' }
+        ],
+        draw(g, t, ph, k, st) {
+            const e = el(st);
+            bg(g, '#fef3c7', '#fde68a'); g.fillStyle = '#fcd34d'; g.fillRect(0, 430, 660, 130);           // phòng
+            g.fillStyle = '#fff'; rr(g, 60, 60, 180, 120, 10); g.fill(); g.strokeStyle = '#a16207'; g.lineWidth = 6; g.stroke(); g.fillStyle = '#7dd3fc'; g.fillRect(66, 66, 168, 108); // cửa sổ
+            g.fillStyle = '#92400e'; g.fillRect(360, 330, 240, 16); g.fillRect(380, 346, 12, 90); g.fillRect(570, 346, 12, 90);            // bàn
+            kid(g, 220, 352, 1.35, '#2563eb', '#1f2937', { phone: true, sad: ph === 0 });
+            if (ph === 0) bubble(g, 220, 230, 'Ơ… sao lại đăng ảnh bạn L. thế này?', '#fff', '#0f172a', 15);
+            if (ph === 1) bubble(g, 220, 230, 'Mình sẽ KHÔNG chia sẻ thêm!', '#dcfce7', '#166534', 16);
+            if (ph === 2) { bubble(g, 220, 230, 'Chụp lại làm bằng chứng đã.', '#e0f2fe', '#075985', 16);
+                g.fillStyle = '#facc15'; rr(g, 420, 240, 150, 80, 10); g.fill(); g.fillStyle = '#eab308'; rr(g, 420, 226, 64, 24, 8); g.fill(); text(g, 'Bằng chứng', 495, 290, '#713f12', 16, 'center');
+                for (let i = 0; i < 3; i++) { const q = clamp((e - 0.5 - i * 0.8) / 0.7, 0, 1); if (q <= 0) continue; const x = lerp(760, 470 + i * 26, ease(q)), y = lerp(200, 262 - i * 4, ease(q)); g.fillStyle = '#fff'; g.strokeStyle = '#475569'; g.lineWidth = 2; g.fillRect(x, y, 40, 56); g.strokeRect(x, y, 40, 56); g.fillStyle = '#fca5a5'; g.fillRect(x + 5, y + 6, 30, 20); }
+                text(g, 'Ảnh chụp màn hình + ngày giờ + đường link', 495, 345, '#713f12', 14, 'center'); }
+            if (ph >= 3) {
+                const q = ph === 3 ? ease(k) : 1;
+                kid(g, lerp(760, 430, q), 330, 1.55, '#7c3aed', '#374151', { glasses: true, wave: ph === 3 });
+                kid(g, lerp(820, 560, q), 336, 1.5, '#059669', '#111827', { long: true });
+                if (q > 0.9) { bubble(g, 430, 196, 'Cô sẽ cùng em xử lí.', '#ede9fe', '#5b21b6', 15); bubble(g, 575, 250, 'Con làm đúng rồi!', '#dcfce7', '#166534', 15); }
+                if (ph === 3) { arrow(g, 270, 300, 370, 300, '#16a34a', 6); tag(g, '☎ Tổng đài 111 – bảo vệ trẻ em (miễn phí)', 330, 500, '#fff', 'rgba(190,18,60,.92)', 16); }
+                if (ph === 4) tag(g, '⚖ Pháp luật cấm làm nhục, vu khống người khác trên mạng', 330, 500, '#fff', 'rgba(30,64,175,.92)', 15);
+            }
+            // ---- điện thoại lớn bên phải ----
+            const PX = 740, PY = 30, PW = 400, PH = 500;
+            g.fillStyle = '#0f172a'; rr(g, PX, PY, PW, PH, 36); g.fill(); g.fillStyle = '#f8fafc'; rr(g, PX + 14, PY + 40, PW - 28, PH - 70, 16); g.fill();
+            g.fillStyle = '#1e293b'; rr(g, PX + PW / 2 - 40, PY + 14, 80, 12, 6); g.fill();
+            g.save(); rr(g, PX + 14, PY + 40, PW - 28, PH - 70, 16); g.clip();
+            g.fillStyle = '#2563eb'; g.fillRect(PX + 14, PY + 40, PW - 28, 44); text(g, ph === 3 ? 'Tin nhắn – Cô chủ nhiệm' : 'Mạng xã hội', PX + 34, PY + 69, '#fff', 17);
+            if (ph === 3) {
+                const msgs = [['Cô ơi, có bài đăng xúc phạm bạn L. lớp mình ạ.', 1], ['Em gửi cô ảnh chụp màn hình và đường link.', 1], ['Cảm ơn em. Cô sẽ báo nhà trường và gia đình bạn ngay.', 0]];
+                msgs.forEach(([m, me], i) => { if (e < 0.6 + i * 1.2) return; g.font = font(14, '600'); const lines = m.match(/.{1,30}(\s|$)/g); const w = 270, h = lines.length * 20 + 16, x = me ? PX + PW - 40 - w : PX + 30, y = PY + 100 + i * 100; g.fillStyle = me ? '#2563eb' : '#e2e8f0'; rr(g, x, y, w, h, 14); g.fill(); lines.forEach((l, j) => text(g, l.trim(), x + 12, y + 24 + j * 20, me ? '#fff' : '#0f172a', 14, 'left', '600')); });
+            } else {
+                const y0 = PY + 96;
+                g.fillStyle = '#94a3b8'; g.beginPath(); g.arc(PX + 46, y0 + 20, 16, 0, 7); g.fill(); text(g, 'Tài khoản lạ', PX + 72, y0 + 16, '#0f172a', 15); text(g, '2 phút trước', PX + 72, y0 + 34, '#64748b', 12, 'left', '500');
+                text(g, 'Ảnh chế bạn L. lớp 8A 🤣🤣', PX + 30, y0 + 66, '#0f172a', 15, 'left', '600');
+                g.fillStyle = '#fecaca'; rr(g, PX + 30, y0 + 80, PW - 60, 150, 12); g.fill(); g.save(); g.filter = 'blur(6px)'; g.fillStyle = '#f97316'; g.beginPath(); g.arc(PX + PW / 2, y0 + 155, 50, 0, 7); g.fill(); g.restore();
+                text(g, 'Ảnh đã được làm mờ', PX + PW / 2, y0 + 160, '#7f1d1d', 14, 'center');
+                const likes = ph === 0 ? Math.floor(12 + e * 37) : ph === 1 ? 160 : 160;
+                text(g, `👍 ${likes}   💬 ${Math.floor(likes / 3)}   ↗ ${Math.floor(likes / 5)}`, PX + 30, y0 + 258, '#334155', 15, 'left', '600');
+                const bx = PX + 30, by = y0 + 276, bw = (PW - 60) / 3;
+                ['Thích', 'Bình luận', 'Chia sẻ'].forEach((b, i) => { g.fillStyle = '#e2e8f0'; rr(g, bx + i * bw + 3, by, bw - 6, 34, 8); g.fill(); text(g, b, bx + i * bw + bw / 2, by + 23, '#334155', 14, 'center'); });
+                if (ph === 1) { g.strokeStyle = '#dc2626'; g.lineWidth = 6; const q = ease(k); for (const i of [1, 2]) { g.beginPath(); g.moveTo(bx + i * bw + 8, by - 2); g.lineTo(bx + i * bw + 8 + (bw - 16) * q, by + 36); g.stroke(); } tag(g, 'KHÔNG lan truyền ✋', PX + PW / 2, by + 80, '#fff', 'rgba(220,38,38,.95)', 18); }
+                ['haha 🤣', 'quá đáng rồi…', 'chia sẻ đi mọi người'].forEach((c, i) => { if (ph === 0 && e < 1 + i) return; text(g, '• ' + c, PX + 34, by + 70 + i * 24 + (ph === 1 ? 46 : 0), '#475569', 13, 'left', '500'); });
+                if (ph === 2 && e % 2.4 < 0.25) { g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(PX, PY, PW, PH); }
+                if (ph === 2) tag(g, '📸 Đã chụp màn hình', PX + PW / 2, PY + PH - 50, '#fff', 'rgba(3,105,161,.95)', 16);
+                if (ph === 4) {
+                    g.fillStyle = 'rgba(15,23,42,.55)'; g.fillRect(PX, PY, PW, PH);
+                    g.fillStyle = '#fff'; rr(g, PX + 40, PY + 130, PW - 80, 250, 18); g.fill();
+                    text(g, 'Báo cáo bài viết', PX + PW / 2, PY + 170, '#0f172a', 19, 'center');
+                    ['Quấy rối / bắt nạt', 'Thông tin sai sự thật', 'Ảnh xúc phạm người khác'].forEach((o, i) => { const on = i !== 1 && e > 0.6 + i * 0.4; g.strokeStyle = '#2563eb'; g.lineWidth = 2; g.strokeRect(PX + 70, PY + 196 + i * 40, 20, 20); if (on) text(g, '✔', PX + 73, PY + 213 + i * 40, '#2563eb', 18); text(g, o, PX + 104, PY + 212 + i * 40, '#334155', 15, 'left', '600'); });
+                    const done = e > 2.2; g.fillStyle = done ? '#16a34a' : '#2563eb'; rr(g, PX + 90, PY + 320, PW - 180, 42, 12); g.fill(); text(g, done ? '✔ Đã gửi báo cáo' : 'Gửi báo cáo', PX + PW / 2, PY + 347, '#fff', 16, 'center');
+                }
+            }
+            g.restore();
+        }
+    });
+
+    // ================= ÂM NHẠC: khuông nhạc, gam Đô trưởng, trường độ, giai điệu =================
+    const NOTE = ['Đô', 'Rê', 'Mi', 'Pha', 'Son', 'La', 'Si', 'Đô'], NAME = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'], FREQ = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25];
+    const MEL = [[0, 1], [1, 1], [2, 1], [0, 1], [0, 1], [1, 1], [2, 1], [0, 1], [2, 1], [3, 1], [4, 2], [2, 1], [3, 1], [4, 2]];
+    let AC = null;
+    function tone(f, d, st) {
+        if (st.muted) return;
+        try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const o = AC.createOscillator(), o2 = AC.createOscillator(), gn = AC.createGain(), n = AC.currentTime;
+            o.type = 'triangle'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2; gn.gain.setValueAtTime(0.0001, n); gn.gain.exponentialRampToValueAtTime(0.22, n + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, n + d);
+            o.connect(gn); o2.connect(gn); gn.connect(AC.destination); o.start(n); o2.start(n); o.stop(n + d + 0.05); o2.stop(n + d + 0.05); } catch (e) { }
+    }
+    const SY = i => 300 - i * 10;            // vị trí dòng/khe: Đô (C4) nằm trên dòng kẻ phụ
+    function noteHead(g, x, i, kind, col) {
+        const y = SY(i); g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 3;
+        if (i === 0 || i === 7 && false) { g.strokeStyle = '#e2e8f0'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 20, y); g.lineTo(x + 20, y); g.stroke(); g.strokeStyle = col; g.lineWidth = 3; }
+        g.save(); g.translate(x, y); g.rotate(-0.35); g.beginPath(); g.ellipse(0, 0, 13, 9.5, 0, 0, 7); if (kind === 'whole' || kind === 'half') { g.lineWidth = 4.5; g.stroke(); } else g.fill(); g.restore(); g.lineWidth = 3;
+        if (kind !== 'whole') { const up = i < 6; g.beginPath(); g.moveTo(up ? x + 11 : x - 11, y); g.lineTo(up ? x + 11 : x - 11, up ? y - 62 : y + 62); g.stroke();
+            if (kind === 'eighth') { g.beginPath(); const sx = up ? x + 11 : x - 11, sy = up ? y - 62 : y + 62; g.moveTo(sx, sy); g.quadraticCurveTo(sx + 18, sy + (up ? 20 : -20), sx + 12, sy + (up ? 42 : -42)); g.stroke(); } }
+    }
+    function staff(g, x1, x2, k = 1) {
+        g.strokeStyle = '#e2e8f0'; g.lineWidth = 2; for (let l = 0; l < 5; l++) { const y = 280 - l * 20; g.beginPath(); g.moveTo(x1, y); g.lineTo(lerp(x1, x2, k), y); g.stroke(); }
+        g.globalAlpha = k; g.font = '118px "Segoe UI Symbol", "Noto Music", serif'; g.fillStyle = '#fde68a'; g.fillText('𝄞', x1 + 4, 300); g.globalAlpha = 1;
+    }
+    function keyboard(g, lit, y0 = 400) {
+        const kw = 92, x0 = (W - kw * 8) / 2;
+        for (let i = 0; i < 8; i++) { g.fillStyle = i === lit ? '#facc15' : '#f8fafc'; rr(g, x0 + i * kw + 2, y0, kw - 4, 140, 8); g.fill(); text(g, NOTE[i], x0 + i * kw + kw / 2, y0 + 112, '#0f172a', 18, 'center'); text(g, NAME[i], x0 + i * kw + kw / 2, y0 + 132, '#64748b', 13, 'center'); }
+        [0, 1, 3, 4, 5].forEach(i => { g.fillStyle = '#0f172a'; rr(g, x0 + (i + 1) * kw - 22, y0, 44, 84, 6); g.fill(); });
+    }
+    Stage('nghethuat', {
+        id: 'amnhac', title: 'Âm nhạc: Khuông nhạc sống — gam Đô trưởng & đọc nhạc', icon: 'fa-music', color: '#c026d3',
+        controls: `<button class="st-mute px-3 py-1.5 rounded-lg text-xs font-bold bg-fuchsia-50 text-fuchsia-700">🔊 Tiếng đàn: BẬT</button>`,
+        init(st, card) { st.muted = false; const b = card.querySelector('.st-mute'); b.onclick = () => { st.muted = !st.muted; b.textContent = st.muted ? '🔇 Tiếng đàn: TẮT' : '🔊 Tiếng đàn: BẬT'; }; },
+        onPhase(st) { st.last = -1; },
+        phases: [
+            { t: 'Khuông nhạc & khóa Son', d: 'Khuông nhạc gồm <b>5 dòng kẻ</b> song song và <b>4 khe</b>, đếm từ dưới lên. <b>Khóa Son</b> đặt đầu khuông, vòng xoắn ôm dòng kẻ thứ 2 — nốt trên dòng 2 là nốt <b>Son</b>.' },
+            { t: 'Gam Đô trưởng', d: 'Bảy nốt nhạc: <b>Đô – Rê – Mi – Pha – Son – La – Si</b> (C D E F G A B), rồi Đô cao. Nốt Đô nằm trên <b>dòng kẻ phụ</b> bên dưới khuông. Nghe cao độ đi lên dần.' },
+            { t: 'Trường độ nốt nhạc', d: 'Nốt <b>tròn</b> = 4 phách, nốt <b>trắng</b> = 2 phách, nốt <b>đen</b> = 1 phách, nốt <b>móc đơn</b> = ½ phách. Các chấm nhấp nháy theo nhịp cho thấy nốt ngân dài bao lâu.' },
+            { t: 'Đọc nhạc theo giai điệu', d: 'Đọc tên nốt và gõ phách theo giai điệu dân gian quen thuộc (Frère Jacques): Đô Rê Mi Đô | Đô Rê Mi Đô | Mi Pha Son – | Mi Pha Son –. Quả bóng nhảy tới nốt nào thì hát nốt đó.' }
+        ],
+        draw(g, t, ph, k, st) {
+            bg(g, '#1e1b4b', '#3b0764'); const e = el(st);
+            if (ph === 0) {
+                staff(g, 100, 1100, ease(clamp(e / 1.6, 0, 1)));
+                for (let l = 0; l < 5; l++) { if (e > 1.6 + l * 0.35) { text(g, `Dòng ${l + 1}`, 1110, 286 - l * 20, '#a5b4fc', 14, 'right', '600'); } }
+                for (let l = 0; l < 4; l++) { if (e > 3.4 + l * 0.35) text(g, `Khe ${l + 1}`, 960, 276 - l * 20, '#f9a8d4', 13, 'right', '600'); }
+                if (e > 1) { const c = Math.sin(t * 4) * 0.5 + 0.5; g.strokeStyle = `rgba(250,204,21,${0.5 + c * 0.5})`; g.lineWidth = 3; g.beginPath(); g.ellipse(146, 262, 40, 13, 0, 0, 7); g.stroke(); tag(g, 'Khóa Son ôm dòng kẻ 2 → nốt Son', 360, 120, '#fde68a', 'rgba(15,23,42,.85)', 17); }
+                keyboard(g, -1);
+            } else if (ph === 1) {
+                staff(g, 100, 1100); const n = Math.min(8, Math.floor(e / 0.6) + 1);
+                if (n - 1 !== st.last && n <= 8) { st.last = n - 1; tone(FREQ[n - 1], 0.5, st); }
+                for (let i = 0; i < n; i++) { const x = 300 + i * 100; noteHead(g, x, i, 'quarter', i === n - 1 ? '#facc15' : '#f0abfc'); text(g, NOTE[i], x, 370, i === n - 1 ? '#fde047' : '#f5d0fe', 18, 'center'); }
+                if (n >= 1) { const x = 300; g.strokeStyle = '#e2e8f0'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 22, SY(0)); g.lineTo(x + 22, SY(0)); g.stroke(); tag(g, 'dòng kẻ phụ', 300, 335, '#e2e8f0', 'rgba(15,23,42,.7)', 12); }
+                keyboard(g, n - 1);
+                if (e > 6) st.t0 = performance.now() - 0.01;   // lặp lại
+            } else if (ph === 2) {
+                const kinds = [['whole', 'Nốt tròn', 4], ['half', 'Nốt trắng', 2], ['quarter', 'Nốt đen', 1], ['eighth', 'Nốt móc đơn', 0.5]];
+                staff(g, 100, 1100); const beat = 0.7, b = e / beat;
+                kinds.forEach(([kd, nm, d], i) => {
+                    const x = 300 + i * 220, phase = (b % 4) / d, on = (b % d) < 0.5 * Math.min(1, d);
+                    noteHead(g, x, 4, kd, '#f0abfc'); text(g, nm, x, 370, '#f5d0fe', 18, 'center'); text(g, `${String(d).replace('.', ',')} phách`, x, 396, '#fde68a', 16, 'center');
+                    for (let p = 0; p < 4; p++) { const lit = Math.floor(b % 4) === p; g.fillStyle = lit ? '#facc15' : 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(x - 45 + p * 30, 430, 9, 0, 7); g.fill(); }
+                    const len = clamp((b % d) / d, 0, 1); g.fillStyle = '#c026d3'; rr(g, x - 60, 452, 120, 14, 7); g.fill(); g.fillStyle = '#facc15'; rr(g, x - 60, 452, 120 * len, 14, 7); g.fill();
+                });
+                const bi = Math.floor(b); if (bi !== st.last) { st.last = bi; tone(FREQ[4], 0.18, st); }
+                text(g, 'Gõ phách: 1 – 2 – 3 – 4', 600, 520, '#e9d5ff', 18, 'center');
+            } else {
+                staff(g, 100, 1140); const beat = 0.5, total = MEL.reduce((s, m) => s + m[1], 0), b = (e / beat) % (total + 2);
+                let acc = 0, cur = -1; const X = acc0 => 230 + acc0 * 55;
+                for (let i = 0; i < MEL.length; i++) { const [p, d] = MEL[i]; if (acc % 4 === 0 && acc) { g.strokeStyle = '#e2e8f0'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(acc) - 14, 200); g.lineTo(X(acc) - 14, 280); g.stroke(); }
+                    const on = b >= acc && b < acc + d; if (on) cur = i;
+                    if (p === 0) { g.strokeStyle = '#e2e8f0'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(acc) - 18, SY(0)); g.lineTo(X(acc) + 18, SY(0)); g.stroke(); }
+                    noteHead(g, X(acc), p, d === 2 ? 'half' : 'quarter', on ? '#facc15' : '#f0abfc'); text(g, NOTE[p], X(acc), 370, on ? '#fde047' : '#f5d0fe', 16, 'center'); acc += d; }
+                g.strokeStyle = '#e2e8f0'; g.lineWidth = 4; g.beginPath(); g.moveTo(X(acc) - 8, 200); g.lineTo(X(acc) - 8, 280); g.stroke();
+                if (cur >= 0) { let a2 = 0; for (let i = 0; i < cur; i++) a2 += MEL[i][1]; const q = (b - a2) / MEL[cur][1], bx = X(a2) + q * 55 * MEL[cur][1] * 0.0, by = SY(MEL[cur][0]) - 40 - Math.sin(clamp(q * MEL[cur][1], 0, 1) * Math.PI) * 30;
+                    g.fillStyle = '#f97316'; g.beginPath(); g.arc(bx, by, 11, 0, 7); g.fill(); if (cur !== st.last) { st.last = cur; tone(FREQ[MEL[cur][0]], MEL[cur][1] * beat * 0.9, st); } }
+                else st.last = -1;
+                keyboard(g, cur >= 0 ? MEL[cur][0] : -1, 410);
+                tag(g, 'Giai điệu dân gian Pháp "Frère Jacques" — đọc tên nốt & gõ phách', 600, 50, '#fde68a', 'rgba(15,23,42,.85)', 16);
+            }
+        }
+    });
+
+    // ================= MĨ THUẬT: màu sắc & luật xa gần =================
+    const RYB = ['#fe2712', '#fc600a', '#fb9902', '#fccc1a', '#fefe33', '#b2d732', '#66b032', '#347c98', '#0247fe', '#4424d6', '#8601af', '#c21460'];
+    const RYBN = ['Đỏ', 'Đỏ cam', 'Cam', 'Vàng cam', 'Vàng', 'Vàng lục', 'Lục', 'Lam lục', 'Lam', 'Lam tím', 'Tím', 'Đỏ tím'];
+    Stage('nghethuat', {
+        id: 'mithuat', title: 'Mĩ thuật: Pha màu, vòng màu & luật xa gần', icon: 'fa-palette', color: '#ea580c',
+        phases: [
+            { t: 'Ba màu cơ bản', d: 'Ba màu <b>cơ bản</b>: <b>Đỏ, Vàng, Lam</b>. Đây là những màu không pha được từ các màu khác.' },
+            { t: 'Pha màu thứ cấp', d: 'Pha hai màu cơ bản được màu <b>thứ cấp</b>: Đỏ + Vàng = <b>Cam</b>; Vàng + Lam = <b>Lục</b>; Đỏ + Lam = <b>Tím</b>. Pha cả ba màu được màu nâu sẫm.' },
+            { t: 'Vòng màu & màu tương phản', d: 'Vòng màu 12 màu. Hai màu <b>đối diện</b> nhau là cặp màu <b>bổ túc (tương phản)</b>: Đỏ – Lục, Vàng – Tím, Lam – Cam; đặt cạnh nhau làm nhau rực rỡ. Nửa vòng đỏ – vàng là <b>màu nóng</b>, nửa lam – lục là <b>màu lạnh</b>.' },
+            { t: 'Luật xa gần (phối cảnh)', d: 'Các đường song song (mép đường, hàng cây) <b>hội tụ</b> về <b>điểm tụ</b> trên <b>đường chân trời</b>. Vật ở <b>gần</b> to, đậm, rõ; vật ở <b>xa</b> nhỏ dần, nhạt và mờ.' }
+        ],
+        draw(g, t, ph, k, st) {
+            const e = el(st);
+            if (ph <= 1) {
+                bg(g, '#fff7ed', '#ffedd5');
+                const apart = [[300, 280], [600, 280], [900, 280]], venn = [[540, 230], [660, 230], [600, 334]], q = ph === 1 ? ease(k) : 0, R = ph === 1 ? lerp(110, 130, q) : 110;
+                const P = apart.map((a, i) => [lerp(a[0], venn[i][0], q), lerp(a[1], venn[i][1], q) + (ph === 0 ? Math.sin(t * 2 + i) * 8 : 0)]);
+                const C = ['#ef4444', '#facc15', '#2563eb'], N = ['Đỏ', 'Vàng', 'Lam'];
+                P.forEach(([x, y], i) => { g.fillStyle = C[i]; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); });
+                if (ph === 1 && q > 0.05) {
+                    const mix = [[0, 1, '#f97316'], [1, 2, '#16a34a'], [0, 2, '#7e22ce']];
+                    mix.forEach(([a, b, c]) => { g.save(); g.beginPath(); g.arc(...P[a], R, 0, 7); g.clip(); g.globalAlpha = q; g.fillStyle = c; g.beginPath(); g.arc(...P[b], R, 0, 7); g.fill(); g.restore(); });
+                    g.save(); g.beginPath(); g.arc(...P[0], R, 0, 7); g.clip(); g.beginPath(); g.arc(...P[1], R, 0, 7); g.clip(); g.globalAlpha = q; g.fillStyle = '#5b3a1e'; g.beginPath(); g.arc(...P[2], R, 0, 7); g.fill(); g.restore();
+                    if (q > 0.85) { tag(g, 'Đỏ + Vàng = CAM', 380, 120, '#fff', '#ea580c', 17); tag(g, 'Vàng + Lam = LỤC', 880, 330, '#fff', '#15803d', 17); tag(g, 'Đỏ + Lam = TÍM', 330, 420, '#fff', '#7e22ce', 17); tag(g, 'cả 3 → nâu sẫm', 600, 540, '#fff', '#5b3a1e', 14); }
+                }
+                P.forEach(([x, y], i) => { const off = ph === 1 ? [[-60, -40], [60, -40], [0, 70]][i] : [0, 0]; tag(g, N[i], x + off[0] * q, y + off[1] * q + 6, '#0f172a', 'rgba(255,255,255,.9)', 20); });
+                if (ph === 0) text(g, 'BA MÀU CƠ BẢN', 600, 520, '#9a3412', 28, 'center');
+            } else if (ph === 2) {
+                bg(g, '#f8fafc', '#e2e8f0'); const cx = 380, cy = 285, r1 = 120, r2 = 230, rot = t * 0.15;
+                for (let i = 0; i < 12; i++) { const a1 = rot + (i - 0.5) / 12 * 6.2832 - Math.PI / 2, a2 = a1 + 6.2832 / 12; g.fillStyle = RYB[i]; g.beginPath(); g.arc(cx, cy, r2, a1, a2); g.arc(cx, cy, r1, a2, a1, true); g.closePath(); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); }
+                const pi = [0, 4, 8, 2, 6, 10][Math.floor(e / 2.2) % 6], pj = (pi + 6) % 12, ang = i => rot + i / 12 * 6.2832 - Math.PI / 2;
+                [pi, pj].forEach(i => { const a = ang(i); g.strokeStyle = '#0f172a'; g.lineWidth = 5; g.beginPath(); g.arc(cx + Math.cos(a) * (r1 + r2) / 2, cy + Math.sin(a) * (r1 + r2) / 2, 40, 0, 7); g.stroke(); });
+                g.setLineDash([10, 8]); g.strokeStyle = '#0f172a'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + Math.cos(ang(pi)) * (r1 + r2) / 2, cy + Math.sin(ang(pi)) * (r1 + r2) / 2); g.lineTo(cx + Math.cos(ang(pj)) * (r1 + r2) / 2, cy + Math.sin(ang(pj)) * (r1 + r2) / 2); g.stroke(); g.setLineDash([]);
+                g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, r1 - 6, 0, 7); g.fill(); text(g, 'VÒNG MÀU', cx, cy - 4, '#334155', 20, 'center'); text(g, '12 màu', cx, cy + 22, '#64748b', 16, 'center', '600');
+                text(g, 'Cặp màu bổ túc (tương phản):', 700, 110, '#0f172a', 20);
+                g.fillStyle = RYB[pi]; rr(g, 700, 140, 200, 140, 16); g.fill(); g.fillStyle = RYB[pj]; rr(g, 920, 140, 200, 140, 16); g.fill();
+                g.fillStyle = RYB[pj]; g.beginPath(); g.arc(800, 210, 32, 0, 7); g.fill(); g.fillStyle = RYB[pi]; g.beginPath(); g.arc(1020, 210, 32, 0, 7); g.fill();
+                text(g, `${RYBN[pi]}  ⟷  ${RYBN[pj]}`, 910, 316, '#0f172a', 22, 'center');
+                g.fillStyle = '#fee2e2'; rr(g, 700, 360, 200, 120, 14); g.fill(); g.fillStyle = '#dbeafe'; rr(g, 920, 360, 200, 120, 14); g.fill();
+                text(g, '🔥 Màu nóng', 800, 400, '#b91c1c', 19, 'center'); text(g, 'đỏ, cam, vàng', 800, 432, '#7f1d1d', 15, 'center', '600'); text(g, 'ấm áp, sôi nổi', 800, 458, '#7f1d1d', 14, 'center', '500');
+                text(g, '❄ Màu lạnh', 1020, 400, '#1d4ed8', 19, 'center'); text(g, 'lam, lục, tím', 1020, 432, '#1e3a8a', 15, 'center', '600'); text(g, 'mát mẻ, yên tĩnh', 1020, 458, '#1e3a8a', 14, 'center', '500');
+            } else {
+                const hy = 220, vx = 600, q = ease(k);
+                const sky = g.createLinearGradient(0, 0, 0, hy); sky.addColorStop(0, '#7dd3fc'); sky.addColorStop(1, '#e0f2fe'); g.fillStyle = sky; g.fillRect(0, 0, W, hy);
+                [[0.25, '#cbd5e1', 70], [0.45, '#94a3b8', 45]].forEach(([o, c, hh], j) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, hy); for (let x = 0; x <= W; x += 60) g.lineTo(x, hy - hh - Math.sin(x * 0.012 + j * 2) * hh * 0.5); g.lineTo(W, hy); g.fill(); });
+                const gr = g.createLinearGradient(0, hy, 0, H); gr.addColorStop(0, '#bbf7d0'); gr.addColorStop(1, '#15803d'); g.fillStyle = gr; g.fillRect(0, hy, W, H - hy);
+                g.fillStyle = '#78716c'; g.beginPath(); g.moveTo(vx - 6, hy); g.lineTo(vx + 6, hy); g.lineTo(980, H); g.lineTo(220, H); g.fill();
+                g.strokeStyle = '#fef08a'; g.lineWidth = 4; g.setLineDash([24, 22]); g.beginPath(); g.moveTo(vx, hy); g.lineTo(600, H); g.stroke(); g.setLineDash([]);
+                for (let i = 0; i < 7; i++) { const z = Math.pow(0.72, i), s = z, yb = hy + (H - hy) * z;      // hàng cây hai bên
+                    for (const side of [-1, 1]) { const xb = vx + side * 470 * z; const fade = 0.35 + 0.65 * z; g.globalAlpha = fade; g.fillStyle = '#713f12'; g.fillRect(xb - 7 * s, yb - 90 * s, 14 * s, 90 * s); g.fillStyle = '#166534'; g.beginPath(); g.arc(xb, yb - 110 * s, 46 * s, 0, 7); g.fill(); g.globalAlpha = 1; } }
+                if (q > 0) { g.strokeStyle = 'rgba(220,38,38,.9)'; g.lineWidth = 3; g.setLineDash([8, 8]);
+                    [[220, H], [980, H], [vx - 470, H], [vx + 470, H], [vx - 470, H - 110], [vx + 470, H - 110]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x, y); g.lineTo(lerp(x, vx, q), lerp(y, hy, q)); g.stroke(); }); g.setLineDash([]); }
+                g.strokeStyle = '#0369a1'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, hy); g.lineTo(W, hy); g.stroke(); tag(g, 'Đường chân trời', 130, hy - 14, '#fff', 'rgba(3,105,161,.9)', 15);
+                if (q > 0.9) { g.fillStyle = '#dc2626'; g.beginPath(); g.arc(vx, hy, 9, 0, 7); g.fill(); tag(g, 'Điểm tụ', vx, hy - 22, '#fff', 'rgba(220,38,38,.95)', 16); }
+                const cz = ((t * 0.18) % 1), z = Math.pow(0.72, cz * 7), cyb = hy + (H - hy) * z, cs = z;   // ô tô chạy xa dần
+                g.fillStyle = '#e11d48'; rr(g, vx + 60 * cs - 50 * cs, cyb - 46 * cs, 100 * cs, 36 * cs, 8 * cs); g.fill(); g.fillStyle = '#0f172a'; g.beginPath(); g.arc(vx + 35 * cs, cyb - 8 * cs, 10 * cs, 0, 7); g.arc(vx + 85 * cs, cyb - 8 * cs, 10 * cs, 0, 7); g.fill();
+                tag(g, 'GẦN: to – đậm – rõ', 200, 520, '#fff', 'rgba(22,101,52,.92)', 16); tag(g, 'XA: nhỏ – nhạt – mờ', 760, 180, '#0f172a', 'rgba(255,255,255,.85)', 15);
+            }
+        }
+    });
+
+    // ================= GDTC: kĩ thuật xuất phát thấp & chạy cự li ngắn 60 m =================
+    const J = ['hip', 'sh', 'head', 'eF', 'hF', 'eB', 'hB', 'kF', 'fF', 'kB', 'fB'];
+    const P_ON = { hip: [-70, -48], sh: [-8, -70], head: [8, -66], eF: [-6, -35], hF: [-5, 0], eB: [-10, -35], hB: [-12, 0], kF: [-22, -30], fF: [-55, -4], kB: [-40, -3], fB: [-90, -4] };
+    const P_SET = { hip: [-55, -82], sh: [2, -76], head: [18, -72], eF: [-1, -38], hF: [-5, 0], eB: [-5, -38], hB: [-12, 0], kF: [-12, -45], fF: [-45, -4], kB: [-85, -45], fB: [-110, -6] };
+    const P_STAND = { hip: [-60, -95], sh: [-60, -160], head: [-60, -182], eF: [-56, -128], hF: [-54, -98], eB: [-64, -128], hB: [-66, -98], kF: [-56, -48], fF: [-56, 0], kB: [-64, -48], fB: [-64, 0] };
+    function runPose(ph, lean) {
+        const P = { hip: [0, -92 + 4 * Math.cos(2 * ph)] }, L = (o, a, len) => [o[0] + Math.sin(a) * len, o[1] + Math.cos(a) * len];
+        P.sh = [P.hip[0] + Math.sin(lean) * 66, P.hip[1] - Math.cos(lean) * 66]; P.head = [P.sh[0] + Math.sin(lean) * 20 + 4, P.sh[1] - Math.cos(lean) * 20];
+        [['F', ph], ['B', ph + Math.PI]].forEach(([s, a]) => {
+            const th = 0.2 + 0.8 * Math.sin(a) + lean * 0.3, b = 0.3 + 1.5 * Math.max(0, Math.cos(a));
+            P['k' + s] = L(P.hip, th, 50); P['f' + s] = L(P['k' + s], th - b, 50);
+            const u = -0.9 * Math.sin(a) + lean * 0.4; P['e' + s] = L(P.sh, u, 34); P['h' + s] = L(P['e' + s], u + 1.5, 30);
+        });
+        const dy = -Math.max(P.fF[1], P.fB[1]) - 4 * Math.max(0, Math.sin(2 * ph));   // chân trụ chạm đất, có pha bay ngắn
+        for (const j in P) P[j] = [P[j][0], P[j][1] + dy];
+        return P;
+    }
+    const mixP = (A, B, q) => Object.fromEntries(J.map(j => [j, [lerp(A[j][0], B[j][0], q), lerp(A[j][1], B[j][1], q)]]));
+    function runner(g, P, ox, oy, s) {
+        const p = j => [ox + P[j][0] * s, oy + P[j][1] * s], seg = (a, b, c, w) => { g.strokeStyle = c; g.lineWidth = w * s; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(...p(a)); g.lineTo(...p(b)); g.stroke(); };
+        const limb = (a, b, c, col, w) => { g.strokeStyle = col; g.lineWidth = w * s; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(...p(a)); g.lineTo(...p(b)); g.lineTo(...p(c)); g.stroke(); };
+        limb('sh', 'eB', 'hB', '#b45309', 9); limb('hip', 'kB', 'fB', '#1e3a8a', 12);
+        seg('hip', 'sh', '#dc2626', 22); limb('hip', 'kF', 'fF', '#2563eb', 12);
+        g.fillStyle = '#0f172a'; for (const f of ['fF', 'fB']) { const [x, y] = p(f); g.beginPath(); g.ellipse(x + 6 * s, y - 2 * s, 11 * s, 5 * s, 0, 0, 7); g.fill(); }
+        limb('sh', 'eF', 'hF', '#f59e0b', 9);
+        const [hx, hy] = p('head'); g.fillStyle = '#fcd5b5'; g.beginPath(); g.arc(hx, hy, 14 * s, 0, 7); g.fill(); g.fillStyle = '#1f2937'; g.beginPath(); g.arc(hx - 2 * s, hy - 4 * s, 14 * s, Math.PI, 0.2); g.fill();
+        text(g, '7', ...p('sh').map((v, i) => v + (i ? 26 : -4) * s), '#fff', 14 * s, 'center');
+    }
+    Stage('gdtc', {
+        title: 'Sân tập ảo: Xuất phát thấp & chạy cự li ngắn 60 m', icon: 'fa-person-running', color: '#16a34a',
+        phases: [
+            { t: '"Vào chỗ!"', d: 'Đặt chân thuận lên bàn đạp trước, chân sau lên bàn đạp sau; <b>gối chân sau chạm đất</b>. Hai tay chống sau vạch xuất phát, rộng bằng vai, các ngón tay tạo hình vòm. Đầu thẳng, mắt nhìn xuống.' },
+            { t: '"Sẵn sàng!"', d: 'Từ từ <b>nâng hông cao hơn vai</b> một chút, gối chân sau rời đất; trọng tâm dồn ra trước lên hai tay. Giữ yên, tập trung nghe lệnh.' },
+            { t: '"Chạy!" – đạp mạnh', d: 'Hai chân <b>đạp mạnh</b> vào bàn đạp, hai tay đánh so le mạnh; <b>thân người đổ về trước</b>, những bước đầu ngắn và nhanh rồi dài dần.' },
+            { t: 'Giữa quãng & về đích', d: 'Thân trên <b>nâng dần lên</b>, chạy bằng nửa trước bàn chân, đánh tay so le nhịp nhàng. Đến đích <b>đánh ngực hoặc vai</b> về trước qua vạch, rồi chạy chậm dần, không dừng đột ngột.' }
+        ],
+        draw(g, t, ph, k, st) {
+            const e = el(st), PX = 50, GY = 430, S = 2;          // 1 m = 50 px
+            let x = 0, P, lean = 0.3;
+            if (ph === 0) P = mixP(P_STAND, P_ON, ease(clamp(e / 1.6, 0, 1)));
+            else if (ph === 1) P = mixP(P_ON, P_SET, ease(clamp(e / 1.4, 0, 1)));
+            else if (ph === 2) { if (e > 4.6) st.t0 = performance.now(); x = e < 3.2 ? 75 * e * e : 768 + 480 * (e - 3.2); lean = lerp(0.85, 0.4, clamp(e / 3.5, 0, 1)); const cyc = runPose(e * 9, lean); P = e < 0.3 ? mixP(P_SET, cyc, ease(e / 0.3)) : cyc; }
+            else { const tt = Math.min(e, 6.5); x = 1000 + tt * 340; if (tt >= 6.5) x = 1000 + 6.5 * 340 + Math.min(1.5, e - 6.5) * 120; const fin = 3000, d = x - fin; lean = Math.abs(d) < 90 ? 0.75 : 0.25; P = runPose(e * (e < 6.5 ? 10 : 5), lean); if (e > 8) P = mixP(runPose(e * 5, 0.2), P_STAND, ease(clamp(e - 8, 0, 1))); }
+            const cam = Math.max(0, x - 300), sx = wx => 420 + wx - cam;
+            const sky = g.createLinearGradient(0, 0, 0, GY); sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#bae6fd'); g.fillStyle = sky; g.fillRect(0, 0, W, GY);
+            g.fillStyle = '#64748b'; for (let i = -1; i < 9; i++) { const bx = ((i * 170 - cam * 0.3) % 1530 + 1530) % 1530 - 170; g.fillRect(bx, 220, 150, 120); g.fillStyle = '#475569'; for (let r = 0; r < 4; r++) g.fillRect(bx + 4, 228 + r * 28, 142, 6); g.fillStyle = '#64748b'; }
+            for (let i = 0; i < 30; i++) { const hx = ((i * 53 - cam * 0.3) % 1530 + 1530) % 1530 - 170, hy = 236 + (i % 4) * 28; g.fillStyle = ['#f87171', '#fde047', '#60a5fa', '#f9a8d4'][i % 4]; g.beginPath(); g.arc(hx, hy - 8 + Math.sin(t * 6 + i) * (ph >= 2 ? 3 : 0), 7, 0, 7); g.fill(); }
+            g.fillStyle = '#15803d'; g.fillRect(0, 340, W, GY - 340);
+            g.fillStyle = '#c2410c'; g.fillRect(0, GY, W, H - GY); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3; for (const y of [GY + 4, GY + 50, GY + 96]) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+            for (let m = 0; m <= 60; m += 10) { const X = sx(m * PX); if (X < -60 || X > W + 60) continue; g.fillStyle = m === 0 ? '#fff' : '#fde68a'; g.fillRect(X - 2, GY, 4, 96); tag(g, m === 0 ? 'XUẤT PHÁT' : m === 60 ? 'ĐÍCH 60 m' : `${m} m`, X, GY + 124, '#0f172a', 'rgba(255,255,255,.9)', 14); }
+            const FX = sx(3000); if (FX > -40 && FX < W + 40) { for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#000' : '#fff'; g.fillRect(FX - 6 + (i % 2) * 6, GY + i * 8, 6, 8); } g.fillStyle = '#facc15'; g.fillRect(FX - 3, GY - 150, 6, 150); g.fillRect(FX - 3, GY - 150, 60, 30); }
+            const BX = sx(0); if (BX > -200) { g.fillStyle = '#334155'; g.save(); g.translate(BX - 55 * S, GY); g.rotate(-0.6); g.fillRect(-4, -18, 10, 18); g.restore(); g.save(); g.translate(BX - 95 * S, GY); g.rotate(-0.55); g.fillRect(-4, -18, 10, 18); g.restore(); g.fillStyle = '#475569'; g.fillRect(BX - 110 * S, GY - 4, 70 * S, 5); }
+            runner(g, P, sx(x), GY, S);
+            const cmd = ['"VÀO CHỖ!"', '"SẴN SÀNG!"', '"CHẠY!"', ''][ph];
+            if (cmd) tag(g, '📣 ' + cmd, 960, 70, '#fff', 'rgba(22,101,52,.95)', 30);
+            if (ph === 0 && e > 1.6) { tag(g, '▲ gối chân sau chạm đất', sx(-40 * S), GY + 36, '#0f172a', 'rgba(255,255,255,.92)', 15); tag(g, '◀ tay chống sau vạch', sx(0) + 120, GY - 20, '#0f172a', 'rgba(255,255,255,.92)', 15); }
+            if (ph === 1 && e > 1.4) { tag(g, 'hông cao hơn vai', sx(-55 * S), GY - 82 * S - 70, '#0f172a', 'rgba(255,255,255,.92)', 16); arrow(g, sx(-55 * S), GY - 82 * S - 56, sx(-55 * S), GY - 82 * S - 16, '#facc15', 4); }
+            if (ph >= 2) { const m = clamp(x / PX, 0, 60); tag(g, `Quãng đường: ${m.toFixed(0)} m`, 1040, 120, '#fff', 'rgba(15,23,42,.85)', 18); tag(g, ph === 2 ? 'Thân người đổ về trước, đạp sau mạnh' : Math.abs(x - 3000) < 120 ? 'Đánh ngực qua vạch đích!' : x > 3000 ? 'Chạy chậm dần, không dừng đột ngột' : 'Thân trên nâng dần, đánh tay so le', 600, 120, '#fde68a', 'rgba(15,23,42,.85)', 17); }
+        }
+    });
+
+    // ================= HĐTN: diễn tập thoát hiểm khi có cháy =================
+    const DESKS = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) DESKS.push([470 + c * 90, 85 + r * 52]);
+    const EXIT = [[440, 272], [700, 272], [1040, 272], [1070, 360], [1070, 420]];
+    const SPOT = i => [770 + (i % 6) * 62, 462 + (i / 6 | 0) * 40];
+    function student(g, x, y, c, mask) { g.fillStyle = c; g.beginPath(); g.arc(x, y + 4, 11, 0, 7); g.fill(); g.fillStyle = '#fcd5b5'; g.beginPath(); g.arc(x, y - 8, 8, 0, 7); g.fill(); g.fillStyle = '#1f2937'; g.beginPath(); g.arc(x, y - 11, 8, Math.PI, 0); g.fill(); if (mask) { g.fillStyle = '#38bdf8'; g.fillRect(x - 7, y - 6, 14, 6); } }
+    Stage('hdtn', {
+        title: 'Diễn tập: Thoát hiểm an toàn khi có cháy ở trường', icon: 'fa-fire-extinguisher', color: '#dc2626',
+        phases: [
+            { t: 'Phát hiện cháy – báo động', d: 'Thấy khói, lửa ở phòng kho: <b>hô to "Cháy! Cháy!"</b>, bấm chuông báo cháy, báo ngay thầy cô. Không tò mò lại gần, không tự ý dập đám cháy lớn.' },
+            { t: 'Che mũi, cúi thấp', d: 'Khói nóng bốc lên cao, khí sạch ở sát sàn. Dùng <b>khăn ướt che mũi miệng</b>, <b>cúi thấp người</b> khi di chuyển qua chỗ có khói.' },
+            { t: 'Thoát theo lối thoát hiểm', d: 'Đi <b>nhanh, trật tự theo hàng</b>, đi theo biển chỉ dẫn lối thoát hiểm, <b>tránh xa phía có cháy</b>. <b>Không dùng thang máy</b>, không quay lại lấy đồ.' },
+            { t: 'Tập trung – điểm danh – gọi 114', d: 'Tập trung ở <b>điểm tập kết</b> ngoài sân trường; giáo viên <b>điểm danh</b> đủ sĩ số. Người lớn gọi <b>114</b> (Cứu nạn cứu hộ), báo rõ địa chỉ trường.' }
+        ],
+        draw(g, t, ph, k, st) {
+            const e = el(st);
+            g.fillStyle = '#e7e5e4'; g.fillRect(0, 0, W, H);
+            g.fillStyle = '#86efac'; g.fillRect(700, 420, 500, 140); tag(g, '🚩 Điểm tập kết – sân trường', 950, 548, '#fff', 'rgba(22,101,52,.9)', 14);
+            g.fillStyle = '#d6d3d1'; g.fillRect(30, 250, 1040, 46); text(g, 'HÀNH LANG', 560, 290, '#78716c', 13, 'center');
+            const room = (x, y, w, h, name, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); g.strokeStyle = '#44403c'; g.lineWidth = 6; g.strokeRect(x, y, w, h); text(g, name, x + 12, y + 26, '#44403c', 15); };
+            room(40, 40, 360, 210, 'PHÒNG KHO', '#fef3c7'); room(420, 40, 420, 210, 'LỚP 8A', '#fff');
+            g.fillStyle = '#d6d3d1'; g.fillRect(426, 244, 40, 12); g.fillRect(260, 244, 40, 12);                     // cửa
+            g.fillStyle = '#a8a29e'; g.fillRect(1010, 200, 150, 220); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#d6d3d1' : '#e7e5e4'; g.fillRect(1018, 210 + i * 26, 134, 22); } tag(g, 'Cầu thang thoát hiểm', 1085, 190, '#fff', 'rgba(22,163,74,.95)', 13);
+            g.fillStyle = '#16a34a'; rr(g, 900, 228, 90, 20, 4); g.fill(); text(g, 'EXIT →', 945, 243, '#fff', 13, 'center');
+            g.fillStyle = '#94a3b8'; g.fillRect(860, 300, 60, 56); text(g, 'Thang máy', 890, 374, '#475569', 12, 'center'); if (ph >= 2) { g.strokeStyle = '#dc2626'; g.lineWidth = 5; g.beginPath(); g.moveTo(856, 296); g.lineTo(924, 360); g.moveTo(924, 296); g.lineTo(856, 360); g.stroke(); }
+            DESKS.forEach(([x, y]) => { g.fillStyle = '#a16207'; g.fillRect(x - 30, y - 12, 60, 18); });
+            // lửa & khói
+            const fire = 1 + (ph >= 1 ? 0.3 : 0);
+            for (let i = 0; i < 9; i++) { const fx = 150 + (i % 3) * 30, fy = 160 - (i / 3 | 0) * 16, f = Math.sin(t * 9 + i) * 6; g.fillStyle = ['#ef4444', '#f97316', '#facc15'][i % 3]; g.beginPath(); g.moveTo(fx - 14 * fire, fy + 30); g.quadraticCurveTo(fx, fy - 34 * fire + f, fx + 14 * fire, fy + 30); g.fill(); }
+            const spread = ph === 0 ? clamp(e / 4, 0.2, 1) : 1;
+            for (let i = 0; i < 40; i++) { const a = (t * 0.25 + i / 40) % 1, out = i % 3 === 0;   // khói trong kho, một phần tràn ra hành lang phía trái
+                const x = out ? 280 + a * 150 * spread : 90 + (i * 37 % 260) + Math.sin(i * 3 + t) * 20, y = out ? 272 + Math.sin(i + t) * 8 : 200 - a * 140 + (i % 4) * 8;
+                g.fillStyle = `rgba(71,85,105,${(out ? 0.35 : 0.3) * (1 - a)})`; g.beginPath(); g.arc(x, y, out ? 14 + a * 10 : 16 + a * 26, 0, 7); g.fill(); }
+            if (ph === 0) { const sh = Math.sin(t * 30) * 4; g.fillStyle = '#dc2626'; g.beginPath(); g.arc(560 + sh, 340, 26, 0, 7); g.fill(); text(g, '🔔', 560 + sh, 350, '#fff', 26, 'center'); tag(g, '"CHÁY! CHÁY!" – bấm chuông báo cháy', 560, 400, '#fff', 'rgba(220,38,38,.95)', 17); }
+            // học sinh
+            const C = ['#2563eb', '#db2777', '#16a34a', '#9333ea', '#ea580c', '#0891b2'];
+            DESKS.forEach(([dx, dy], i) => {
+                let x = dx, y = dy + 18;
+                if (ph === 2) { const pts = [[dx, dy + 18], [dx, 232], [446, 232], ...EXIT, SPOT(i)], d = Math.max(0, (e - 0.4 - i * 0.45) * 150);[x, y] = walk(pts, d); }
+                if (ph === 3) [x, y] = SPOT(i);
+                student(g, x, y, C[i % 6], ph >= 1 && ph <= 2);
+                if (ph === 3 && e > 0.6 + i * 0.28) text(g, '✔', x + 12, y - 14, '#15803d', 18);
+            });
+            if (ph === 2) { for (let i = 0; i < EXIT.length - 1; i++) { const [x1, y1] = EXIT[i], [x2, y2] = EXIT[i + 1], a = (t * 0.8) % 1; g.globalAlpha = 0.85; arrow(g, lerp(x1, x2, a * 0.6), lerp(y1, y2, a * 0.6), lerp(x1, x2, a * 0.6 + 0.3), lerp(y1, y2, a * 0.6 + 0.3), '#16a34a', 5); g.globalAlpha = 1; } tag(g, '✘ Không dùng thang máy', 890, 400, '#fff', 'rgba(220,38,38,.95)', 13); tag(g, 'Tránh xa phía có cháy →', 600, 330, '#fff', 'rgba(22,101,52,.9)', 15); }
+            if (ph === 3) { g.fillStyle = '#7c3aed'; g.beginPath(); g.arc(735, 480, 13, 0, 7); g.fill(); g.fillStyle = '#fcd5b5'; g.beginPath(); g.arc(735, 462, 9, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(744, 470, 14, 18);
+                const n = clamp(Math.floor((e - 0.6) / 0.28) + 1, 0, 12); tag(g, `Điểm danh: ${n}/12 ✔`, 820, 420, '#fff', 'rgba(124,58,237,.95)', 15);
+                tag(g, '☎ 114 – Cứu nạn cứu hộ', 560, 400, '#fff', 'rgba(220,38,38,.95)', 18); }
+            // khung nhỏ minh họa cúi thấp dưới lớp khói
+            if (ph === 1) {
+                const X = 40, Y = 320, w = 460, h = 220; g.fillStyle = '#f8fafc'; rr(g, X, Y, w, h, 14); g.fill(); g.strokeStyle = '#475569'; g.lineWidth = 2; g.stroke();
+                g.save(); rr(g, X, Y, w, h, 14); g.clip(); const sm = g.createLinearGradient(0, Y, 0, Y + 130); sm.addColorStop(0, 'rgba(51,65,85,.9)'); sm.addColorStop(1, 'rgba(51,65,85,0)'); g.fillStyle = sm; g.fillRect(X, Y, w, 130);
+                for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(30,41,59,.25)'; g.beginPath(); g.arc(X + ((i * 70 + t * 40) % (w + 60)) - 30, Y + 30 + (i % 3) * 18, 30, 0, 7); g.fill(); } g.restore();
+                text(g, 'Khói nóng – độc (trên cao)', X + 16, Y + 30, '#fff', 15); text(g, 'Khí sạch hơn (sát sàn)', X + 16, Y + h - 14, '#166534', 15);
+                const bx = X + 230 + Math.sin(t * 2) * 30, by = Y + h - 22; g.strokeStyle = '#2563eb'; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(bx - 50, by - 50); g.lineTo(bx + 20, by - 66); g.stroke();
+                g.strokeStyle = '#1e3a8a'; g.lineWidth = 10; g.beginPath(); g.moveTo(bx - 50, by - 50); g.lineTo(bx - 40, by - 14); g.lineTo(bx - 70, by); g.moveTo(bx - 50, by - 50); g.lineTo(bx - 10, by - 20); g.lineTo(bx - 20, by); g.stroke();
+                g.fillStyle = '#fcd5b5'; g.beginPath(); g.arc(bx + 36, by - 68, 13, 0, 7); g.fill(); g.fillStyle = '#38bdf8'; g.fillRect(bx + 36, by - 70, 14, 10); tag(g, 'khăn ướt', bx + 80, by - 90, '#0f172a', 'rgba(255,255,255,.9)', 12);
+            }
         }
     });
 })();
