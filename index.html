@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduHub 3D & AI v7.1 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
+    <title>EduHub 3D & AI v7.3 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -36,7 +36,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg md:text-xl font-extrabold tracking-tight">EDUHUB 3D & AI</h1>
-                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v7.1 — 15 MÔN THCS • AI SOI SGK</span>
+                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v7.3 — 15 MÔN THCS • AI SOI SGK</span>
                     </div>
                     <p class="text-xs text-blue-100">Hệ sinh thái SGK Sống đa phương thức & Kho học liệu Google Drive Dự Án</p>
                 </div>
@@ -1390,7 +1390,7 @@ function friendlyError(status, msg = '') {
     const m = msg.toLowerCase();
     if (m.includes('api key not valid') || m.includes('api_key_invalid')) return 'Khóa API không hợp lệ. Hãy bấm "Sao chép khóa" trong Google AI Studio rồi dán lại (khóa dạng AQ.… hoặc AIza…).';
     if (status === 403) return 'Khóa API bị từ chối (chưa bật Gemini API hoặc khóa bị giới hạn tên miền). Chi tiết: ' + msg;
-    if (status === 429) return 'Đã hết lượt dùng miễn phí của Google' + (/per.?day|daily|RequestsPerDay/i.test(msg) ? ' TRONG NGÀY (mai dùng tiếp, hoặc dùng Thư viện đã duyệt)' : ' trong phút này — đợi khoảng 1 phút rồi thử lại') + '.';
+    if (status === 429) return 'Đã hết lượt dùng miễn phí của Google' + (/per.?day|daily|RequestsPerDay/i.test(msg) ? ' TRONG NGÀY ở mọi model khóa này dùng được (Google cấp lượt mới khoảng 15 giờ chiều mỗi ngày (giờ VN); trong lúc chờ: dùng Thư viện đã duyệt, hoặc bật trả phí cho khóa trong Google AI Studio để có nhiều lượt hơn)' : ' trong phút này — đợi khoảng 1 phút rồi thử lại') + '.';
     if (status === 404) return 'Model AI không còn khả dụng, hệ thống sẽ tự chọn model khác ở lần sau.';
     if (status === 408) return 'AI trả lời quá chậm (mạng hoặc máy chủ Google nghẽn). Thử lại, hoặc dùng bài trong Thư viện đã duyệt.';
     if (status >= 500) return 'Máy chủ Google đang bận, thử lại sau ít phút.';
@@ -1438,8 +1438,12 @@ function pickModels(names) {
 async function getModels(key, force = false) {
     const cacheKey = 'eduhub_models_' + key.slice(-6);
     const c = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-    if (!force && c && c.v === 3 && Date.now() - c.t < (c.diag ? 7 : 3) * 86400e3) { AVAIL = c.avail || []; return c; }
-    const m = pickModels(await listModels(key));
+    if (!force && c && c.v === 3 && Date.now() - c.t < (c.diag ? 7 : 3) * 86400e3) {
+        AVAIL = c.avail || []; ALL_MODELS = c.all || [];
+        if (!c.all) listModels(key).then(n => { c.all = pickModels(n).avail; ALL_MODELS = c.all; localStorage.setItem(cacheKey, JSON.stringify(c)); }).catch(() => { });   // bản lưu cũ chưa có danh sách đầy đủ
+        return c;
+    }
+    const m = pickModels(await listModels(key)); m.all = m.avail; ALL_MODELS = m.all;
     if (!m.text) throw new Error('Khóa hợp lệ nhưng không tìm thấy model Gemini nào dùng được.');
     const v = { ...m, t: Date.now(), v: 3 }; AVAIL = m.avail;
     localStorage.setItem(cacheKey, JSON.stringify(v));
@@ -1468,7 +1472,13 @@ async function geminiRaw(key, model, body, timeout = CALL_TIMEOUT) {
 // Model dự phòng khi model chính quá tải (Google báo 503/500) hoặc hết lượt theo phút (429): mỗi model có hạn mức riêng
 const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 let AVAIL = [];                       // model khóa này có (lấy từ danh sách của Google)
-const COOL = {};                      // model vừa báo hết lượt (429) → tạm tránh 60 giây
+// model vừa báo hết lượt (429) → tạm tránh 60 giây; hết lượt NGÀY → nhớ đến hết ngày (lưu lại cả khi tải lại trang)
+const COOL_STORE = 'eduhub_cool';
+const COOL = (() => { try { const c = JSON.parse(localStorage.getItem(COOL_STORE) || '{}'), n = Date.now(); for (const k in c) if (c[k] < n) delete c[k]; return c; } catch (e) { return {}; } })();
+let ALL_MODELS = [];                  // mọi model khóa này có (kể cả model chậm) — dùng khi model chính hết lượt ngày
+const dayQuotaHit = () => Object.values(COOL).some(t => t - Date.now() > 300000 + 60000);
+function coolDay(m) { const d = new Date(); d.setUTCHours(8, 5, 0, 0); if (d <= Date.now()) d.setUTCDate(d.getUTCDate() + 1); COOL[m] = d.getTime();   // Google cấp lượt mới lúc nửa đêm giờ Mỹ (≈ 15 giờ chiều giờ VN)
+    try { localStorage.setItem(COOL_STORE, JSON.stringify(Object.fromEntries(Object.entries(COOL).filter(([, t]) => t - Date.now() > 3600000)))); } catch (e) { } }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // TĂNG TỐC: tắt chế độ "suy nghĩ" (thinking) — với việc đọc trang SGK, suy nghĩ dài làm chậm 3–10 lần mà không chính xác hơn đáng kể
 const NO_THINK_CFG = new Set();
@@ -1478,9 +1488,17 @@ function withFast(base, model) {
 }
 async function gemini(key, model, parts, json = true, quiet = false) {
     const base = { contents: [{ role: 'user', parts }], generationConfig: json ? { responseMimeType: 'application/json', temperature: 0.4 } : { temperature: 0.7 } };
-    const pool = (AVAIL.length ? AVAIL : FALLBACK_MODELS).filter(m => m !== model);
-    const now = Date.now();
-    const models = [model, ...pool].sort((a, b) => ((COOL[a] || 0) > now) - ((COOL[b] || 0) > now)).slice(0, 3);
+    const dead = deadModels(), now = Date.now();
+    // thứ tự: model chính → model đã đo nhanh → mọi model khác khóa này có (chậm hơn nhưng còn lượt riêng)
+    const cand = [...new Set([model, ...AVAIL, ...ALL_MODELS, ...(AVAIL.length ? [] : FALLBACK_MODELS)])].filter(m => !dead.includes(m));
+    const fresh = cand.filter(m => !((COOL[m] || 0) > now));
+    const models = (fresh.length ? fresh : cand).slice(0, 3);
+    // hết model để thử mà khóa chưa có danh sách đầy đủ → lấy danh sách từ Google (lượt này không tính vào hạn mức) rồi thử tiếp
+    const extend = async () => {
+        if (!ALL_MODELS.length && key !== 'PROXY') { try { ALL_MODELS = pickModels(await listModels(key)).avail; } catch (e) { } }
+        const d = deadModels(), t = Date.now();
+        ALL_MODELS.filter(m => !models.includes(m) && !d.includes(m) && !((COOL[m] || 0) > t)).slice(0, 3 - Math.min(2, models.length - 1)).forEach(m => models.push(m));
+    };
     let last = { status: 0, msg: '' }, tries = 0;
     for (let i = 0; i < models.length; i++) {
         for (let a = 0; a < 2; a++) {
@@ -1500,9 +1518,9 @@ async function gemini(key, model, parts, json = true, quiet = false) {
             if (!(x.status >= 500 || x.status === 429 || x.status === 408)) throw new Error(friendlyError(x.status, msg)); // khóa sai, ảnh lỗi… → báo ngay
             tries++;
             if (!quiet) try { setStatus(`<i class="fa-solid fa-rotate fa-spin mr-1"></i> Máy chủ Google đang bận — EduHub tự thử lại${i ? ' bằng model dự phòng' : ''} (lần ${tries + 1})...`); } catch (e) { }
-            if (x.status === 429) COOL[models[i]] = Date.now() + (/per.?day|daily|RequestsPerDay/i.test(msg) ? 6 * 3600000 : 60000);
+            if (x.status === 429) { if (/per.?day|daily|RequestsPerDay/i.test(msg)) coolDay(models[i]); else COOL[models[i]] = Date.now() + 60000; }
             if (x.status === 408) COOL[models[i]] = Date.now() + 300000;   // model quá chậm → để cuối hàng 5 phút
-            if (x.status === 429 || x.status === 408) break;  // hết lượt theo phút / quá chậm → đổi model ngay
+            if (x.status === 429 || x.status === 408) { if (i === models.length - 1 && models.length < 5) await extend(); break; }  // hết lượt / quá chậm → đổi model ngay
             await sleep(a ? 4000 : 1500);
         }
     }
@@ -1665,7 +1683,7 @@ async function analyze({ image, text, from }) {
         pending = null; if (image) showPreview(image, false);
         renderResult(data, { imageModel: m.image, source: 'ai', logId, image, from: from?.label });
         remoteReply(from, { type: 'result', data, ms });
-        extraP.finally(() => runVerification(key, usedModel, data, image, text, logId));   // phản biện chạy sau, tránh 3 lượt gọi cùng lúc (Google giới hạn lượt/phút)
+        extraP.finally(() => { if (dayQuotaHit()) { const b = $('verify-box'); if (b) b.innerHTML = 'Đang thiếu lượt AI hôm nay → tạm không tự phản biện để dành lượt cho việc soi trang. <button onclick="scanReverify()" class="underline font-bold">Phản biện ngay</button>'; } else runVerification(key, usedModel, data, image, text, logId); });   // phản biện chạy sau, tránh 3 lượt gọi cùng lúc (Google giới hạn lượt/phút)
         extraP.then(x => {
             if (!x || current?.opt?.logId !== logId) return;
             if (x.kich_ban_video?.canh?.length) current.d.kich_ban_video = x.kich_ban_video;
@@ -1733,6 +1751,10 @@ function renderResult(d, opt = {}) {
     renderShareBar(d, opt);
     mathify($('scan-result'));
     if (tabs.length) window.scanShow(tabs[0][0]);
+    // đang đứng ở phòng môn khác (vd. thẻ Lịch sử mà soi trang Sinh) → chuyển sang phòng đúng môn, giữ kết quả
+    if (SEL[d.mon] && window.__eduhubTab !== d.mon && (SEL[window.__eduhubTab] || window.__eduhubTab === 'scanner') && window.switchTab) {
+        window.__keepScan = true; try { window.switchTab(d.mon); } finally { window.__keepScan = false; }
+    }
     if (d.van_ban_goc) ttsPrefetch([d.van_ban_goc], d.mon === 'tienganh' ? 'en-US' : 'vi-VN');
     $('scan-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -2267,7 +2289,8 @@ window.mountScanner = function (tab) {
     const ui = $('scan-ui'); if (!ui) return;
     const isSubject = !!SEL[tab]; const target = isSubject ? $('view-' + tab) : (tab === 'scanner' ? $('view-scanner') : null);
     if (!target) { stopCamera(); return; }
-    if (ui.parentElement !== target) {
+    if (ui.parentElement !== target && window.__keepScan) { target.prepend(ui); }   // chuyển sang phòng của môn AI nhận ra, giữ nguyên kết quả
+    else if (ui.parentElement !== target) {
         stopCamera(); disposeAll(); $('scan-result').innerHTML = ''; setStatus('Sẵn sàng.');
         const pv = $('scan-preview'); pv.classList.remove('hidden');
         pv.innerHTML = '<i class="fa-solid fa-book-open text-4xl text-amber-400 mb-2"></i><span class="text-xs text-slate-300">Ảnh trang sách giáo khoa sẽ hiển thị tại đây</span>';
@@ -2276,6 +2299,7 @@ window.mountScanner = function (tab) {
     $('scan-subject').value = isSubject ? SEL[tab] : '';
     $('scan-back').classList.toggle('hidden', isSubject);
     $('scan-below').classList.toggle('hidden', !isSubject);
+    if (isSubject) $('scan-below').innerHTML = `<i class="fa-solid fa-arrow-down mr-1"></i> Phòng thực hành có sẵn của môn ${esc(SEL[tab])}`;
     $('scan-ui-title').innerText = isSubject ? `Soi SGK môn ${SEL[tab]} — AI tạo 3D, hình chiếu, video, cách giải` : 'Soi Trang SGK — AI Tạo 3D, Hình Chiếu, Video, Cách Giải';
     $('scan-text').placeholder = isSubject ? `Gõ hoặc dán nội dung môn ${SEL[tab]}: ${HINT[tab]}...` : 'Ví dụ: Cho hình chóp tứ giác đều có cạnh đáy 6 cm, chiều cao 4 cm. Tính thể tích...';
     const own = isSubject && DEMOS[tab];
@@ -2672,7 +2696,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.1-0812';
+const EDUHUB_BUILD = '7.3-0812';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -3300,8 +3324,9 @@ window.diagAI = async function () {
             if (/lite/.test(ok[0][0]) && full && full[1] <= Math.max(2 * ok[0][1], 3) && full[1] <= 10) ok.unshift(...ok.splice(ok.indexOf(full), 1));
             const best = ok[0][0], fast = (ok.find(x => /lite/.test(x[0]) && x[0] !== best) || ok[1])?.[0] || null;
             // chỉ giữ model trả lời được (xếp theo tốc độ); model quá chậm / lỗi bị bỏ, model hết lượt để cuối
-            const v = { ...m, text: best, fast, avail: [...ok.map(o => o[0]), ...m.avail.filter(n => quota.includes(n))], t: Date.now(), v: 3, diag: true };
-            localStorage.setItem('eduhub_models_' + key.slice(-6), JSON.stringify(v)); AVAIL = v.avail;
+            // model chậm/hết lượt vẫn giữ trong danh sách "all" để dự phòng khi model nhanh hết lượt ngày
+            const v = { ...m, text: best, fast, avail: [...ok.map(o => o[0]), ...m.avail.filter(n => quota.includes(n))], all: [...ok.map(o => o[0]), ...m.avail.filter(n => !ok.some(o => o[0] === n) && !deadModels().includes(n))], t: Date.now(), v: 3, diag: true };
+            localStorage.setItem('eduhub_models_' + key.slice(-6), JSON.stringify(v)); AVAIL = v.avail; ALL_MODELS = v.all;
             verdict = `<div class="mt-2 font-bold text-emerald-700">✔ Đã chọn <b>${esc(best)}</b> (${ok[0][1].toFixed(1)} giây) làm model chính${fast ? ', dự phòng nhanh: ' + esc(fast) : ''}. Một lượt soi trang SGK thật thường lâu hơn khoảng 2–3 lần số giây này.</div>`;
         }
         out.innerHTML = `<table class="w-full text-left"><tr class="font-bold"><td>Bước / model</td><td>Kết quả</td><td>Thời gian</td><td>Ghi chú</td></tr>${res.join('')}</table>${verdict}`;
@@ -3702,6 +3727,320 @@ window.drawBoatCanvas = function (g, x, y, big, dir, o = {}) {
         if (!running) { running = true; requestAnimationFrame(scene); }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+    </script>
+    <script>
+
+// ============ v7.2 — SÂN KHẤU ĐỘNG CHO TỪNG MÔN (giống sa bàn Bạch Đằng): giai đoạn, chuyển động, lời kể ============
+(function () {
+    const W = 1200, H = 560;
+    const ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+    function tag(g, text, x, y, fg = '#fde68a', bg = 'rgba(15,23,42,.78)', size = 17) {
+        g.font = `bold ${size}px "Be Vietnam Pro", Arial`; const w = g.measureText(text).width + 18;
+        g.fillStyle = bg; rr(g, x - w / 2, y - size, w, size + 12, 8); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.fillText(text, x, y + 1); g.textAlign = 'left';
+    }
+    function arrow(g, x1, y1, x2, y2, color, w = 6) {
+        g.strokeStyle = color; g.fillStyle = color; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+        const a = Math.atan2(y2 - y1, x2 - x1), L = w * 3.2; g.beginPath(); g.moveTo(x2 + Math.cos(a) * w, y2 + Math.sin(a) * w); g.lineTo(x2 - L * Math.cos(a - 0.5), y2 - L * Math.sin(a - 0.5)); g.lineTo(x2 - L * Math.cos(a + 0.5), y2 - L * Math.sin(a + 0.5)); g.fill();
+    }
+    function cloud(g, x, y, s, dark) { g.fillStyle = dark ? '#64748b' : '#f8fafc'; [[0, 0, 26], [24, -10, 30], [52, 0, 24], [26, 8, 26]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(x + dx * s, y + dy * s, r * s, 0, 7); g.fill(); }); }
+    function sun(g, x, y, r, t) { g.fillStyle = '#facc15'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#fde047'; g.lineWidth = 3; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + t * 0.4; g.beginPath(); g.moveTo(x + Math.cos(a) * (r + 6), y + Math.sin(a) * (r + 6)); g.lineTo(x + Math.cos(a) * (r + 16), y + Math.sin(a) * (r + 16)); g.stroke(); } }
+
+    // ---------- khung dùng chung ----------
+    function Stage(view, cfg) {
+        const host = document.getElementById('view-' + view); if (!host || host.querySelector('.stage-card')) return;
+        const card = document.createElement('div'); card.className = 'stage-card bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3';
+        card.innerHTML = `<div class="flex flex-wrap items-center gap-2"><h3 class="font-extrabold text-slate-900 text-lg mr-auto"><i class="fa-solid ${cfg.icon} mr-1" style="color:${cfg.color}"></i> ${cfg.title}</h3>
+            ${cfg.phases.map((p, i) => `<button data-i="${i}" class="st-ph px-3 py-1.5 rounded-lg text-xs font-bold">${i + 1}. ${p.t}</button>`).join('')}
+            <button class="st-play px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:${cfg.color}">▶ Chạy cả bài (có lời kể)</button></div>
+          ${cfg.controls || ''}
+          <div class="rounded-2xl p-2" style="background:#0b1324"><canvas class="w-full rounded-xl"></canvas></div>
+          <p class="st-desc text-sm text-slate-700"></p>`;
+        const first = host.firstElementChild; first && first.nextSibling ? host.insertBefore(card, first.nextSibling) : host.appendChild(card);
+        const cv = card.querySelector('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+        const st = { ph: 0, from: 0, t0: performance.now(), card, auto: null };
+        const go = i => {
+            st.from = st.ph; st.ph = i; st.t0 = performance.now(); cfg.onPhase && cfg.onPhase(st, i);
+            card.querySelectorAll('.st-ph').forEach(b => { const on = +b.dataset.i === i; b.style.background = on ? cfg.color : '#f1f5f9'; b.style.color = on ? '#fff' : '#334155'; });
+            card.querySelector('.st-desc').innerHTML = `<b>${i + 1}. ${cfg.phases[i].t}:</b> ${cfg.phases[i].d}`;
+        };
+        card.querySelectorAll('.st-ph').forEach(b => b.onclick = () => { clearTimeout(st.auto); go(+b.dataset.i); });
+        card.querySelector('.st-play').onclick = () => {
+            clearTimeout(st.auto); let i = 0;
+            const say = (txt, cb) => window.eduSay ? window.eduSay(txt, 'vi-VN', 1, cb) : (st.auto = setTimeout(cb, 7000));
+            const nx = () => { go(i); say(`${cfg.phases[i].t}. ${cfg.phases[i].d.replace(/<[^>]+>/g, '')}`, () => { i++; if (i < cfg.phases.length) st.auto = setTimeout(nx, 700); }); };
+            nx();
+        };
+        cfg.init && cfg.init(st, card);
+        go(0); st.from = 0;
+        const loop = now => {
+            if (cv.offsetParent) { const k = ease(clamp((now - st.t0) / 2200, 0, 1)); g.save(); cfg.draw(g, now / 1000, st.ph, k, st); g.restore(); }
+            requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+    }
+
+    // ================= ĐỊA LÍ: gió mùa & mùa nước nổi =================
+    const VN = [[102.1, 22.4], [103, 22.8], [104, 22.8], [105.3, 23.3], [106.7, 22.9], [107.4, 22], [108, 21.5], [106.8, 20.7], [106, 19.9], [105.8, 19], [106.5, 18], [107.1, 17], [108.2, 16.1], [108.9, 15.2], [109.2, 13.8], [109.3, 12.3], [109, 11.4], [108, 10.8], [107, 10.4], [106.7, 9.9], [106.2, 9.4], [105.3, 8.6], [104.8, 8.7], [104.9, 9.9], [104.5, 10.4], [105.1, 10.9], [106, 11.4], [106.4, 11.9], [107.5, 12.3], [107.6, 13.6], [107.5, 14.6], [107.4, 15.5], [106.8, 16.4], [106.3, 17.2], [105.6, 18.2], [104.9, 18.8], [104.5, 19.5], [104, 19.7], [104.4, 20.3], [103.2, 20.8], [102.7, 21.6]];
+    const MX = lon => 40 + (lon - 98) * 52, MY = lat => 18 + (24 - lat) * 34;
+    function vnPath(g) { g.beginPath(); VN.forEach(([a, b], i) => i ? g.lineTo(MX(a), MY(b)) : g.moveTo(MX(a), MY(b))); g.closePath(); }
+    function flowArrows(g, t, pts, color, n = 7) {   // các mũi tên gió chạy dọc đường
+        for (let i = 0; i < n; i++) {
+            const k = ((t * 0.25 + i / n) % 1); const [x1, y1, x2, y2] = pts(i);
+            const x = lerp(x1, x2, k), y = lerp(y1, y2, k), dx = (x2 - x1) * 0.12, dy = (y2 - y1) * 0.12;
+            g.globalAlpha = Math.sin(k * Math.PI); arrow(g, x - dx, y - dy, x, y, color, 7); g.globalAlpha = 1;
+        }
+    }
+    function floodScene(g, t, ph, k) {   // mặt cắt cánh đồng An Giang (bên phải)
+        const X0 = 640, Y0 = 70, w = 530, h = 420;
+        g.fillStyle = '#bae6fd'; rr(g, X0, Y0, w, h, 16); g.fill();
+        g.save(); rr(g, X0, Y0, w, h, 16); g.clip();
+        const lvl = ph === 2 ? lerp(0, 1, k) : ph === 3 ? lerp(1, 0, k) : 0;  // mực nước
+        const ground = Y0 + 300;
+        if (ph === 3 && k > 0.5) { g.fillStyle = '#a16207'; g.fillRect(X0, ground - 6, w, 8); }
+        g.fillStyle = '#65a30d'; g.fillRect(X0, ground, w, h);
+        // lúa
+        const rice = ph === 3 ? k : ph === 2 ? 0 : 1;
+        for (let x = X0 + 120; x < X0 + w; x += 16) { const hh = 10 + 26 * rice; g.strokeStyle = rice > 0.6 ? '#facc15' : '#16a34a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, ground); g.quadraticCurveTo(x + 4, ground - hh * 0.6, x + Math.sin(t * 2 + x) * 3, ground - hh); g.stroke(); }
+        // sông bên trái
+        g.fillStyle = '#1d4ed8'; g.fillRect(X0, ground - 30, 110, h);
+        // nước nổi
+        if (lvl > 0) { const wy = ground - lvl * 130; const wg = g.createLinearGradient(0, wy, 0, ground); wg.addColorStop(0, 'rgba(146,96,40,.85)'); wg.addColorStop(1, 'rgba(120,80,30,.9)'); g.fillStyle = wg; g.fillRect(X0, wy, w, ground - wy + 2);
+            g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; for (let x = X0; x < X0 + w; x += 40) { g.beginPath(); g.moveTo(x + (t * 30) % 40, wy + 4); g.quadraticCurveTo(x + 10 + (t * 30) % 40, wy, x + 20 + (t * 30) % 40, wy + 4); g.stroke(); }
+            for (let i = 0; i < 6; i++) { const fx = X0 + ((t * 60 + i * 97) % w), fy = wy + 30 + (i % 3) * 30; g.fillStyle = '#e2e8f0'; g.beginPath(); g.ellipse(fx, fy, 9, 4, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(fx - 9, fy); g.lineTo(fx - 15, fy - 4); g.lineTo(fx - 15, fy + 4); g.fill(); }
+            for (let i = 0; i < 5; i++) { const bx = X0 + 160 + i * 70; g.fillStyle = '#facc15'; g.beginPath(); g.arc(bx, wy - 14, 5, 0, 7); g.fill(); g.strokeStyle = '#15803d'; g.beginPath(); g.moveTo(bx, wy - 9); g.lineTo(bx, wy + 6); g.stroke(); }
+        }
+        // nhà sàn
+        const hx = X0 + 400; g.fillStyle = '#78350f'; for (const px of [hx, hx + 70]) g.fillRect(px, ground - 120, 6, 120); g.fillStyle = '#a16207'; g.fillRect(hx - 10, ground - 150, 96, 34); g.fillStyle = '#7c2d12'; g.beginPath(); g.moveTo(hx - 20, ground - 148); g.lineTo(hx + 38, ground - 190); g.lineTo(hx + 96, ground - 148); g.fill();
+        sun(g, X0 + w - 60, Y0 + 50, 22, t);
+        g.restore();
+        tag(g, ph === 2 ? 'Mùa nước nổi (tháng 8 – 11): nước mang phù sa, cá linh, bông điên điển' : ph === 3 ? 'Nước rút (tháng 12): phù sa bồi đắp → xuống giống lúa' : 'Cánh đồng An Giang', X0 + w / 2, Y0 + h - 14, '#fff', 'rgba(15,23,42,.75)', 15);
+    }
+    Stage('dialy', {
+        title: 'Sa bàn khí hậu Việt Nam & mùa nước nổi', icon: 'fa-wind', color: '#0891b2',
+        phases: [
+            { t: 'Gió mùa Đông Bắc', d: 'Từ tháng 11 đến tháng 4, gió lạnh từ phía bắc thổi xuống: miền Bắc có mùa đông lạnh; Nam Bộ và An Giang bước vào <b>mùa khô</b>, nắng nhiều.' },
+            { t: 'Gió mùa Tây Nam', d: 'Từ tháng 5 đến tháng 10, gió từ biển phía tây nam mang nhiều hơi ẩm, gây <b>mùa mưa</b> cho Nam Bộ và Tây Nguyên.' },
+            { t: 'Mùa nước nổi', d: 'Khoảng tháng 8 đến 11, nước sông Mê Công dâng tràn đồng ruộng An Giang, mang phù sa, cá linh, bông điên điển. Người dân ở nhà sàn, đánh bắt cá.' },
+            { t: 'Nước rút – phù sa', d: 'Nước rút để lại lớp phù sa màu mỡ; nông dân xuống giống lúa Đông Xuân, đồng lúa xanh rồi chín vàng.' }
+        ],
+        draw(g, t, ph, k) {
+            const sea = g.createLinearGradient(0, 0, 0, H); sea.addColorStop(0, '#0c4a6e'); sea.addColorStop(1, '#075985'); g.fillStyle = sea; g.fillRect(0, 0, W, H);
+            g.fillStyle = '#3f6212'; g.globalAlpha = 0.55; g.fillRect(0, 0, MX(108), MY(21.6)); g.beginPath(); g.moveTo(0, MY(21.6)); VN.slice(26).concat([VN[0]]).forEach(([a, b]) => g.lineTo(MX(a), MY(b))); g.lineTo(MX(104.5), MY(10.4)); g.lineTo(MX(102.5), MY(10.5)); g.lineTo(0, MY(12)); g.fill(); g.globalAlpha = 1;
+            tag(g, 'Trung Quốc', MX(104), MY(23.6), '#e2e8f0', 'rgba(0,0,0,.35)', 14); tag(g, 'Lào', MX(103.4), MY(18.6), '#e2e8f0', 'rgba(0,0,0,.35)', 14); tag(g, 'Cam-pu-chia', MX(104.2), MY(12.6), '#e2e8f0', 'rgba(0,0,0,.35)', 14); tag(g, 'Biển Đông', MX(111.5), MY(15), '#bae6fd', 'rgba(0,0,0,.3)', 16);
+            const land = g.createLinearGradient(0, 0, 0, H); land.addColorStop(0, ph === 0 ? '#a7f3d0' : '#4ade80'); land.addColorStop(1, '#16a34a'); g.fillStyle = land; vnPath(g); g.fill(); g.strokeStyle = '#facc15'; g.lineWidth = 2; vnPath(g); g.stroke();
+            [['Hà Nội', 105.85, 21.03], ['Huế', 107.6, 16.46], ['TP Hồ Chí Minh', 106.7, 10.8], ['An Giang', 105.2, 10.45]].forEach(([n, a, b]) => { g.fillStyle = n === 'An Giang' ? '#e11d48' : '#0f172a'; g.beginPath(); g.arc(MX(a), MY(b), n === 'An Giang' ? 7 : 5, 0, 7); g.fill(); tag(g, n, MX(a) + (n === 'An Giang' ? -60 : 70), MY(b) + 6, n === 'An Giang' ? '#fecdd3' : '#fde68a', 'rgba(15,23,42,.7)', 13); });
+            if (ph === 0) {
+                flowArrows(g, t, i => [MX(111) + i * 10, MY(25) + i * 12, MX(104.5) + i * 14, MY(18.5) + i * 22], '#7dd3fc');
+                for (let i = 0; i < 10; i++) { const x = MX(103.5) + (i * 47) % 220, y = MY(23) + ((t * 40 + i * 31) % 140); g.fillStyle = '#fff'; g.font = '18px Arial'; g.fillText('❄', x, y); }
+                sun(g, MX(106.6), MY(9.4), 22, t); tag(g, 'Gió lạnh, khô ❄', MX(110.5), MY(22.6), '#e0f2fe', 'rgba(3,105,161,.85)'); tag(g, 'Nam Bộ: mùa khô ☀', MX(107.6), MY(7.6), '#fef3c7', 'rgba(180,83,9,.9)');
+            }
+            if (ph === 1) {
+                flowArrows(g, t, i => [MX(98.8) + i * 8, MY(6.5) + i * 4, MX(106.5) + i * 12, MY(14) - i * 14], '#fb923c');
+                [[105.6, 12.4], [107.2, 13.8], [106.2, 10.6], [104.6, 10.9]].forEach(([a, b], i) => { cloud(g, MX(a) - 30, MY(b) - 28, 0.8, true); g.strokeStyle = '#93c5fd'; g.lineWidth = 2; for (let r = 0; r < 6; r++) { const rx = MX(a) - 20 + r * 9, ry = MY(b) - 8 + ((t * 120 + r * 23 + i * 40) % 50); g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx - 3, ry + 9); g.stroke(); } });
+                tag(g, 'Gió ẩm từ biển 🌧', MX(100.5), MY(8.2), '#ffedd5', 'rgba(194,65,12,.9)'); tag(g, 'Nam Bộ, Tây Nguyên: mùa mưa', MX(108.4), MY(7.6), '#dbeafe', 'rgba(29,78,216,.9)');
+            }
+            if (ph >= 2) floodScene(g, t, ph, k);
+            tag(g, ['Tháng 11 – 4', 'Tháng 5 – 10', 'Tháng 8 – 11', 'Tháng 12 – 2'][ph], 110, 40, '#0f172a', '#fde68a', 18);
+        }
+    });
+
+    // ================= VẬT LÍ: định luật Ôm =================
+    Stage('vatly', {
+        title: 'Phòng thí nghiệm ảo: Định luật Ôm', icon: 'fa-bolt', color: '#0284c7',
+        controls: `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm items-center">
+            <label>Hiệu điện thế U: <b class="ohm-uv">6</b> V<input class="ohm-u w-full" type="range" min="0" max="12" step="0.5" value="6"></label>
+            <label>Điện trở R: <b class="ohm-rv">10</b> Ω<input class="ohm-r w-full" type="range" min="2" max="30" step="1" value="10"></label>
+            <button class="ohm-sw px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold">Bật / tắt công tắc</button></div>`,
+        phases: [
+            { t: 'Mạch hở', d: 'Công tắc mở: mạch điện bị ngắt, <b>không có dòng điện</b>, ampe kế chỉ 0, đèn không sáng.' },
+            { t: 'Đóng mạch', d: 'Đóng công tắc: dòng điện chạy từ cực dương qua dây dẫn, điện trở, đèn rồi về cực âm. <b>I = U : R</b>.' },
+            { t: 'Tăng U', d: 'Giữ nguyên R, tăng hiệu điện thế U thì cường độ dòng điện I tăng, đèn sáng hơn: <b>I tỉ lệ thuận với U</b>.' },
+            { t: 'Tăng R', d: 'Giữ nguyên U, tăng điện trở R thì I giảm, đèn tối đi: <b>I tỉ lệ nghịch với R</b>.' }
+        ],
+        init(st, card) {
+            st.U = 6; st.R = 10; st.on = false; st.q = 0;
+            const sync = () => { card.querySelector('.ohm-u').value = st.U; card.querySelector('.ohm-r').value = st.R; card.querySelector('.ohm-uv').innerText = st.U; card.querySelector('.ohm-rv').innerText = st.R; };
+            st.sync = sync;
+            card.querySelector('.ohm-u').oninput = e => { st.U = +e.target.value; sync(); };
+            card.querySelector('.ohm-r').oninput = e => { st.R = +e.target.value; sync(); };
+            card.querySelector('.ohm-sw').onclick = () => { st.on = !st.on; };
+        },
+        onPhase(st, i) { if (i === 0) { st.on = false; st.U = 6; st.R = 10; } if (i === 1) { st.on = true; st.U = 6; st.R = 10; } if (i === 2) { st.on = true; st.U = 12; st.R = 10; } if (i === 3) { st.on = true; st.U = 12; st.R = 30; } st.sync && st.sync(); },
+        draw(g, t, ph, k, st) {
+            g.fillStyle = '#0f172a'; g.fillRect(0, 0, W, H);
+            g.strokeStyle = 'rgba(148,163,184,.08)'; g.lineWidth = 1; for (let x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+            const I = st.on ? st.U / st.R : 0, L = 140, R = 960, T = 120, B = 440;
+            // dây dẫn
+            g.strokeStyle = '#f59e0b'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(L, T); g.lineTo(R, T); g.lineTo(R, B); g.lineTo(L, B); g.closePath(); g.stroke();
+            // pin
+            g.fillStyle = '#0f172a'; g.fillRect(L - 30, 230, 60, 100); g.fillStyle = '#1e293b'; rr(g, L - 40, 220, 80, 120, 10); g.fill(); g.fillStyle = '#ef4444'; g.fillRect(L - 40, 220, 80, 30); g.fillStyle = '#fff'; g.font = 'bold 22px Arial'; g.textAlign = 'center'; g.fillText('+', L, 243); g.fillText('−', L, 330); g.font = 'bold 16px Arial'; g.fillText(st.U + ' V', L, 290); g.textAlign = 'left';
+            // công tắc (trên)
+            const sx = 380; g.fillStyle = '#0f172a'; g.fillRect(sx - 10, T - 10, 100, 20); g.fillStyle = '#94a3b8'; g.beginPath(); g.arc(sx, T, 7, 0, 7); g.arc(sx + 80, T, 7, 0, 7); g.fill();
+            g.strokeStyle = '#e2e8f0'; g.lineWidth = 6; g.beginPath(); g.moveTo(sx, T); const ang = st.on ? 0 : -0.55; g.lineTo(sx + 80 * Math.cos(ang), T + 80 * Math.sin(ang)); g.stroke(); tag(g, st.on ? 'Công tắc: ĐÓNG' : 'Công tắc: MỞ', sx + 40, T - 40, st.on ? '#bbf7d0' : '#fecaca');
+            // điện trở (dưới)
+            const rx = 520; g.fillStyle = '#0f172a'; g.fillRect(rx - 10, B - 14, 180, 28); g.fillStyle = '#d6b98c'; rr(g, rx, B - 18, 160, 36, 10); g.fill(); [30, 60, 90, 120].forEach((d, i) => { g.fillStyle = ['#7c2d12', '#000', '#dc2626', '#facc15'][i]; g.fillRect(rx + d, B - 18, 10, 36); }); tag(g, 'R = ' + st.R + ' Ω', rx + 80, B + 50);
+            // đèn (phải)
+            const by = 280, glow = clamp(I / 1.2, 0, 1);
+            if (glow > 0) { const rg = g.createRadialGradient(R, by, 10, R, by, 60 + 140 * glow); rg.addColorStop(0, `rgba(253,224,71,${0.9 * glow})`); rg.addColorStop(1, 'rgba(253,224,71,0)'); g.fillStyle = rg; g.beginPath(); g.arc(R, by, 60 + 140 * glow, 0, 7); g.fill(); }
+            g.fillStyle = '#0f172a'; g.fillRect(R - 20, by - 60, 40, 120); g.fillStyle = glow > 0 ? `rgb(${200 + 55 * glow},${200 + 40 * glow},${120 * glow + 80})` : '#cbd5e1'; g.beginPath(); g.arc(R, by - 10, 38, 0, 7); g.fill(); g.fillStyle = '#64748b'; g.fillRect(R - 18, by + 24, 36, 30);
+            g.strokeStyle = glow > 0 ? '#f97316' : '#475569'; g.lineWidth = 3; g.beginPath(); g.moveTo(R - 10, by + 24); g.lineTo(R - 8, by - 14); g.lineTo(R + 8, by - 14); g.lineTo(R + 10, by + 24); g.stroke();
+            // ampe kế (trái trên)
+            const ax = 230, ay = T; g.fillStyle = '#0f172a'; g.beginPath(); g.arc(ax, ay, 52, 0, 7); g.fill(); g.fillStyle = '#f8fafc'; g.beginPath(); g.arc(ax, ay, 46, 0, 7); g.fill(); g.fillStyle = '#0f172a'; g.font = 'bold 20px Arial'; g.textAlign = 'center'; g.fillText('A', ax, ay + 30); g.textAlign = 'left';
+            const na = -2.5 + clamp(I / 6, 0, 1) * 1.9 + (st.on ? Math.sin(t * 20) * 0.01 : 0); g.strokeStyle = '#dc2626'; g.lineWidth = 3; g.beginPath(); g.moveTo(ax, ay + 8); g.lineTo(ax + 40 * Math.cos(na), ay + 8 + 40 * Math.sin(na)); g.stroke();
+            // dòng điện chạy (chiều quy ước + → −)
+            if (st.on && I > 0) {
+                st.q = (st.q + I * 3.2) % 2000; const per = 2 * (R - L) + 2 * (B - T);
+                for (let d = 0; d < per; d += 46) {
+                    let s = (d + st.q) % per, x, y;
+                    const seg = [[L, 220, L, T], [L, T, R, T], [R, T, R, B], [R, B, L, B], [L, B, L, 340]]; let acc = 0, found = false;
+                    for (const [x1, y1, x2, y2] of seg) { const len = Math.hypot(x2 - x1, y2 - y1); if (s <= acc + len) { const u = (s - acc) / len; x = lerp(x1, x2, u); y = lerp(y1, y2, u); found = true; break; } acc += len; }
+                    if (!found) continue; g.fillStyle = '#fde047'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
+                }
+            }
+            // bảng số liệu
+            g.fillStyle = 'rgba(2,132,199,.92)'; rr(g, 380, 210, 440, 150, 16); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 26px "Be Vietnam Pro", Arial'; g.textAlign = 'center';
+            g.fillText('I = U : R', 600, 255); g.font = 'bold 34px "Be Vietnam Pro", Arial'; g.fillText(`${st.on ? st.U : 0} V : ${st.R} Ω = ${I.toFixed(2)} A`, 600, 305);
+            g.font = '16px "Be Vietnam Pro", Arial'; g.fillText(st.on ? (glow > 0.7 ? 'Đèn sáng mạnh' : glow > 0.25 ? 'Đèn sáng vừa' : 'Đèn sáng yếu') : 'Mạch hở — không có dòng điện', 600, 340); g.textAlign = 'left';
+        }
+    });
+
+    // ================= HÓA HỌC: kẽm + axit clohiđric =================
+    Stage('hoahoc', {
+        title: 'Phòng thí nghiệm ảo: Kẽm tác dụng với axit HCl', icon: 'fa-flask-vial', color: '#ea580c',
+        phases: [
+            { t: 'Chuẩn bị', d: 'Cho vài viên <b>kẽm (Zn)</b> vào ống nghiệm sạch. Đeo kính bảo hộ, găng tay; làm thí nghiệm với lượng nhỏ hóa chất.' },
+            { t: 'Nhỏ dung dịch HCl', d: 'Dùng ống hút nhỏ từ từ <b>dung dịch axit clohiđric (HCl)</b> vào ống nghiệm, ngập viên kẽm.' },
+            { t: 'Phản ứng', d: 'Có <b>bọt khí không màu</b> thoát ra, viên kẽm tan dần: Zn + 2HCl → ZnCl₂ + H₂↑.' },
+            { t: 'Thử khí H₂', d: 'Đưa que đóm đang cháy lại gần miệng ống nghiệm: khí <b>hiđro cháy với ngọn lửa xanh nhạt</b>, có tiếng nổ nhỏ.' }
+        ],
+        draw(g, t, ph, k) {
+            const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fff7ed'); bg.addColorStop(1, '#fed7aa'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+            g.fillStyle = '#78350f'; g.fillRect(0, 470, W, 90); g.fillStyle = '#92400e'; g.fillRect(0, 462, W, 12);
+            // giá ống nghiệm
+            g.fillStyle = '#a16207'; g.fillRect(380, 400, 300, 16); g.fillRect(395, 416, 14, 50); g.fillRect(651, 416, 14, 50);
+            const tx = 530, top = 150, bot = 450, rw = 34;
+            const liquid = ph === 0 ? 0 : ph === 1 ? k : 1, lvl = bot - 20 - liquid * 170;
+            g.save(); g.beginPath(); g.moveTo(tx - rw, top); g.lineTo(tx - rw, bot - rw); g.arc(tx, bot - rw, rw, Math.PI, 0, true); g.lineTo(tx + rw, top); g.clip();
+            if (liquid > 0) { g.fillStyle = 'rgba(186,230,253,.75)'; g.fillRect(tx - rw, lvl, rw * 2, bot - lvl); }
+            const zn = ph < 2 ? 1 : ph === 2 ? 1 - k * 0.45 : 0.55;
+            [[-12, -18], [10, -14], [-2, -34]].forEach(([dx, dy]) => { g.fillStyle = '#9ca3af'; g.beginPath(); g.arc(tx + dx, bot + dy, 11 * zn, 0, 7); g.fill(); g.fillStyle = '#e5e7eb'; g.beginPath(); g.arc(tx + dx - 3, bot + dy - 3, 4 * zn, 0, 7); g.fill(); });
+            if (ph >= 2) for (let i = 0; i < 26; i++) { const p = (t * 0.7 + i / 26) % 1, bx = tx + Math.sin(i * 7.3 + t * 3) * 18, by = lerp(bot - 30, lvl, p); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 1.5; g.beginPath(); g.arc(bx, by, 2 + p * 4, 0, 7); g.stroke(); }
+            g.restore();
+            g.strokeStyle = 'rgba(15,23,42,.7)'; g.lineWidth = 3; g.beginPath(); g.moveTo(tx - rw, top - 10); g.lineTo(tx - rw, bot - rw); g.arc(tx, bot - rw, rw, Math.PI, 0, true); g.lineTo(tx + rw, top - 10); g.stroke(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(tx - rw + 6, top, 6, bot - top - 40);
+            // ống hút nhỏ giọt
+            if (ph === 1) { const dy = lerp(-60, 0, Math.min(1, k * 2)); g.fillStyle = '#f1f5f9'; g.fillRect(tx - 6, top - 120 + dy, 12, 90); g.fillStyle = '#ef4444'; rr(g, tx - 14, top - 160 + dy, 28, 44, 10); g.fill(); const dp = (t * 1.6) % 1; g.fillStyle = '#7dd3fc'; g.beginPath(); g.arc(tx, top - 26 + dy + dp * 120, 5, 0, 7); g.fill(); }
+            // khí thoát ra
+            if (ph >= 2) for (let i = 0; i < 8; i++) { const p = (t * 0.5 + i / 8) % 1; g.fillStyle = `rgba(148,163,184,${0.35 * (1 - p)})`; g.beginPath(); g.arc(tx + Math.sin(i + t) * 20, top - 10 - p * 110, 8 + p * 14, 0, 7); g.fill(); }
+            if (ph >= 2) tag(g, 'Khí H₂ ↑', tx + 110, top - 40, '#0f172a', '#e2e8f0');
+            // que đóm
+            if (ph === 3) {
+                const qx = lerp(840, tx + 46, k), qy = lerp(120, top - 22, k);
+                g.strokeStyle = '#a16207'; g.lineWidth = 7; g.beginPath(); g.moveTo(qx + 160, qy + 50); g.lineTo(qx, qy); g.stroke();
+                const fl = 14 + Math.sin(t * 20) * 3; g.fillStyle = '#f97316'; g.beginPath(); g.ellipse(qx - 4, qy - 8, 7, fl, -0.6, 0, 7); g.fill();
+                if (k > 0.85) { const pop = (t * 3) % 1; g.fillStyle = `rgba(96,165,250,${0.85 - pop * 0.6})`; g.beginPath(); g.arc(tx, top - 24, 26 + pop * 30, 0, 7); g.fill(); tag(g, '“Bụp!” — lửa xanh nhạt', tx, top - 80, '#1e3a8a', '#bfdbfe', 18); }
+            }
+            // nhãn
+            tag(g, 'Zn (kẽm)', tx - 150, bot - 20, '#0f172a', '#e5e7eb'); if (ph >= 1) tag(g, 'dd HCl', tx + 120, lvl + 20, '#0c4a6e', '#bae6fd');
+            g.fillStyle = 'rgba(234,88,12,.95)'; rr(g, 760, 210, 400, 120, 16); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 26px "Be Vietnam Pro", Arial'; g.textAlign = 'center'; g.fillText('Zn + 2HCl → ZnCl₂ + H₂↑', 960, 262); g.font = '16px "Be Vietnam Pro", Arial'; g.fillText('Kim loại + axit → muối + khí hiđro', 960, 298); g.textAlign = 'left';
+            tag(g, '⚠ Đeo kính bảo hộ • dùng lượng nhỏ • tránh xa lửa khi chưa thử khí', 960, 380, '#7c2d12', '#fde68a', 14);
+        }
+    });
+
+    // ================= SINH HỌC: tế bào thực vật & quang hợp =================
+    const ORG = [
+        { k: 'wall', n: 'Thành tế bào', c: '#22c55e', d: 'bảo vệ, giữ hình dạng tế bào thực vật' },
+        { k: 'mem', n: 'Màng tế bào', c: '#86efac', d: 'kiểm soát các chất đi vào và đi ra' },
+        { k: 'nuc', n: 'Nhân', c: '#8b5cf6', d: 'chứa vật chất di truyền, điều khiển mọi hoạt động' },
+        { k: 'chl', n: 'Lục lạp', c: '#16a34a', d: 'chứa diệp lục, thực hiện quang hợp' },
+        { k: 'vac', n: 'Không bào', c: '#7dd3fc', d: 'chứa dịch tế bào, giúp tế bào căng' },
+        { k: 'mit', n: 'Ti thể', c: '#f97316', d: 'hô hấp tế bào, tạo năng lượng' }
+    ];
+    Stage('sinhhoc', {
+        title: 'Kính hiển vi ảo: Tế bào thực vật & quang hợp', icon: 'fa-microscope', color: '#65a30d',
+        phases: [
+            { t: 'Toàn cảnh tế bào', d: 'Tế bào thực vật gồm <b>thành tế bào, màng tế bào, chất tế bào, nhân</b> và các bào quan như lục lạp, ti thể, không bào. Chất tế bào luôn chuyển động.' },
+            { t: 'Thành & màng', d: '<b>Thành tế bào</b> bảo vệ và giữ hình dạng; <b>màng tế bào</b> kiểm soát các chất ra vào tế bào.' },
+            { t: 'Nhân tế bào', d: '<b>Nhân</b> chứa vật chất di truyền (ADN), điều khiển mọi hoạt động sống của tế bào.' },
+            { t: 'Lục lạp – quang hợp', d: '<b>Lục lạp</b> hấp thụ ánh sáng, dùng nước và khí cacbonic tạo ra chất hữu cơ và <b>thải khí oxi</b>.' },
+            { t: 'Không bào & ti thể', d: '<b>Không bào</b> chứa dịch tế bào; <b>ti thể</b> là nơi hô hấp, tạo năng lượng cho tế bào.' }
+        ],
+        draw(g, t, ph, k) {
+            const bg = g.createRadialGradient(600, 280, 50, 600, 280, 700); bg.addColorStop(0, '#f0fdf4'); bg.addColorStop(1, '#14532d'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+            const focus = [null, ['wall', 'mem'], ['nuc'], ['chl'], ['vac', 'mit']][ph]; const dim = key => focus && !focus.includes(key) ? 0.35 : 1;
+            const cx = 520, cy = 280, w = 720, h = 420;
+            g.globalAlpha = dim('wall'); g.fillStyle = '#22c55e'; rr(g, cx - w / 2, cy - h / 2, w, h, 60); g.fill();
+            g.globalAlpha = dim('mem'); g.fillStyle = '#bbf7d0'; rr(g, cx - w / 2 + 16, cy - h / 2 + 16, w - 32, h - 32, 48); g.fill(); g.strokeStyle = '#4ade80'; g.lineWidth = 4; g.stroke();
+            g.globalAlpha = 1; g.fillStyle = '#ecfccb'; rr(g, cx - w / 2 + 22, cy - h / 2 + 22, w - 44, h - 44, 44); g.fill();
+            g.globalAlpha = dim('vac'); g.fillStyle = 'rgba(125,211,252,.75)'; g.beginPath(); g.ellipse(cx + 40, cy + 10, 210, 120, 0.05, 0, 7); g.fill(); g.strokeStyle = '#38bdf8'; g.lineWidth = 2; g.stroke();
+            g.globalAlpha = dim('nuc'); g.fillStyle = '#c4b5fd'; g.beginPath(); g.arc(cx - 230, cy - 60, 62, 0, 7); g.fill(); g.strokeStyle = '#7c3aed'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#6d28d9'; g.beginPath(); g.arc(cx - 220, cy - 55, 20, 0, 7); g.fill();
+            g.strokeStyle = 'rgba(91,33,182,.6)'; g.lineWidth = 1.5; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(cx - 270 + i * 12, cy - 90); g.bezierCurveTo(cx - 250 + i * 8, cy - 60 + Math.sin(t + i) * 8, cx - 260 + i * 10, cy - 40, cx - 240 + i * 9, cy - 20); g.stroke(); }
+            // bào quan trôi theo dòng chất tế bào
+            for (let i = 0; i < 14; i++) {
+                const a = t * 0.18 + i / 14 * 6.283, ex = cx + Math.cos(a) * (w / 2 - 70), ey = cy + Math.sin(a) * (h / 2 - 60), isM = i % 4 === 3;
+                g.save(); g.translate(ex, ey); g.rotate(a + 1.57); g.globalAlpha = dim(isM ? 'mit' : 'chl');
+                if (isM) { g.fillStyle = '#fb923c'; g.beginPath(); g.ellipse(0, 0, 22, 11, 0, 0, 7); g.fill(); g.strokeStyle = '#c2410c'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-16, 0); for (let x = -16; x <= 16; x += 6) g.lineTo(x, (x / 6) % 2 ? -6 : 6); g.stroke(); }
+                else { g.fillStyle = '#16a34a'; g.beginPath(); g.ellipse(0, 0, 26, 13, 0, 0, 7); g.fill(); g.fillStyle = '#14532d'; for (let x = -15; x <= 15; x += 10) g.fillRect(x - 3, -6, 6, 12); }
+                g.restore();
+            }
+            g.globalAlpha = 1;
+            if (ph === 3) {   // ánh sáng, CO2 vào, O2 ra
+                for (let i = 0; i < 5; i++) { const x = 900 + i * 50, p = (t * 0.8 + i / 5) % 1; g.strokeStyle = 'rgba(250,204,21,.9)'; g.lineWidth = 4; g.beginPath(); g.moveTo(x + 120, 0); g.lineTo(lerp(x + 120, cx + 200, p), lerp(0, cy - 120, p)); g.stroke(); }
+                sun(g, 1120, 60, 36, t);
+                for (let i = 0; i < 6; i++) { const p = (t * 0.4 + i / 6) % 1; tag(g, 'CO₂', lerp(1150, cx + 300, p), lerp(420, cy + 60, p), '#334155', 'rgba(226,232,240,.9)', 13); tag(g, 'O₂', lerp(cx + 300, 1150, p), lerp(cy - 30, 300 - i * 20, p), '#065f46', 'rgba(167,243,208,.95)', 13); }
+                tag(g, 'Nước + Khí cacbonic  —ánh sáng, diệp lục→  Chất hữu cơ + Khí oxi', 600, 535, '#fff', 'rgba(22,101,52,.9)', 16);
+            }
+            // chú thích
+            const lab = { wall: [cx + 330, cy - 200], mem: [cx + 330, cy - 160], nuc: [cx - 230, cy - 150], chl: [cx + 300, cy + 170], vac: [cx + 40, cy + 10], mit: [cx - 120, cy + 190] };
+            ORG.forEach(o => { if (focus && !focus.includes(o.k)) return; const [x, y] = lab[o.k]; tag(g, o.n + (focus ? ': ' + o.d : ''), x, y, '#fff', o.c === '#86efac' ? 'rgba(22,101,52,.9)' : o.c, focus ? 16 : 14); });
+        }
+    });
+    // bỏ mô hình "phi hành gia" không đúng nội dung ở thẻ Sinh học
+    const mv = document.querySelector('#view-sinhhoc model-viewer'); if (mv) mv.parentElement.outerHTML = '<div class="p-4 rounded-2xl bg-lime-50 border border-lime-200 text-sm text-lime-900"><b>Xem tế bào động bên dưới.</b> Bấm từng giai đoạn hoặc <b>▶ Chạy cả bài</b> để nghe thuyết minh; soi trang SGK Sinh học để AI dựng mô hình 3D bóc tách của đúng hình trong sách.</div>';
+
+    // ================= GD ĐỊA PHƯƠNG: sa bàn An Giang =================
+    Stage('gddp', {
+        title: 'Sa bàn An Giang: Bảy Núi – sông Hậu – mùa nước nổi', icon: 'fa-map-location-dot', color: '#0f766e',
+        phases: [
+            { t: 'Địa danh', d: 'An Giang nằm đầu nguồn sông Cửu Long, có <b>sông Tiền, sông Hậu</b> chảy qua, vùng <b>Bảy Núi (Thất Sơn)</b> ở phía tây, <b>Núi Sam</b> gần Châu Đốc, <b>rừng tràm Trà Sư</b>.' },
+            { t: 'Mùa nước nổi', d: 'Nước từ thượng nguồn sông Mê Công tràn về theo biên giới, phủ kín đồng ruộng; mùa cá linh, bông điên điển, nghề đánh bắt và đan lưới.' },
+            { t: 'Nước rút – vựa lúa', d: 'Nước rút để lại phù sa; cánh đồng lúa An Giang xanh rồi chín vàng — một trong những vựa lúa lớn nhất cả nước.' },
+            { t: 'Văn hóa – du lịch', d: 'Lễ hội Vía Bà Chúa Xứ Núi Sam, chùa Tây An, làng nghề dệt thổ cẩm, đường thốt nốt Bảy Núi — những nét văn hóa đặc sắc của quê hương.' }
+        ],
+        draw(g, t, ph, k) {
+            const flood = ph === 1 ? k : ph === 2 ? 1 - k : 0, ripe = ph === 2 ? k : ph === 3 ? 1 : 0.2;
+            g.fillStyle = '#365314'; g.fillRect(0, 0, W, H);
+            // đồng ruộng ô vuông
+            for (let x = 0; x < W; x += 60) for (let y = 0; y < H; y += 50) { const c = ((x / 60 + y / 50) % 2) ? 0 : 1; g.fillStyle = ripe > 0.6 ? (c ? '#eab308' : '#ca8a04') : (c ? '#65a30d' : '#4d7c0f'); g.fillRect(x + 1, y + 1, 58, 48); }
+            // biên giới + Campuchia
+            g.fillStyle = '#4b5563'; g.globalAlpha = 0.5; g.beginPath(); g.moveTo(0, 0); g.lineTo(760, 0); g.lineTo(0, 300); g.fill(); g.globalAlpha = 1; tag(g, 'Cam-pu-chia', 170, 60, '#e5e7eb', 'rgba(0,0,0,.4)', 14);
+            g.setLineDash([10, 8]); g.strokeStyle = '#f87171'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 300); g.lineTo(760, 0); g.stroke(); g.setLineDash([]);
+            // kênh Vĩnh Tế
+            g.strokeStyle = '#38bdf8'; g.lineWidth = 6; g.beginPath(); g.moveTo(40, 300); g.lineTo(560, 92); g.stroke(); tag(g, 'Kênh Vĩnh Tế', 240, 205, '#e0f2fe', 'rgba(3,105,161,.8)', 13);
+            // nước nổi lan từ biên giới
+            if (flood > 0) { const r = 140 + flood * 900; const fg = g.createRadialGradient(520, 0, 40, 520, 0, r); fg.addColorStop(0, 'rgba(146,96,40,.9)'); fg.addColorStop(0.85, 'rgba(146,96,40,.75)'); fg.addColorStop(1, 'rgba(146,96,40,0)'); g.fillStyle = fg; g.fillRect(0, 0, W, H);
+                for (let i = 0; i < 14; i++) { const fx = (i * 131 + t * 50) % W, fy = 120 + (i * 61) % 380; if (Math.hypot(fx - 520, fy) < r * 0.8) { g.fillStyle = '#e2e8f0'; g.beginPath(); g.ellipse(fx, fy, 8, 3.5, 0, 0, 7); g.fill(); } }
+                tag(g, 'Cá linh về 🐟  •  bông điên điển 🌼', 820, 470, '#fff', 'rgba(120,53,15,.9)', 15); }
+            // sông Hậu, sông Tiền
+            const river = (pts, w, name, lx, ly) => { g.strokeStyle = '#1d4ed8'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(...pts[0]); g.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.setLineDash([16, 14]); g.lineDashOffset = -t * 30; g.beginPath(); g.moveTo(...pts[0]); g.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]); g.stroke(); g.setLineDash([]); tag(g, name, lx, ly, '#dbeafe', 'rgba(29,78,216,.85)', 15); };
+            river([[600, 0], [640, 180], [760, 330], [1200, 560]], 34, 'Sông Hậu', 860, 330);
+            river([[900, 0], [960, 150], [1060, 260], [1200, 330]], 30, 'Sông Tiền', 1060, 200);
+            // Bảy Núi
+            [[150, 400, 70, 'Núi Cấm'], [260, 360, 46, ''], [90, 300, 40, ''], [330, 450, 40, ''], [220, 470, 36, ''], [380, 330, 34, ''], [470, 250, 44, 'Núi Sam']].forEach(([x, y, r, n], i) => {
+                const gr = g.createLinearGradient(0, y - r, 0, y + r * 0.4); gr.addColorStop(0, '#a3a3a3'); gr.addColorStop(0.4, '#166534'); gr.addColorStop(1, '#14532d'); g.fillStyle = gr; g.beginPath(); g.moveTo(x - r * 1.2, y + r * 0.4); g.quadraticCurveTo(x, y - r * 1.4, x + r * 1.2, y + r * 0.4); g.fill();
+                if (n) tag(g, n, x, y - r - 6, '#fff', n === 'Núi Sam' && ph === 3 ? 'rgba(220,38,38,.95)' : 'rgba(20,83,45,.9)', n === 'Núi Sam' && ph === 3 ? 18 : 14);
+            });
+            tag(g, 'Vùng Bảy Núi (Thất Sơn)', 230, 540, '#fef3c7', 'rgba(120,53,15,.85)', 15);
+            // rừng tràm Trà Sư
+            for (let i = 0; i < 18; i++) { const x = 330 + (i % 6) * 18, y = 170 + (i / 6 | 0) * 16; g.fillStyle = '#14532d'; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); } tag(g, 'Rừng tràm Trà Sư', 380, 160, '#dcfce7', 'rgba(20,83,45,.9)', 13);
+            // đô thị
+            [['Châu Đốc', 560, 210], ['Tân Châu', 870, 90], ['Châu Phú ★', 700, 330], ['Long Xuyên', 960, 470]].forEach(([n, x, y]) => { g.fillStyle = n.includes('★') ? '#f43f5e' : '#fbbf24'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); tag(g, n, x, y - 14, '#0f172a', n.includes('★') ? '#fecdd3' : '#fef3c7', 14); });
+            if (ph === 3) { for (let i = 0; i < 8; i++) { const a = t + i * 0.8, x = 470 + Math.cos(a) * 60, y = 250 + Math.sin(a) * 30 - 40; g.fillStyle = '#ef4444'; g.beginPath(); g.ellipse(x, y, 7, 9, 0, 0, 7); g.fill(); g.fillStyle = '#fde047'; g.fillRect(x - 1, y + 8, 2, 6); } tag(g, 'Lễ hội Vía Bà Chúa Xứ Núi Sam 🏮', 640, 520, '#fff', 'rgba(185,28,28,.92)', 16); }
+            tag(g, '★ Châu Phú: quê hương trường TH & THCS Cái Dầu', 1000, 40, '#9f1239', '#ffe4e6', 14);
+        }
+    });
 })();
 
     </script>
