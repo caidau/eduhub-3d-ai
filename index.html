@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduHub 3D & AI v7.8 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
+    <title>EduHub 3D & AI v7.9 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -36,7 +36,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg md:text-xl font-extrabold tracking-tight">EDUHUB 3D & AI</h1>
-                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v7.8 — 15 MÔN THCS • AI SOI SGK</span>
+                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v7.9 — 15 MÔN THCS • AI SOI SGK</span>
                     </div>
                     <p class="text-xs text-blue-100">Hệ sinh thái SGK Sống đa phương thức & Kho học liệu Google Drive Dự Án</p>
                 </div>
@@ -242,7 +242,7 @@
                             <span class="text-[11px] font-bold bg-indigo-600 text-white px-2.5 py-0.5 rounded-full">05 • Hình 3D</span>
                         </div>
                         <h3 class="text-lg font-bold text-slate-900">5. Toán học</h3>
-                        <p class="text-xs text-slate-600 mt-1">Dựng hình không gian 3D (Hình chóp tứ giác đều), xoay 360° và tính diện tích/thể tích.</p>
+                        <p class="text-xs text-slate-600 mt-1">Soi trang Toán: nội dung trang, từng bài tập + gợi ý 3 bậc, dựng hình 3D, đồ thị hàm số, bài luyện tự chấm.</p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-indigo-600 font-bold text-xs">
                         <span>Mở công cụ dựng hình</span><i class="fa-solid fa-arrow-right"></i>
@@ -1560,11 +1560,12 @@ const PROMPT = `Bạn là trợ lý dạy học THCS Việt Nam (Chương trình
 
 {
  "mon": "một trong: congnghe|toan|vatly|hoahoc|sinhhoc|nguvan|lichsu|dialy|tienganh|gdcd|tinhoc|gddp|nghethuat|gdtc|hdtn",
- "ten_mon": "Tên môn", "can_cu_lop": null hoặc "chép NGUYÊN VĂN chữ trên ảnh cho biết lớp, vd 'Âm nhạc 9', 'TOÁN 8 – Tập một', 'Lớp 7'", "lop": null hoặc số lớp lấy từ can_cu_lop, "chu_de": "Tên bài/chủ đề", "do_tin_cay": 0-100,
+ "ten_mon": "Tên môn", "can_cu_lop": null hoặc "chép NGUYÊN VĂN dòng TÊN SÁCH / chữ 'Lớp …' trên ảnh, vd 'Âm nhạc 9', 'TOÁN 8 – Tập một', 'Lớp 7' (KHÔNG lấy số bài, số chủ đề, số trang)", "lop": null hoặc số lớp lấy từ can_cu_lop, "chu_de": "Tên bài/chủ đề", "do_tin_cay": 0-100,
  "tom_tat": ["3 ý cốt lõi"],
  "kien_thuc_can_biet": ["kiến thức nền cần nắm trước khi học/giải"],
  "vat_the_3d": null hoặc {"ten":"", "mo_ta":"", "bo_phan":[{"ten":"", "chuc_nang":"", "hinh":"box|cylinder|sphere|cone|torus|rod", "kich_thuoc":[...], "vi_tri":[x,y,z], "xoay":[độ x,độ y,độ z], "mau":"#rrggbb", "tu":[x,y,z], "den":[x,y,z]}]},
  "dung_hinh": null hoặc {"loai":"3d|2d", "diem":[{"ten":"A","toa_do":[x,y,z]}], "canh":[["A","B"]], "net_dut":[["A","C"]], "thu_tu_dung":["Mô tả từng bước dựng"]},
+ "toan": null hoặc {"loai_trang":"ly_thuyet|vi_du|bai_tap|hon_hop", "noi_dung":[{"loai":"dinh_nghia|tinh_chat|dinh_ly|cong_thuc|quy_tac|vi_du|chu_y", "tieu_de":"", "noi_dung":"đúng như SGK, công thức viết LaTeX trong $...$"}], "bai_tap":[{"so":"số hiệu như trên trang, vd 'Bài 2.15', 'Luyện tập 1', 'Ví dụ 3'", "de":"chép NGUYÊN VĂN đề, công thức LaTeX trong $...$", "dang":"dạng toán", "muc_do":"nhận biết|thông hiểu|vận dụng|vận dụng cao", "kien_thuc":["định lí / công thức / quy tắc cần dùng"], "goi_y":["Gợi ý 1: gợi mở hướng nghĩ", "Gợi ý 2: chỉ ra công thức / bước cần làm", "Gợi ý 3: sát lời giải nhưng KHÔNG ghi kết quả"], "hinh": null hoặc {cùng cấu trúc "dung_hinh"}, "tu_kiem_tra":"cách HS tự kiểm tra", "loi_hay_gap":"lỗi HS hay mắc"}], "bai_tuong_tu":[{"de":"bài luyện cùng dạng, đổi số", "dap_so":"đáp số ngắn gọn"}], "do_thi": null hoặc {"ham":[{"bieu_thuc":"viết kiểu máy tính theo x: 2*x+1, x^2/2, -0.5*x^2, sqrt(x)", "nhan":"y = 2x + 1"}], "x":[xmin, xmax], "diem":[{"ten":"A", "x":1, "y":3}]}},
  "huong_giai": null hoặc {"de_bai":"", "phan_tich":"", "buoc":["Bước 1 ...","Bước 2 ..."], "tu_kiem_tra":"cách HS tự kiểm tra kết quả của mình", "luu_y":""},
  "van_ban_goc": null hoặc "chép NGUYÊN VĂN bài thơ / đoạn văn / đoạn tiếng Anh nhìn thấy trong ảnh, giữ xuống dòng bằng 
 ",
@@ -1582,7 +1583,7 @@ const PROMPT = `Bạn là trợ lý dạy học THCS Việt Nam (Chương trình
 
 QUY TẮC THEO MÔN:
 - Công nghệ, Vật lí, Sinh học, Hóa học, Địa lí, GD địa phương, hoặc khi ảnh có một VẬT THỂ: điền "vat_the_3d" từ 3–14 bộ phận ghép từ khối cơ bản (trục y hướng lên; mặt trước nhìn từ phía +z; vật nằm trong khoảng -5..5). kich_thuoc: box=[rộng x, cao y, sâu z]; cylinder=[bán kính trên, bán kính dưới, cao]; sphere=[bán kính]; cone=[bán kính, cao]; torus=[bán kính, bán kính ống]; rod (thanh nối, liên kết hóa học, dây) dùng "tu","den" và kich_thuoc=[bán kính]. Phân tử dùng sphere cho nguyên tử + rod cho liên kết, màu nguyên tử theo quy ước (O đỏ, H trắng, C đen xám, N xanh).
-- Toán hình học: điền "dung_hinh" (tọa độ thật của hình, ví dụ hình chóp, lăng trụ, tam giác...) và "huong_giai". Toán đại số/số học: chỉ "huong_giai" + "kien_thuc_can_biet". Hướng giải CHỈ ĐỊNH HƯỚNG, gợi mở từng bước để HS tự làm; TUYỆT ĐỐI KHÔNG ghi đáp số, không tính ra kết quả cuối cùng.
+- TOÁN: LUÔN điền "toan". (1) "loai_trang": trang lí thuyết, ví dụ, bài tập hay kết hợp. (2) "noi_dung": các định nghĩa, tính chất, định lí, công thức, quy tắc, chú ý có trên trang (2–8 mục, đúng SGK, không thêm kiến thức ngoài trang). (3) "bai_tap": MỖI ví dụ / câu hỏi / luyện tập / vận dụng / bài tập nhìn thấy trên trang là MỘT mục, đúng thứ tự trên trang (tối đa 8); đọc kĩ chữ in và hình vẽ; bài hình thì điền "hinh" với tọa độ thật đúng số liệu đề (hình phẳng: loai "2d", z = 0); "goi_y" đúng 3 bậc tăng dần. (4) Hàm số / đồ thị (y = ax + b, y = ax², ...): điền "do_thi". (5) "bai_tuong_tu": 2–3 bài cùng dạng có "dap_so" để HS luyện và tự chấm. Ngoài ra: bài hình chính điền "dung_hinh"; bài chính điền "huong_giai". TUYỆT ĐỐI KHÔNG ghi đáp số của các bài trên trang SGK (chỉ bài tương tự mới có đáp số).
 - Ngữ văn: điền "van_ban_goc" (nếu ảnh có thơ/văn) và "van_hoc" (ý chính, điểm nổi bật, biện pháp tu từ, tác giả). Nếu ảnh là CHÂN DUNG tác giả/nhân vật lịch sử ở bất kỳ môn nào: điền "nhan_vat". Tác giả/nhân vật có "moc" 4–6 mốc đời và sự nghiệp (năm + sự kiện, chỉ ghi điều chắc chắn).
 - NGUYÊN LÝ: khi có "vat_the_3d" là máy, thiết bị, cơ cấu, mạch điện, cơ quan cơ thể thì điền "nguyen_ly" 3–6 bước theo đường truyền chuyển động / dòng điện / dòng máu...
 - Địa lí, GD địa phương: nếu là lược đồ, bản đồ, địa hình, vùng miền thì điền "ban_do" (6–14 đối tượng, tọa độ 0–100 như trên lược đồ, x trái→phải, y trên→dưới; sông là dải hẹp; "cao" 0 thấp → 10 rất cao).
@@ -1651,6 +1652,15 @@ function race(fn, main, fast, delay) {
         if (fast && fast !== main) setTimeout(() => { if (!done && n === 1) { n = 2; go(fast); } }, delay);
     });
 }
+// Lớp chỉ lấy khi số đứng NGAY SAU chữ "Lớp" hoặc tên sách/môn (VD "Âm nhạc 9", "TOÁN 8", "Global Success 7").
+// Bỏ qua số bài, chủ đề, chương, trang, tiết... (trước đây "Bài 6", "Trang 7" bị hiểu nhầm thành lớp).
+function gradeFromEvidence(ev) {
+    const t = String(ev || '').toLowerCase().normalize('NFC');
+    if (!t.trim()) return null;
+    const BOOK = 'lớp|lop|khối|grade|class|toán|ngữ văn|văn|tiếng việt|tiếng anh|english|global success|friends plus|smart world|right on|explore english|lịch sử và địa lí|lịch sử và địa lý|lịch sử|địa lí|địa lý|khoa học tự nhiên|khtn|công nghệ|tin học|giáo dục công dân|gdcd|âm nhạc|mĩ thuật|mỹ thuật|nghệ thuật|giáo dục thể chất|gdtc|hoạt động trải nghiệm(?:,? hướng nghiệp)?|hđtn|giáo dục địa phương|tài liệu giáo dục địa phương';
+    const m = t.match(new RegExp('(?:^|[^a-zà-ỹđ])(?:' + BOOK + ')' + String.raw`\s*[:\-–]?\s*([6-9])(?![0-9])`, 'u'));
+    return m ? m[1] : null;
+}
 async function analyze({ image, text, from, force }) {
     pending = { image, text, from };
     if (image) showPreview(image, true);
@@ -1687,7 +1697,7 @@ async function analyze({ image, text, from, force }) {
         catch (e) { if (e instanceof SyntaxError) data = parseJSON(await gemini(key, m.text, parts)); else throw e; }
         clearInterval(tick);
         // lớp: chỉ tin khi AI chép được chữ ghi lớp trên ảnh; không có thì dùng lớp đang học, không có nữa thì để trống cho HS bấm chọn
-        { const ev = String(data.can_cu_lop || ''), m = ev.match(/(?:^|[^0-9])([6-9])(?![0-9])/); data.lop = m ? m[1] : (grade || null); data.lop_nguon = m ? 'anh' : grade ? 'chon' : ''; }
+        { const g = gradeFromEvidence(data.can_cu_lop); data.lop = g || grade || null; data.lop_nguon = g ? 'anh' : grade ? 'chon' : ''; }
         const ms = Math.round(performance.now() - t0);
         setStatus(`✔ Đã phân tích xong sau ${(ms / 1000).toFixed(1)} giây. Video ngắn và câu hỏi ôn tập đang được thêm vào...`, 'ok');
         const logId = logScan({ mon: data.mon, chu_de: data.chu_de, source: image ? 'anh' : 'van_ban', model: usedModel, ms, ai_conf: data.do_tin_cay ?? '', chi_tiet: GTRACE.join(' | ') });
@@ -1699,7 +1709,7 @@ async function analyze({ image, text, from, force }) {
         extraP.finally(() => { if (dayQuotaHit()) { const b = $('verify-box'); if (b) b.innerHTML = 'Đang thiếu lượt AI hôm nay → tạm không tự phản biện để dành lượt cho việc soi trang. <button onclick="scanReverify()" class="underline font-bold">Phản biện ngay</button>'; } else runVerification(key, usedModel, data, image, text, logId); });   // phản biện chạy sau, tránh 3 lượt gọi cùng lúc (Google giới hạn lượt/phút)
         extraP.then(x => {
             if (!x || current?.opt?.logId !== logId) return;
-            if (x.kich_ban_video?.canh?.length) current.d.kich_ban_video = x.kich_ban_video;
+            if (x.kich_ban_video?.canh?.length) { current.d.kich_ban_video = x.kich_ban_video; ttsPrefetch(x.kich_ban_video.canh.map(s => s.loi_dan)); }
             if (Array.isArray(x.cau_hoi) && x.cau_hoi.length) current.d.cau_hoi = x.cau_hoi;
             addResultTabs(current.d); if (current.d.mon === 'nguvan') window.EduLitSync?.(current.d); window.EduKho?.update(logId, current.d);
             setStatus(`✔ Đã phân tích xong sau ${(ms / 1000).toFixed(1)} giây; đã có thêm video ngắn và câu hỏi ôn tập.`, 'ok');
@@ -1726,18 +1736,33 @@ function fixVi(t) {
     return t.normalize('NFD').replace(/([\p{L}\p{M}])[ 	 ]+(?=[̀-ͯ])/gu, '$1').replace(/([̀-ͯ]+)[ 	 ]+(ng|nh|ch|[nctmpg])(?=[\s.,;:!?)"”…]|$)/gu, '$1$2').normalize('NFC');
 }
 function fixViDeep(o) { if (!o || typeof o !== 'object') return; for (const k in o) { if (typeof o[k] === 'string') o[k] = fixVi(o[k]); else fixViDeep(o[k]); } }
+// tiếng Anh hay tiếng Việt: chữ có dấu tiếng Việt → vi-VN, còn lại toàn chữ Latin → en-US
+function langOf(t) { t = String(t || ''); if (/[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i.test(t)) return 'vi-VN'; return /[a-z]{3,}/i.test(t) ? 'en-US' : 'vi-VN'; }
+const VID_IC = { toan: '📐', vatly: '⚡', hoahoc: '⚗️', sinhhoc: '🧬', nguvan: '📖', lichsu: '🏯', dialy: '🗺️', tienganh: '🔤', gdcd: '⚖️', tinhoc: '💻', gddp: '🌾', nghethuat: '🎵', gdtc: '🏃', hdtn: '🤝', congnghe: '⚙️' };
+function quickVideo(d) {
+    const ic = VID_IC[d.mon] || '🎬', pts = (d.tom_tat || []).filter(Boolean).slice(0, 4);
+    if (!pts.length && !d.chu_de) return null;
+    const plain = x => String(x).replace(/\$/g, '');
+    return { tieu_de: d.chu_de || 'Bài học', nhanh: true, canh: [{ bieu_tuong: ic, loi_dan: `Hôm nay chúng ta cùng tìm hiểu: ${plain(d.chu_de || 'bài học mới')}.`, mo_ta_hinh: d.chu_de || '' }]
+        .concat(pts.map((p, i) => ({ bieu_tuong: ['💡', '🔎', '📝', '⭐'][i], loi_dan: plain(p), mo_ta_hinh: `Ý ${i + 1}` })))
+        .concat([{ bieu_tuong: '✅', loi_dan: 'Em hãy làm câu hỏi ôn tập để kiểm tra mình đã hiểu bài chưa nhé.', mo_ta_hinh: 'Ôn tập' }]) };
+}
 function renderResult(d, opt = {}) {
-    fixViDeep(d); disposeAll(); current = { d, opt };
+    fixViDeep(d); if (!d.kich_ban_video?.canh?.length) d.kich_ban_video = quickVideo(d); disposeAll(); current = { d, opt };
     if (d.mon === 'nguvan') setTimeout(() => window.EduLitSync?.(d), 0);
+    if (d.mon === 'toan') setTimeout(() => window.EduMathSync?.(d), 0);
     const tabs = [];
     if (d.vat_the_3d?.bo_phan?.length) tabs.push(['obj', 'fa-cube', 'Mô hình 3D & bóc tách'], ['proj', 'fa-vector-square', '3 hình chiếu'], ['cut', 'fa-scissors', 'Mặt cắt']);
     if (d.nguyen_ly?.buoc?.length) tabs.push(['principle', 'fa-gears', 'Nguyên lý hoạt động']);
     if (d.ban_do?.dia_hinh?.length) tabs.push(['map', 'fa-mountain-sun', 'Sa bàn địa hình 3D']);
     if (d.ban_nhac?.not?.length) tabs.push(['music', 'fa-music', 'Nghe & đọc nhạc']);
     if (d.van_ban_goc) tabs.push(['read', 'fa-book-open-reader', d.mon === 'tienganh' ? 'Đọc đoạn văn' : 'Đọc diễn cảm']);
+    if (d.toan?.bai_tap?.length) tabs.push(['ex', 'fa-pen-ruler', `Bài tập trên trang (${d.toan.bai_tap.length})`]);
+    if (d.toan?.noi_dung?.length) tabs.push(['mpage', 'fa-book', 'Nội dung trang']);
+    if (d.toan?.do_thi?.ham?.length) tabs.push(['graph', 'fa-chart-line', 'Đồ thị']);
     if (d.dung_hinh?.diem?.length) tabs.push(['geo', 'fa-shapes', 'Dựng hình']);
     if (d.quy_trinh?.buoc?.length) tabs.push(['proc', 'fa-list-ol', 'Quy trình công nghệ']);
-    if (d.huong_giai) tabs.push(['solve', 'fa-lightbulb', 'Cách giải']);
+    if (d.huong_giai && !d.toan?.bai_tap?.length) tabs.push(['solve', 'fa-lightbulb', 'Cách giải']);   // môn Toán: đã có từng bài + gợi ý ở tab Bài tập
     if (d.van_hoc) tabs.push(['lit', 'fa-feather', 'Ý chính & nghệ thuật']);
     if (d.tran_danh?.giai_doan?.length) tabs.push(['battle', 'fa-chess-rook', 'Sa bàn trận đánh']);
     if (d.van_hoc?.tac_gia?.ten || d.nhan_vat?.ten) tabs.push(['person', 'fa-user-pen', 'Tác giả / Nhân vật']);
@@ -1801,6 +1826,7 @@ window.scanShow = function (k) {
     disposeAll();
     document.querySelectorAll('.scan-tab').forEach(b => b.className = 'scan-tab px-3 py-2 rounded-xl text-xs font-bold ' + (b.dataset.tab === k ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-700'));
     const P = $('scan-panel'), d = current.d;
+    if (window.EDU_PANELS?.[k]) { window.EDU_PANELS[k](P, d); mathify(P); return; }
     ({ obj: () => panelObject(P, d.vat_the_3d, false), cut: () => panelObject(P, d.vat_the_3d, true), proj: () => panelProjections(P, d.vat_the_3d),
        geo: () => panelGeometry(P, d.dung_hinh), proc: () => panelProcess(P, d.quy_trinh), solve: () => panelSolve(P, d.huong_giai), lit: () => panelLit(P, d.van_hoc),
        person: () => panelPerson(P, d.nhan_vat || d.van_hoc?.tac_gia), battle: () => panelBattle(P, d.tran_danh),
@@ -2134,7 +2160,7 @@ function panelBattle(P, b) {
 function panelVocab(P, v) {
     P.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 overflow-auto"><table class="w-full text-sm"><tr class="bg-emerald-50 text-emerald-900"><th class="p-2 text-left">Từ</th><th class="p-2 text-left">Phiên âm</th><th class="p-2 text-left">Nghĩa</th><th class="p-2 text-left">Ví dụ</th><th class="p-2">Nghe</th></tr>
       ${v.map(w => `<tr class="border-t"><td class="p-2 font-bold">${esc(w.tu)} <span class="text-[10px] text-slate-500">${esc(w.tu_loai || '')}</span></td><td class="p-2 font-mono text-xs">${esc(w.phien_am)}</td><td class="p-2">${esc(w.nghia)}</td><td class="p-2 italic text-xs">${esc(w.vi_du)}</td>
-      <td class="p-2 whitespace-nowrap"><button onclick="scanSpeak(${esc(JSON.stringify(w.tu))},'en-US')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold">US</button> <button onclick="scanSpeak(${esc(JSON.stringify(w.tu))},'en-GB')" class="px-2 py-1 rounded bg-indigo-600 text-white text-[10px] font-bold">UK</button></td></tr>`).join('')}</table></div>`;
+      <td class="p-2 whitespace-nowrap"><button onclick="scanSpeak(${esc(JSON.stringify(w.tu))},'en-US')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold">US</button> <button onclick="scanSpeak(${esc(JSON.stringify(w.tu))},'en-GB')" class="px-2 py-1 rounded bg-indigo-600 text-white text-[10px] font-bold">UK</button> <button onclick="eduPron(${esc(JSON.stringify(w.tu))})" class="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold" title="Em đọc thử — máy chấm điểm"><i class="fa-solid fa-microphone"></i> Đọc thử</button></td></tr>`).join('')}</table></div>`;
 }
 
 // ---------------- VIDEO NGẮN: kịch bản → hoạt cảnh + lời đọc (+ ảnh AI nếu khóa hỗ trợ) ----------------
@@ -2147,7 +2173,7 @@ function panelVideo(P, kb, opt) {
         <div class="flex flex-wrap gap-2"><button id="vid-play" class="px-3 py-2 rounded-lg bg-red-600 text-white text-xs font-bold">▶ Phát video (có lời đọc)</button>
           ${opt.imageModel ? `<button id="vid-img" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">🎨 AI vẽ ảnh cho từng cảnh</button>` : ''}
           <button id="vid-copy" class="px-3 py-2 rounded-lg bg-slate-200 text-xs font-bold">Sao chép prompt làm video thật (Veo/Flow)</button></div>
-        <div id="vid-note" class="text-[11px] text-slate-500">${opt.imageModel ? '' : 'Khóa API hiện tại chưa có model tạo ảnh: video dùng hoạt cảnh minh họa. '}Lời đọc dùng giọng đã chọn ở API Key → Giọng đọc.</div>
+        ${kb.nhanh ? '<div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900"><b>Video nhanh</b> dựng ngay từ tóm tắt bài (không chờ AI). Kịch bản đầy đủ của AI đến sau vài giây sẽ tự thay vào — bấm lại tab Video ngắn.</div>' : ''}<div id="vid-note" class="text-[11px] text-slate-500">${opt.imageModel ? '' : 'Khóa API hiện tại chưa có model tạo ảnh: video dùng hoạt cảnh minh họa. '}Lời đọc dùng giọng đã chọn ở API Key → Giọng đọc.</div>
         <ol class="text-xs space-y-1 list-decimal pl-5">${scenes.map(s => `<li>${esc(s.bieu_tuong || '')} ${esc(s.loi_dan)}</li>`).join('')}</ol></div></div>`;
     ttsPrefetch(scenes.map(s => s.loi_dan));   // giọng AI: tạo sẵn lời đọc các cảnh trong lúc xem
     const cv = $('vid-cv'), W = 1280, H = 720; cv.width = W; cv.height = H; const g = cv.getContext('2d');
@@ -2172,22 +2198,24 @@ function panelVideo(P, kb, opt) {
     const go = i => { idx = i; t0 = performance.now(); };
     $('vid-play').onclick = () => {
         playing = true; go(0);
-        const next = () => { if (!alive || !playing) return; const durMs = 4500; let done = false;
+        const next = () => { if (!alive || !playing) return; let done = false; const txt = scenes[idx].loi_dan || '';
             const adv = () => { if (done) return; done = true; if (idx < scenes.length - 1) { go(idx + 1); next(); } else playing = false; };
-            speak(scenes[idx].loi_dan, 'vi-VN', 1, () => setTimeout(adv, 400)); setTimeout(() => { if (!speechSynthesis.speaking) adv(); }, durMs + 6000); };
+            (window.eduSayFast || speak)(txt, langOf(txt), 1, () => setTimeout(adv, 400)); setTimeout(adv, 4500 + txt.length * 110); };
         next();
     };
     $('vid-copy').onclick = () => navigator.clipboard.writeText(promptAll).then(() => $('vid-note').innerText = 'Đã sao chép prompt. Dán vào Google Flow / Veo để tạo video thật.');
     if (opt.imageModel) $('vid-img').onclick = async () => {
         const key = getAuth(); $('vid-note').innerText = 'AI đang vẽ ảnh từng cảnh...';
         try {
-            for (let i = 0; i < scenes.length; i++) {
+            let nDone = 0; const queue = scenes.map((_, i) => i);
+            const one = async i => {
                 const { ok, status, j } = await geminiRaw(key, opt.imageModel, { contents: [{ parts: [{ text: 'Vẽ ảnh minh họa giáo dục khổ ngang 16:9, phong cách hoạt hình 3D tươi sáng, không có chữ: ' + scenes[i].mo_ta_hinh }] }], generationConfig: { responseModalities: ['IMAGE', 'TEXT'] } });
                 if (!ok) throw new Error(friendlyError(status, j?.error?.message));
                 const part = (j.candidates?.[0]?.content?.parts || []).find(p => p.inlineData || p.inline_data); const d = part?.inlineData || part?.inline_data;
                 if (d) { const im = new Image(); im.src = `data:${d.mimeType || d.mime_type};base64,${d.data}`; await im.decode(); imgs[i] = im; go(i); }
-                $('vid-note').innerText = `Đã vẽ ${i + 1}/${scenes.length} cảnh.`;
-            }
+                nDone++; $('vid-note').innerText = `Đã vẽ ${nDone}/${scenes.length} cảnh (vẽ 2 cảnh cùng lúc).`;
+            };
+            await Promise.all([0, 1].map(async () => { while (queue.length) await one(queue.shift()); }));
         } catch (e) { $('vid-note').innerText = 'Không tạo được ảnh: ' + e.message + ' — video vẫn phát bằng hoạt cảnh minh họa.'; }
     };
     requestAnimationFrame(draw);
@@ -2239,6 +2267,18 @@ const DEMOS = {
   toan: { mon: 'toan', ten_mon: 'Toán học', lop: '8', chu_de: 'Hình chóp tứ giác đều', do_tin_cay: 96,
     tom_tat: ['Đáy là hình vuông, các cạnh bên bằng nhau.', 'Chân đường cao trùng tâm đáy.', '$S_{xq} = p \\cdot d$, $V = \\frac{1}{3} S \\cdot h$.'],
     kien_thuc_can_biet: ['Định lí Pythagore', 'Diện tích hình vuông', 'Trung đoạn là đường cao mặt bên'],
+    toan: { loai_trang: 'hon_hop',
+      noi_dung: [{ loai: 'dinh_nghia', tieu_de: 'Hình chóp tứ giác đều', noi_dung: 'Hình chóp có đáy là hình vuông, các cạnh bên bằng nhau.' },
+        { loai: 'cong_thuc', tieu_de: 'Diện tích xung quanh', noi_dung: '$S_{xq} = p \cdot d$ ($p$: nửa chu vi đáy, $d$: trung đoạn).' },
+        { loai: 'cong_thuc', tieu_de: 'Thể tích', noi_dung: '$V = \frac{1}{3} S \cdot h$ ($S$: diện tích đáy, $h$: chiều cao).' },
+        { loai: 'chu_y', tieu_de: 'Phân biệt', noi_dung: 'Trung đoạn là đường cao của mặt bên, khác với cạnh bên.' }],
+      bai_tap: [{ so: 'Ví dụ 1', de: 'Hình chóp tứ giác đều S.ABCD có cạnh đáy 6 cm, chiều cao 4 cm. Tính diện tích xung quanh và thể tích.', dang: 'Tính diện tích, thể tích hình chóp', muc_do: 'thông hiểu', kien_thuc: ['Định lí Pythagore', '$S_{xq} = p \cdot d$', '$V = \frac{1}{3} S \cdot h$'],
+          goi_y: ['Muốn tính $S_{xq}$ cần biết trung đoạn $d = SM$. Em tìm một tam giác vuông chứa SM.', 'Tam giác SOM vuông tại O, $OM$ bằng nửa cạnh đáy, $SO$ là chiều cao → áp dụng định lí Pythagore.', 'Có $d$ rồi thì tính nửa chu vi đáy $p$, thay vào $S_{xq} = p \cdot d$; thể tích dùng diện tích đáy $6^2$ và $h = 4$.'],
+          hinh: { loai: '3d', diem: [{ ten: 'A', toa_do: [-3, 0, 3] }, { ten: 'B', toa_do: [3, 0, 3] }, { ten: 'C', toa_do: [3, 0, -3] }, { ten: 'D', toa_do: [-3, 0, -3] }, { ten: 'S', toa_do: [0, 4, 0] }, { ten: 'O', toa_do: [0, 0, 0] }, { ten: 'M', toa_do: [0, 0, 3] }], canh: [['A', 'B'], ['B', 'C'], ['S', 'A'], ['S', 'B'], ['S', 'C'], ['S', 'M']], net_dut: [['C', 'D'], ['D', 'A'], ['S', 'D'], ['S', 'O'], ['O', 'M']], thu_tu_dung: ['Vẽ đáy ABCD', 'Xác định tâm O', 'Dựng đường cao SO', 'Nối S với các đỉnh', 'Vẽ trung đoạn SM'] },
+          tu_kiem_tra: 'Trung đoạn phải lớn hơn chiều cao và nhỏ hơn cạnh bên.', loi_hay_gap: 'Dùng cạnh bên SA thay cho trung đoạn SM.' },
+        { so: 'Luyện tập 1', de: 'Một chiếc lều dạng hình chóp tứ giác đều có cạnh đáy 2 m, chiều cao 1,5 m. Tính thể tích không khí trong lều.', dang: 'Bài toán thực tế – thể tích', muc_do: 'vận dụng', kien_thuc: ['$V = \frac{1}{3} S \cdot h$'],
+          goi_y: ['Không khí trong lều chính là thể tích hình chóp.', 'Đáy là hình vuông cạnh 2 m → diện tích đáy bằng bao nhiêu?', 'Thay diện tích đáy và $h = 1{,}5$ m vào công thức $V = \frac{1}{3} S \cdot h$, nhớ ghi đơn vị m³.'], tu_kiem_tra: 'Thể tích hình chóp bằng 1/3 thể tích hình hộp cùng đáy, cùng chiều cao.', loi_hay_gap: 'Quên nhân $\frac{1}{3}$.' }],
+      bai_tuong_tu: [{ de: 'Hình chóp tứ giác đều có cạnh đáy 4 cm, chiều cao 3 cm. Tính thể tích (cm³).', dap_so: '16' }, { de: 'Hình chóp tứ giác đều có cạnh đáy 8 cm, trung đoạn 5 cm. Tính diện tích xung quanh (cm²).', dap_so: '80' }] },
     dung_hinh: { loai: '3d', diem: [{ ten: 'A', toa_do: [-3, 0, 3] }, { ten: 'B', toa_do: [3, 0, 3] }, { ten: 'C', toa_do: [3, 0, -3] }, { ten: 'D', toa_do: [-3, 0, -3] }, { ten: 'S', toa_do: [0, 4, 0] }, { ten: 'O', toa_do: [0, 0, 0] }, { ten: 'M', toa_do: [0, 0, 3] }],
       canh: [['A', 'B'], ['B', 'C'], ['S', 'A'], ['S', 'B'], ['S', 'C'], ['S', 'M']], net_dut: [['C', 'D'], ['D', 'A'], ['S', 'D'], ['S', 'O'], ['O', 'M']],
       thu_tu_dung: ['Vẽ đáy ABCD là hình vuông cạnh 6 cm', 'Xác định tâm O của đáy', 'Dựng đường cao SO = 4 cm', 'Nối S với các đỉnh A, B, C, D', 'Vẽ trung đoạn SM (M là trung điểm AB)'] },
@@ -2343,7 +2383,7 @@ if (window.__eduhubTab) window.mountScanner(window.__eduhubTab);
 // ==================================================================
 const SUBJ = {
     congnghe: { bg: 'from-blue-700 to-cyan-600', ic: 'fa-gears', ra: 'mô hình 3D • bóc tách • nguyên lý hoạt động • 3 hình chiếu • mặt cắt • quy trình công nghệ', order: ['obj', 'principle', 'proj', 'cut', 'proc', 'video', 'quiz'] },
-    toan: { bg: 'from-indigo-700 to-violet-600', ic: 'fa-shapes', ra: 'dựng hình 3D • kiến thức cần biết • định hướng cách giải (không cho đáp số)', order: ['geo', 'solve', 'video', 'quiz'] },
+    toan: { bg: 'from-indigo-700 to-violet-600', ic: 'fa-shapes', ra: 'nội dung trang • từng bài tập + gợi ý 3 bậc • dựng hình • đồ thị • bài luyện tự chấm (không cho đáp số bài SGK)', order: ['ex', 'mpage', 'geo', 'graph', 'solve', 'video', 'quiz'] },
     vatly: { bg: 'from-sky-700 to-indigo-600', ic: 'fa-bolt', ra: 'mô hình 3D • nguyên lý hoạt động • mặt cắt • các bước thí nghiệm', order: ['obj', 'principle', 'cut', 'proc', 'solve', 'video', 'quiz'] },
     hoahoc: { bg: 'from-amber-600 to-orange-600', ic: 'fa-flask', ra: 'phân tử / dụng cụ 3D • các bước thí nghiệm an toàn', order: ['obj', 'proc', 'solve', 'video', 'quiz'] },
     sinhhoc: { bg: 'from-emerald-700 to-teal-600', ic: 'fa-dna', ra: 'cơ quan 3D bóc tách • mặt cắt • cơ chế hoạt động', order: ['obj', 'cut', 'principle', 'proc', 'video', 'quiz'] },
@@ -2450,7 +2490,7 @@ function panelRead(P, d) {
     P.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <div class="lg:col-span-2 rounded-2xl p-6 bg-gradient-to-br from-rose-50 to-amber-50 border border-rose-200">
         <div class="text-center mb-3"><div class="text-xl font-extrabold text-rose-900">${esc(d.chu_de || '')}</div>${au ? `<div class="text-sm italic text-rose-700">— ${esc(au)} —</div>` : ''}</div>
-        <div id="rd-lines" class="text-center text-lg leading-loose" style="font-family:Georgia,'Times New Roman',serif">${lines.map((l, k) => `<div data-k="${k}" class="rd-line px-2 rounded transition-colors">${esc(l)}</div>`).join('')}</div></div>
+        <div id="rd-lines" class="text-center text-lg leading-loose" style="font-family:Georgia,'Times New Roman',serif">${lines.map((l, k) => `<div data-k="${k}" class="rd-line px-2 rounded transition-colors">${esc(l)}${en ? ` <button onclick="eduPron(${esc(JSON.stringify(l))})" class="ml-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold align-middle" title="Em đọc câu này — máy chấm"><i class="fa-solid fa-microphone"></i></button>` : ''}</div>`).join('')}</div></div>
       <div class="space-y-3">
         <button id="rd-play" class="w-full px-4 py-3 rounded-xl bg-rose-600 text-white font-extrabold"><i class="fa-solid fa-play mr-1"></i> ${en ? 'Nghe đọc đoạn văn' : 'Nghe đọc diễn cảm'}</button>
         <div class="flex gap-2"><button id="rd-slow" class="flex-1 px-3 py-2 rounded-lg bg-white border text-xs font-bold">Đọc chậm</button><button id="rd-stop" class="flex-1 px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">■ Dừng</button></div>
@@ -2844,7 +2884,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.8-0912';
+const EDUHUB_BUILD = '7.9-0912';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -2902,7 +2942,7 @@ window.remoteHost = async function () {
                 if (msg?.type === 'frame' && typeof msg.image === 'string') { liveShowFrame(msg.image, ph); return; }
                 if (msg?.type === 'live-end') { if (hostLive?.ph === ph) liveHide(); return; }
                 if (msg?.type === 'build') { ph.build = msg.build; if (msg.build !== EDUHUB_BUILD) showUpdateBar('Điện thoại HS và máy này đang dùng hai bản web khác nhau — tải lại cả hai.'); return; }
-                if (msg?.type === 'image' && typeof msg.image === 'string' && msg.image.startsWith('data:image/')) { queue.push({ ph, msg }); conn.send({ type: 'status', msg: queue.length > 1 || busy ? `Đã nhận ảnh. Đang xếp hàng (thứ ${queue.length + (busy ? 1 : 0)}).` : 'Đã nhận ảnh.' }); runQueue(); }
+                if (msg?.type === 'image' && typeof msg.image === 'string' && msg.image.startsWith('data:image/')) { if (hostLive?.ph === ph) liveMini(true); queue.push({ ph, msg }); conn.send({ type: 'status', msg: queue.length > 1 || busy ? `Đã nhận ảnh. Đang xếp hàng (thứ ${queue.length + (busy ? 1 : 0)}).` : 'Đã nhận ảnh.' }); runQueue(); }
             });
             conn.on('close', () => { hostConns = hostConns.filter(x => x !== ph); updateHostUI(); });
         });
@@ -2967,7 +3007,7 @@ function openPhoneModal() {
             <h3 class="text-xl font-extrabold text-slate-900"><i class="fa-solid fa-mobile-screen-button text-indigo-600 mr-2"></i>Kết nối điện thoại học sinh</h3>
             <ol class="text-sm text-slate-700 list-decimal pl-5 space-y-1">
               <li>Học sinh mở <b>Camera</b> (hoặc Zalo → Quét mã QR) và quét mã bên trái.</li>
-              <li>Trên điện thoại bấm <b>Lia camera</b>: camera hướng đến đâu, màn hình lớp/TV hiện đến đó. Dừng lại, bấm <b>Dừng & chụp gửi</b>. (Hoặc <b>Chụp trang SGK</b> / chọn ảnh <b>SGK điện tử</b>.)</li>
+              <li>Trên điện thoại bấm <b>Lia camera</b>: camera hướng đến đâu, màn hình lớp/TV hiện đến đó. Dừng lại, bấm <b>nút tròn Chụp</b> trên điện thoại (chụp được nhiều trang liên tiếp). (Hoặc <b>Chụp trang SGK</b> / chọn ảnh <b>SGK điện tử</b>.)</li>
               <li>Ảnh hiện lên màn hình lớp, AI phân tích và chiếu cho cả lớp; kết quả gửi lại điện thoại HS.</li>
             </ol>
             <div class="p-3 rounded-xl bg-indigo-50 text-center"><div class="text-[11px] font-bold text-indigo-700 uppercase">Mã phòng</div><div id="pm-code" class="text-4xl font-extrabold tracking-widest text-indigo-900">------</div></div>
@@ -2991,7 +3031,7 @@ function liveShow(st, ph, call) {
         box = document.createElement('div'); box.id = 'live-box';
         box.innerHTML = `<div class="live-bar flex flex-wrap items-center gap-2 p-3 bg-slate-900/90 text-white">
             <span class="inline-flex items-center gap-2 font-extrabold"><span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse"></span> TRỰC TIẾP — <span id="live-label"></span></span>
-            <span class="live-hint text-xs text-slate-300 flex-1">HS lia camera đến đâu, màn hình lớp hiện đến đó. HS bấm <b>Dừng & chụp</b> trên điện thoại, hoặc cô bấm nút bên cạnh.</span>
+            <span class="live-hint text-xs text-slate-300 flex-1">HS lia camera đến đâu, màn hình lớp hiện đến đó. HS bấm <b>nút tròn Chụp</b> trên điện thoại, hoặc cô bấm nút bên cạnh.</span>
             <button id="live-snap" class="px-3 py-2 rounded-lg bg-amber-400 text-slate-900 text-xs font-extrabold"><i class="fa-solid fa-camera mr-1"></i>Chụp khung hình này & phân tích</button>
             <button id="live-size" class="px-3 py-2 rounded-lg bg-white/15 text-xs font-bold"><i class="fa-solid fa-down-left-and-up-right-to-center mr-1"></i>Thu nhỏ</button>
             <button id="live-off" class="px-3 py-2 rounded-lg bg-white/15 text-xs font-bold">✖</button></div>
@@ -3095,11 +3135,15 @@ window.phoneLive = async function () {
     liveTimer = setTimeout(() => { if (!phoneConn?.liveOk && liveStream) startFrames(); }, 6000);   // 6 giây chưa thấy màn hình lớp nhận video → gửi ảnh liên tục
     let ov = $('phone-live');
     if (!ov) {
-        ov = document.createElement('div'); ov.id = 'phone-live'; ov.className = 'fixed inset-0 z-[70] bg-black flex flex-col';
-        ov.innerHTML = `<div class="p-3 text-white text-sm font-bold flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse"></span> Đang chiếu lên màn hình lớp<span id="pl-mode"></span> — lia chậm, giữ máy thẳng</div>
-          <video id="pl-video" autoplay playsinline muted class="flex-1 w-full object-contain"></video>
-          <div class="p-4 grid grid-cols-3 gap-3"><button onclick="phoneLiveStop()" class="py-4 rounded-2xl bg-white/15 text-white font-bold">✖ Tắt</button>
-            <button onclick="phoneSnap()" class="col-span-2 py-4 rounded-2xl bg-amber-400 text-slate-900 font-extrabold text-lg"><i class="fa-solid fa-camera mr-1"></i> Dừng & chụp gửi</button></div>`;
+        ov = document.createElement('div'); ov.id = 'phone-live'; ov.className = 'fixed inset-0 z-[70] bg-black flex flex-col'; ov.style.height = '100dvh';
+        ov.innerHTML = `<div class="p-3 text-white text-sm font-bold flex items-center gap-2 shrink-0"><span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse"></span> Đang chiếu lên màn hình lớp<span id="pl-mode"></span> — lia chậm, giữ máy thẳng</div>
+          <div class="relative flex-1 min-h-0"><video id="pl-video" autoplay playsinline muted class="absolute inset-0 w-full h-full object-contain"></video><div id="pl-flash" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity duration-200"></div>
+            <div id="pl-sent" class="absolute top-2 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold hidden"></div></div>
+          <div class="shrink-0 p-4 pb-6 flex items-center justify-between gap-3 bg-black">
+            <button onclick="phoneLiveStop()" class="w-20 py-3 rounded-2xl bg-white/15 text-white text-sm font-bold">✖ Tắt</button>
+            <button onclick="phoneSnap(true)" aria-label="Chụp" class="w-20 h-20 rounded-full bg-white border-[6px] border-amber-400 active:scale-90 transition shadow-lg flex items-center justify-center"><i class="fa-solid fa-camera text-2xl text-slate-900"></i></button>
+            <button onclick="phoneSnap(false)" class="w-20 py-3 rounded-2xl bg-amber-400 text-slate-900 text-xs font-extrabold leading-tight">Chụp<br>& xong</button></div>
+          <div class="shrink-0 text-center text-[11px] text-slate-300 pb-3">Nút tròn: chụp gửi AI mà <b>vẫn lia tiếp</b> (chụp được nhiều trang). "Chụp & xong": chụp rồi tắt camera.</div>`;
         document.body.appendChild(ov);
     }
     ov.classList.remove('hidden'); $('pl-video').srcObject = liveStream; $('pl-video').play().catch(() => { });
@@ -3120,9 +3164,29 @@ window.phoneLiveStop = function () {
     liveStream?.getTracks().forEach(t => t.stop()); liveStream = null;
     $('phone-live')?.classList.add('hidden');
 };
-window.phoneSnap = function () {
+// chụp NGAY TRÊN ĐIỆN THOẠI: ảnh nét (ưu tiên ảnh chụp gốc của camera), gửi lên màn hình lớp để AI phân tích
+let snapN = 0;
+async function snapHi(v) {
+    const tr = liveStream?.getVideoTracks?.()[0];
+    if (tr && window.ImageCapture) {
+        try {
+            const blob = await Promise.race([new ImageCapture(tr).takePhoto(), new Promise((_, r) => setTimeout(() => r(0), 2500))]);
+            const bmp = await createImageBitmap(blob), s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+            c.width = bmp.width * s; c.height = bmp.height * s; c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.88);
+        } catch (e) { }
+    }
+    return frameOf(v, 1600, 0.88);
+}
+window.phoneSnap = async function (keep) {
     const v = $('pl-video'); if (!v?.videoWidth) return;
-    const url = frameOf(v); window.phoneLiveStop(); submitImage(url);
+    const f = $('pl-flash'); if (f) { f.style.opacity = '0.85'; setTimeout(() => f.style.opacity = '0', 180); }
+    navigator.vibrate?.(60);
+    const url = await snapHi(v);
+    if (!keep) { window.phoneLiveStop(); submitImage(url); return; }
+    snapN++;
+    if (phoneConn?.open) phoneConn.send({ type: 'image', image: url, mon: phoneMon || $('scan-subject').value || '' });
+    const b = $('pl-sent'); if (b) { b.textContent = `✔ Đã gửi ảnh ${snapN} — AI đang phân tích trên màn hình lớp`; b.classList.remove('hidden'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.add('hidden'), 3500); }
+    showPreview(url);
 };
 window.phoneConnect = async function () {
     phoneBanner();
@@ -3572,6 +3636,16 @@ function say(text, lang = 'vi-VN', rate = 1, onend, opt) {
 }
 speak = say;   // thay hàm speak của phần soi SGK
 window.speakText = (text, lang, rate) => say(text, lang, rate || 1);
+// video: không để HS chờ giọng AI — quá 2,5 giây chưa có âm thanh thì đọc ngay bằng giọng có sẵn (âm thanh AI vẫn được lưu cho lần xem sau)
+function sayFast(text, lang = 'vi-VN', rate = 1, onend, waitMs = 2500) {
+    if (!text) { onend && onend(); return; }
+    if (voiceMode() === 'may' || !getAuth()) return sayMay(text, lang, rate, onend);
+    let fired = false;
+    const tm = setTimeout(() => { if (fired) return; fired = true; voiceNote('Giọng AI chưa kịp tải — cảnh này đọc bằng giọng có sẵn; xem lại lần sau sẽ có giọng AI.'); sayMay(text, lang, rate, onend); }, waitMs);
+    ttsGet(text, lang, rate).then(async url => { if (fired) return; fired = true; clearTimeout(tm); speechSynthesis?.cancel(); ttsAudio?.pause(); ttsAudio = new Audio(url); if (onend) ttsAudio.onended = onend; await ttsAudio.play(); })
+        .catch(() => { if (fired) return; fired = true; clearTimeout(tm); sayMay(text, lang, rate, onend); });
+}
+window.eduSayFast = sayFast;
 window.eduSay = say;
 window.scanSpeak = (t, lang) => say(t, lang || 'vi-VN');
 function voiceNote(msg) { const el = $('voice-note'); if (el) el.innerHTML = esc(msg); }
@@ -4026,6 +4100,244 @@ window.EduExtra = renderExtra;
                 : '<p class="text-slate-600"><i class="fa-solid fa-spinner fa-spin mr-1"></i> AI đang tạo kịch bản video cho bài này (vài giây sau khi có kết quả)… Nếu không có, bấm phân tích lại.</p>');
         const btns = B.closest('section')?.querySelectorAll('button[onclick^="setLitOutput"]');
         if (btns?.[0]) btns[0].textContent = tho ? '1. Bối cảnh & Ngâm thơ' : '1. Bối cảnh & Đọc diễn cảm';
+    };
+})();
+
+// ---------------- 12.6 LUYỆN PHÁT ÂM: thu âm có nút DỪNG, báo rõ đang thu, chấm độ khớp thật, nghe lại giọng mình ----------------
+(() => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const norm = t => String(t || '').toLowerCase().replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim();
+    function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+    const sim = (a, b) => { a = norm(a); b = norm(b); if (!a || !b) return 0; return Math.max(0, 1 - lev(a, b) / Math.max(a.length, b.length)); };
+    let rec = null, mr = null, stream = null, timer = null, tick = null;
+    function stopAll() { clearTimeout(timer); clearInterval(tick); try { rec?.stop(); } catch (e) { } try { if (mr?.state === 'recording') mr.stop(); } catch (e) { } }
+    window.eduPron = (target, lang = 'en-US') => {
+        target = String(target || '').trim(); if (!target) return;
+        let m = $('pron-modal'); if (m) m.remove();
+        m = document.createElement('div'); m.id = 'pron-modal'; m.className = 'fixed inset-0 z-[70] bg-slate-900/70 flex items-center justify-center p-4';
+        m.innerHTML = `<div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-center">
+          <div class="text-xs font-bold text-slate-500 uppercase">Luyện phát âm</div>
+          <div class="text-3xl font-extrabold text-slate-900">${esc(target)}</div>
+          <button id="pr-sample" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-volume-high mr-1"></i>Nghe mẫu</button>
+          <div id="pr-state" class="p-4 rounded-xl bg-slate-50 text-sm">Bấm <b>Bắt đầu thu âm</b> rồi đọc to, rõ vào micro.</div>
+          <div class="flex gap-2 justify-center"><button id="pr-go" class="px-4 py-3 rounded-xl bg-rose-600 text-white font-extrabold"><i class="fa-solid fa-microphone mr-1"></i>Bắt đầu thu âm</button>
+            <button id="pr-stop" class="hidden px-4 py-3 rounded-xl bg-slate-800 text-white font-extrabold"><i class="fa-solid fa-stop mr-1"></i>Dừng</button>
+            <button id="pr-x" class="px-4 py-3 rounded-xl bg-slate-100 font-bold">Đóng</button></div>
+          <div id="pr-res"></div>
+          <p class="text-[11px] text-slate-500">Chấm bằng bộ nhận dạng giọng nói của trình duyệt (Chrome / Edge, cần Internet). Điểm là độ khớp giữa chữ máy nghe được và từ mẫu — để tham khảo, GV vẫn nghe lại.</p></div>`;
+        document.body.appendChild(m);
+        $('pr-sample').onclick = () => (window.eduSay || window.speakText)(target, lang, 0.85);
+        $('pr-x').onclick = () => { stopAll(); stream?.getTracks().forEach(t => t.stop()); m.remove(); };
+        $('pr-stop').onclick = () => stopAll();
+        $('pr-go').onclick = async () => {
+            const st = $('pr-state'), res = $('pr-res'); res.innerHTML = '';
+            if (!window.isSecureContext) { st.innerHTML = '<b class="text-rose-600">Trang đang mở trực tiếp từ tệp nên micro bị chặn.</b> Hãy mở bằng MO_EDUHUB.bat hoặc bản online.'; return; }
+            try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+            catch (e) { st.innerHTML = `<b class="text-rose-600">Chưa dùng được micro.</b> ${e.name === 'NotAllowedError' ? 'Bấm biểu tượng ổ khóa cạnh thanh địa chỉ → Micro → <b>Cho phép</b>, rồi thử lại.' : e.name === 'NotFoundError' ? 'Máy không có micro hoặc micro đang tắt.' : esc(e.message)}`; return; }
+            // ghi âm thật để HS nghe lại giọng mình (chạy được cả khi không có mạng)
+            const chunks = []; try { mr = new MediaRecorder(stream); mr.ondataavailable = e => chunks.push(e.data); mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); if (chunks.length) { const url = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType })); res.insertAdjacentHTML('beforeend', `<div class="mt-2 text-xs font-bold text-slate-600">Giọng em vừa đọc:</div><audio controls src="${url}" class="w-full mt-1"></audio>`); } }; mr.start(); } catch (e) { mr = null; }
+            $('pr-go').classList.add('hidden'); $('pr-stop').classList.remove('hidden');
+            let sec = 0; st.innerHTML = `<span class="inline-block w-3 h-3 rounded-full bg-rose-600 animate-pulse mr-2 align-middle"></span><b class="text-rose-700">ĐANG THU ÂM…</b> đọc to: <b>${esc(target)}</b> <span id="pr-sec" class="text-slate-500">0 giây</span><br><span class="text-xs">Đọc xong bấm <b>Dừng</b> (tự dừng sau 8 giây).</span>`;
+            tick = setInterval(() => { sec++; const e = $('pr-sec'); if (e) e.textContent = sec + ' giây'; }, 1000);
+            timer = setTimeout(stopAll, 8000);
+            const finish = () => { $('pr-go')?.classList.remove('hidden'); $('pr-stop')?.classList.add('hidden'); $('pr-go') && ($('pr-go').innerHTML = '<i class="fa-solid fa-rotate-right mr-1"></i>Thu âm lại'); };
+            if (!SR) { st.innerHTML = 'Trình duyệt này không chấm điểm tự động được (dùng Chrome / Edge). Em vẫn nghe lại được giọng mình sau khi bấm Dừng.'; if (mr) mr.onstop = ((f) => () => { f(); finish(); })(mr.onstop); return; }
+            rec = new SR(); rec.lang = lang; rec.maxAlternatives = 5; rec.interimResults = false;
+            let got = false;
+            rec.onresult = e => {
+                got = true; const alts = [...e.results[0]].map(a => a.transcript), best = alts.reduce((b, a) => sim(a, target) > sim(b, target) ? a : b, alts[0]);
+                const sc = Math.round(sim(best, target) * 100), lv = sc >= 90 ? ['Rất tốt!', 'emerald'] : sc >= 70 ? ['Khá — luyện thêm chút nữa', 'amber'] : ['Chưa khớp — nghe mẫu rồi đọc lại', 'rose'];
+                st.innerHTML = `Máy nghe được: <b>"${esc(best)}"</b>`;
+                res.insertAdjacentHTML('afterbegin', `<div class="p-3 rounded-xl bg-${lv[1]}-50 border border-${lv[1]}-200"><div class="text-4xl font-extrabold text-${lv[1]}-700">${sc}<span class="text-lg">/100</span></div><div class="font-bold text-${lv[1]}-800">${lv[0]}</div></div>`);
+                window.logQuizPron?.(target, sc);
+                stopAll();
+            };
+            rec.onerror = e => {
+                const msg = { 'no-speech': 'Không nghe thấy tiếng — đọc to hơn, gần micro hơn rồi thu lại.', 'not-allowed': 'Micro bị chặn — bấm ổ khóa cạnh thanh địa chỉ → Micro → Cho phép.', 'audio-capture': 'Không tìm thấy micro.', network: 'Chấm điểm cần Internet (dịch vụ nhận dạng giọng nói của Chrome/Edge). Em vẫn nghe lại được giọng mình.', aborted: '' }[e.error] ?? ('Lỗi nhận dạng: ' + e.error);
+                if (msg) st.innerHTML = `<b class="text-rose-600">${msg}</b>`;
+            };
+            rec.onend = () => { clearTimeout(timer); clearInterval(tick); try { if (mr?.state === 'recording') mr.stop(); } catch (e) { } if (!got && /ĐANG THU/.test(st.innerHTML)) st.innerHTML = '<b class="text-amber-700">Máy chưa nhận ra từ nào.</b> Nghe mẫu, đọc to và rõ rồi bấm Thu âm lại.'; finish(); };
+            try { rec.start(); } catch (e) { st.innerHTML = 'Không khởi động được nhận dạng: ' + esc(e.message); }
+        };
+    };
+    // phòng Tiếng Anh có sẵn: thay hàm cũ (không có nút dừng, điểm cố định 96%/68%)
+    window.startPronunciationCheck = () => window.eduPron(($('en-word')?.textContent || 'screwdriver').trim(), 'en-US');
+    window.logQuizPron = (w, sc) => logQuiz({ mon: 'tienganh', chu_de: 'Phát âm: ' + w, cau: 'PA', dung: sc >= 70 ? 1 : 0, nguon: 'phat_am' });
+})();
+
+// ==================================================================
+// 13. v7.9 — MÔN TOÁN THEO ĐẶC TRƯNG: nhận dạng trang • từng bài tập + gợi ý 3 bậc • dựng hình từng bài
+//     • đồ thị hàm số • bài luyện tương tự tự chấm (ghi vào tiến bộ HS) • phòng vẽ đồ thị
+// ==================================================================
+window.EDU_PANELS = window.EDU_PANELS || {};
+const TOAN_LOAI = { dinh_nghia: ['Định nghĩa', 'indigo'], tinh_chat: ['Tính chất', 'sky'], dinh_ly: ['Định lí', 'violet'], cong_thuc: ['Công thức', 'emerald'], quy_tac: ['Quy tắc', 'teal'], vi_du: ['Ví dụ', 'amber'], chu_y: ['Chú ý', 'rose'] };
+const TOAN_TRANG = { ly_thuyet: 'Trang lí thuyết', vi_du: 'Trang ví dụ', bai_tap: 'Trang bài tập', hon_hop: 'Lí thuyết + bài tập' };
+const MUC = { 'nhận biết': 'bg-emerald-100 text-emerald-800', 'thông hiểu': 'bg-sky-100 text-sky-800', 'vận dụng': 'bg-amber-100 text-amber-800', 'vận dụng cao': 'bg-rose-100 text-rose-800' };
+const noMath = t => String(t || '').replace(/\$+/g, '').replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1 phần $2').replace(/\\sqrt\{([^}]*)\}/g, 'căn $1').replace(/\^2/g, ' bình phương').replace(/\\cdot|\\times/g, ' nhân ').replace(/\\[a-z]+/gi, ' ').replace(/[{}]/g, '');
+
+// ---------- bộ tính biểu thức an toàn (không dùng eval): + - * / ^ ( ) x, số, sqrt abs sin cos tan, nhân ngầm "2x" ----------
+function compileExpr(src) {
+    let s = String(src || '').toLowerCase().replace(/^\s*y\s*=\s*/, '').replace(/\\left|\\right/g, '').replace(/\\cdot|\\times|·|×/g, '*').replace(/÷/g, '/')
+        .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/\\sqrt\{([^{}]*)\}/g, 'sqrt($1)').replace(/[{]/g, '(').replace(/[}]/g, ')')
+        .replace(/²/g, '^2').replace(/³/g, '^3').replace(/,/g, '.').replace(/−|–/g, '-').replace(/\s+/g, '');
+    let i = 0; const peek = () => s[i], eat = c => { if (s[i] === c) { i++; return true; } return false; };
+    const FN = { sqrt: Math.sqrt, abs: Math.abs, sin: Math.sin, cos: Math.cos, tan: Math.tan };
+    function expr() { let a = term(); for (;;) { if (eat('+')) { const l = a, r = term(); a = x => l(x) + r(x); } else if (eat('-')) { const l = a, r = term(); a = x => l(x) - r(x); } else return a; } }
+    function term() {
+        let a = power();
+        for (;;) {
+            if (eat('*')) { const l = a, r = power(); a = x => l(x) * r(x); }
+            else if (eat('/')) { const l = a, r = power(); a = x => l(x) / r(x); }
+            else if (peek() && /[0-9.x(a-z]/.test(peek())) { const l = a, r = power(); a = x => l(x) * r(x); }   // nhân ngầm: 2x, x(x+1)
+            else return a;
+        }
+    }
+    function power() { const b = unary(); if (eat('^')) { const e = power(); return x => Math.pow(b(x), e(x)); } return b; }
+    function unary() { if (eat('-')) { const u = unary(); return x => -u(x); } if (eat('+')) return unary(); return prim(); }
+    function prim() {
+        if (eat('(')) { const e = expr(); if (!eat(')')) throw Error('thiếu dấu )'); return e; }
+        const m = s.slice(i).match(/^(\d+\.?\d*|\.\d+)/); if (m) { i += m[0].length; const v = +m[0]; return () => v; }
+        if (eat('x')) return x => x;
+        const f = s.slice(i).match(/^(sqrt|abs|sin|cos|tan)/); if (f) { i += f[0].length; const fn = FN[f[0]], a = prim(); return x => fn(a(x)); }
+        if (s.slice(i, i + 2) === 'pi') { i += 2; return () => Math.PI; }
+        throw Error('không hiểu kí tự "' + (s[i] || 'hết') + '"');
+    }
+    const f = expr(); if (i < s.length) throw Error('không hiểu "' + s.slice(i) + '"'); return f;
+}
+const FCOL = ['#4f46e5', '#e11d48', '#059669', '#d97706', '#7c3aed'];
+function drawGraph(cv, fns, opt = {}) {
+    const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    let [x0, x1] = opt.x && opt.x.length === 2 && opt.x[1] > opt.x[0] ? opt.x.map(Number) : [-5, 5];
+    const ys = []; fns.forEach(f => { for (let k = 0; k <= 200; k++) { const x = x0 + (x1 - x0) * k / 200, y = f.f(x); if (isFinite(y)) ys.push(y); } }); (opt.diem || []).forEach(p => ys.push(+p.y));
+    let y0 = Math.min(-1, ...ys.filter(y => Math.abs(y) < 1e4)), y1 = Math.max(1, ...ys.filter(y => Math.abs(y) < 1e4));
+    if (y1 - y0 > 24) { y0 = Math.max(y0, -10); y1 = Math.min(y1, 10); }   // hàm tăng nhanh: giữ khung nhìn vừa phải như hình SGK
+    const pad = (y1 - y0) * 0.08; y0 -= pad; y1 += pad;
+    const X = x => (x - x0) / (x1 - x0) * W, Y = y => H - (y - y0) / (y1 - y0) * H;
+    g.clearRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    const step = v => { const r = v / 10, p = Math.pow(10, Math.floor(Math.log10(r))); return [1, 2, 5, 10].map(m => m * p).find(m => m >= r); };
+    const sx = step(x1 - x0), sy = step(y1 - y0); g.font = '11px sans-serif'; g.lineWidth = 1;
+    for (let x = Math.ceil(x0 / sx) * sx; x <= x1; x += sx) { g.strokeStyle = '#e2e8f0'; g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), H); g.stroke(); if (Math.abs(x) > 1e-9) { g.fillStyle = '#64748b'; g.fillText(+x.toFixed(4), X(x) + 2, Math.min(H - 3, Math.max(12, Y(0) + 12))); } }
+    for (let y = Math.ceil(y0 / sy) * sy; y <= y1; y += sy) { g.strokeStyle = '#e2e8f0'; g.beginPath(); g.moveTo(0, Y(y)); g.lineTo(W, Y(y)); g.stroke(); if (Math.abs(y) > 1e-9) { g.fillStyle = '#64748b'; g.fillText(+y.toFixed(4), Math.min(W - 24, Math.max(2, X(0) + 3)), Y(y) - 2); } }
+    g.strokeStyle = '#0f172a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(W, Y(0)); g.moveTo(X(0), 0); g.lineTo(X(0), H); g.stroke();
+    g.fillStyle = '#0f172a'; g.font = 'bold 12px sans-serif'; g.fillText('x', W - 12, Y(0) - 6); g.fillText('y', X(0) + 6, 12); g.fillText('O', X(0) - 12, Y(0) + 13);
+    fns.forEach((f, k) => {
+        g.strokeStyle = FCOL[k % FCOL.length]; g.lineWidth = 2.5; g.beginPath(); let pen = false;
+        for (let p = 0; p <= 600; p++) { const x = x0 + (x1 - x0) * p / 600, y = f.f(x); if (!isFinite(y) || y < y0 - 50 || y > y1 + 50) { pen = false; continue; } pen ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); pen = true; }
+        g.stroke(); g.fillStyle = FCOL[k % FCOL.length]; g.font = 'bold 13px sans-serif'; g.fillText(f.nhan, 8, 18 + k * 17);
+    });
+    (opt.diem || []).forEach(p => { g.fillStyle = '#dc2626'; g.beginPath(); g.arc(X(+p.x), Y(+p.y), 4.5, 0, 7); g.fill(); g.fillStyle = '#0f172a'; g.font = 'bold 12px sans-serif'; g.fillText(`${p.ten || ''}(${p.x}; ${p.y})`, X(+p.x) + 6, Y(+p.y) - 6); });
+}
+function fnList(ham) {
+    const out = [], err = [];
+    (ham || []).forEach(h => { try { out.push({ f: compileExpr(h.bieu_thuc), nhan: h.nhan || 'y = ' + h.bieu_thuc, src: h.bieu_thuc }); } catch (e) { err.push(`${h.nhan || h.bieu_thuc}: ${e.message}`); } });
+    return { out, err };
+}
+function valueTable(f, xs) { return `<table class="text-xs border border-slate-200 rounded"><tr class="bg-slate-50"><th class="px-2 py-1 border-r">x</th>${xs.map(x => `<td class="px-2 py-1 text-center border-r">${x}</td>`).join('')}</tr><tr><th class="px-2 py-1 border-r">${esc(f.nhan.split('=')[0].trim() || 'y')}</th>${xs.map(x => { const v = f.f(x); return `<td class="px-2 py-1 text-center border-r">${isFinite(v) ? +v.toFixed(3) : '—'}</td>`; }).join('')}</tr></table>`; }
+
+// ---------- TAB: ĐỒ THỊ ----------
+EDU_PANELS.graph = (P, d) => {
+    const dt = d.toan.do_thi; const { out, err } = fnList(dt.ham);
+    P.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-2"><canvas id="tg-cv" width="720" height="440" class="w-full rounded-xl"></canvas></div>
+      <div class="space-y-3">${card('Hàm số trên trang', out.map((f, k) => `<div style="color:${FCOL[k % 5]}" class="font-bold">${esc(f.nhan)}</div>`).join('') + (err.length ? `<div class="text-xs text-rose-600 mt-1">Chưa vẽ được: ${esc(err.join('; '))}</div>` : ''), 'indigo')}
+        <div class="p-3 rounded-xl bg-white border border-slate-200 overflow-x-auto"><b class="text-xs">Bảng giá trị</b>${out[0] ? valueTable(out[0], [-3, -2, -1, 0, 1, 2, 3]) : ''}</div>
+        <p class="text-[11px] text-slate-500">Đồ thị vẽ từ biểu thức AI đọc trên trang. Em tự lập bảng giá trị trên giấy rồi so với bảng này. Muốn vẽ thêm hàm khác: xuống <b>Phòng thực hành Toán</b> → Vẽ đồ thị.</p></div></div>`;
+    drawGraph($('tg-cv'), out, dt);
+};
+
+// ---------- TAB: NỘI DUNG TRANG ----------
+EDU_PANELS.mpage = (P, d) => {
+    const t = d.toan;
+    P.innerHTML = `<div class="space-y-3">
+      <div class="flex flex-wrap items-center gap-2"><span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold">${esc(TOAN_TRANG[t.loai_trang] || 'Trang SGK Toán')}</span>
+        <span class="text-xs text-slate-500">${(t.noi_dung || []).length} mục kiến thức • ${(t.bai_tap || []).length} bài/ví dụ</span>
+        <button id="mp-read" class="ml-auto px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold"><i class="fa-solid fa-volume-high mr-1"></i>Đọc phần kiến thức</button></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${(t.noi_dung || []).map(n => { const [lb, c] = TOAN_LOAI[n.loai] || ['Kiến thức', 'slate']; return `<div class="p-4 rounded-xl bg-${c}-50 border border-${c}-200"><div class="flex items-center gap-2 mb-1"><span class="px-2 py-0.5 rounded bg-${c}-600 text-white text-[10px] font-bold uppercase">${lb}</span><b class="text-sm text-slate-900">${esc(n.tieu_de || '')}</b></div><div class="text-sm text-slate-800 leading-relaxed">${esc(n.noi_dung || '')}</div></div>`; }).join('')}</div>
+      ${d.kien_thuc_can_biet?.length ? card('Kiến thức cần nắm trước', list(d.kien_thuc_can_biet), 'slate') : ''}</div>`;
+    $('mp-read').onclick = () => speak((t.noi_dung || []).map(n => `${(TOAN_LOAI[n.loai] || ['Kiến thức'])[0]}: ${n.tieu_de || ''}. ${noMath(n.noi_dung)}`).join('. '));
+};
+
+// ---------- TAB: BÀI TẬP TRÊN TRANG ----------
+const numsOf = s => (String(s || '').replace(/(\d),(\d)/g, '$1.$2').match(/-?\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?/g) || []).map(v => { const [a, b] = v.split('/'); return b ? +a / +b : +a; }).map(v => Math.round(v * 1e4) / 1e4).sort((a, b) => a - b);
+function checkAns(ans, key) {
+    const a = numsOf(ans), k = numsOf(key);
+    if (k.length) return a.length === k.length && a.every((v, i) => Math.abs(v - k[i]) < 1e-3);
+    const n = t => String(t || '').toLowerCase().replace(/\s|\$/g, '');
+    return n(ans) === n(key);
+}
+EDU_PANELS.ex = (P, d) => {
+    const t = d.toan, B = t.bai_tap || []; let i = 0;
+    const draw = () => {
+        const b = B[i], lv = { 0: 0 }; let shown = 0;
+        P.innerHTML = `<div class="space-y-3">
+          <div class="flex flex-wrap gap-1">${B.map((x, k) => `<button data-k="${k}" class="ex-pick px-3 py-1.5 rounded-lg text-xs font-bold ${k === i ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">${esc(x.so || 'Bài ' + (k + 1))}</button>`).join('')}</div>
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+            <div class="lg:col-span-3 space-y-3">
+              <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200"><div class="flex flex-wrap items-center gap-2 mb-1"><b class="text-indigo-900">${esc(b.so || 'Bài ' + (i + 1))}</b>${b.dang ? `<span class="text-xs text-slate-600">• ${esc(b.dang)}</span>` : ''}${b.muc_do ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold ${MUC[b.muc_do] || 'bg-slate-100'}">${esc(b.muc_do)}</span>` : ''}
+                <button id="ex-read" class="ml-auto px-2 py-1 rounded bg-white text-[11px] font-bold border"><i class="fa-solid fa-volume-high"></i> Đọc đề</button></div>
+                <div class="text-[15px] text-slate-900 leading-relaxed">${esc(b.de || '')}</div></div>
+              ${b.kien_thuc?.length ? card('Cần dùng kiến thức', list(b.kien_thuc), 'emerald') : ''}
+              <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2"><div class="flex items-center justify-between"><b class="text-sm"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>Gợi ý giải (mở dần khi em bí)</b>
+                <button id="ex-hint" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold">Mở gợi ý 1</button></div>
+                <div id="ex-hints" class="space-y-2"></div>
+                <div id="ex-end" class="hidden p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm"><b>✍ Đến đây em tự trình bày lời giải vào vở.</b>${b.tu_kiem_tra ? `<br><b>Tự kiểm tra:</b> ${esc(b.tu_kiem_tra)}` : ''}${b.loi_hay_gap ? `<br><span class="text-rose-700"><b>Lỗi hay gặp:</b> ${esc(b.loi_hay_gap)}</span>` : ''}<br><span class="text-xs text-slate-500">EduHub không cho đáp số bài trong SGK — em làm xong thì luyện thêm bài tương tự bên dưới để tự chấm.</span></div></div>
+            </div>
+            <div class="lg:col-span-2 space-y-3">${b.hinh?.diem?.length ? `<div id="ex-geo"></div>` : `<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">Bài này không có hình vẽ. ${t.do_thi?.ham?.length ? 'Xem tab <b>Đồ thị</b>.' : ''}</div>`}</div>
+          </div>
+          ${t.bai_tuong_tu?.length ? `<div class="p-4 rounded-xl bg-white border border-slate-200"><b class="text-sm"><i class="fa-solid fa-dumbbell text-indigo-600 mr-1"></i>Luyện bài tương tự — gõ đáp số để máy chấm (được ghi vào tiến bộ của em)</b>
+            <div class="space-y-2 mt-2">${t.bai_tuong_tu.map((x, k) => `<div class="p-3 rounded-lg bg-slate-50 text-sm"><div><b>${k + 1}.</b> ${esc(x.de)}</div><div class="flex flex-wrap items-center gap-2 mt-2"><input data-k="${k}" class="tt-ans p-2 rounded border border-slate-300 text-sm w-48" placeholder="Đáp số của em"><button data-k="${k}" class="tt-chk px-3 py-2 rounded bg-indigo-600 text-white text-xs font-bold">Chấm</button><span data-k="${k}" class="tt-res text-sm"></span></div></div>`).join('')}</div></div>` : ''}</div>`;
+        P.querySelectorAll('.ex-pick').forEach(x => x.onclick = () => { i = +x.dataset.k; draw(); mathify(P); });
+        $('ex-read').onclick = () => speak(`${b.so || ''}. ${noMath(b.de)}`);
+        const G = b.goi_y || [];
+        $('ex-hint').onclick = () => {
+            if (shown < G.length) { $('ex-hints').insertAdjacentHTML('beforeend', `<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm"><b>Gợi ý ${shown + 1}:</b> ${esc(String(G[shown]).replace(/^Gợi ý \d+:\s*/i, ''))}</div>`); mathify($('ex-hints')); shown++; }
+            if (shown >= G.length) { $('ex-end').classList.remove('hidden'); $('ex-hint').classList.add('hidden'); } else $('ex-hint').textContent = `Mở gợi ý ${shown + 1}`;
+        };
+        if (!G.length) { $('ex-end').classList.remove('hidden'); $('ex-hint').classList.add('hidden'); }
+        P.querySelectorAll('.tt-chk').forEach(btn => btn.onclick = () => {
+            const k = +btn.dataset.k, x = t.bai_tuong_tu[k], inp = P.querySelector(`.tt-ans[data-k="${k}"]`), res = P.querySelector(`.tt-res[data-k="${k}"]`);
+            if (!inp.value.trim()) return;
+            const ok = checkAns(inp.value, x.dap_so);
+            res.innerHTML = ok ? '<b class="text-emerald-600">✔ Đúng rồi!</b>' : `<b class="text-rose-600">✘ Chưa đúng.</b> <button class="underline text-xs">Xem đáp số</button>`;
+            res.querySelector('button')?.addEventListener('click', e => { e.target.outerHTML = `<span class="text-slate-700">Đáp số: ${esc(x.dap_so)}</span>`; mathify(res); });
+            if (!btn.dataset.done) { btn.dataset.done = 1; logQuiz({ mon: 'toan', chu_de: d.chu_de, cau: 'TT' + (k + 1), dung: ok ? 1 : 0, nguon: current?.opt?.source || 'ai' }); }
+        });
+        if (b.hinh?.diem?.length) panelGeometry($('ex-geo'), b.hinh);
+    };
+    if (B.length) draw();
+};
+
+// ---------- PHÒNG THỰC HÀNH TOÁN: VẼ ĐỒ THỊ (dùng được cả khi không có mạng) ----------
+(() => {
+    const sec = $('view-toan'); if (!sec) return;
+    const h2 = sec.querySelector('h2'); if (h2) h2.innerHTML = '05. Toán Học — Phòng thực hành: Dựng hình chóp 3D (ví dụ) & Vẽ đồ thị hàm số';
+    const box = document.createElement('div'); box.className = 'bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3'; box.id = 'toan-plot';
+    box.innerHTML = `<h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-chart-line text-indigo-600 mr-1"></i>Vẽ đồ thị hàm số (lớp 7–9)</h3>
+      <p class="text-xs text-slate-600">Gõ hàm số rồi bấm Vẽ. Ví dụ: <code>2x + 1</code>, <code>-x + 3</code>, <code>x^2/2</code>, <code>-2x^2</code>, <code>sqrt(x)</code>. Vẽ nhiều hàm để so sánh (vd: <code>x^2</code> và <code>2x^2</code>).</p>
+      <div id="tp-bai" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-sm"></div>
+      <div class="flex flex-wrap items-center gap-2"><span class="font-bold">y =</span><input id="tp-in" class="p-2 rounded-lg border border-slate-300 text-sm w-56" value="2x + 1">
+        <button id="tp-add" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">+ Vẽ thêm</button><button id="tp-clr" class="px-3 py-2 rounded-lg bg-slate-200 text-xs font-bold">Xóa hết</button>
+        <span class="text-xs ml-2">x từ <input id="tp-x0" type="number" value="-5" class="w-14 p-1 border rounded"> đến <input id="tp-x1" type="number" value="5" class="w-14 p-1 border rounded"></span><span id="tp-err" class="text-xs text-rose-600"></span></div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4"><div class="lg:col-span-2"><canvas id="tp-cv" width="720" height="420" class="w-full rounded-xl border border-slate-200"></canvas></div>
+        <div id="tp-list" class="space-y-2 text-sm"></div></div>`;
+    sec.appendChild(box);
+    let H = [];
+    const redraw = () => {
+        const { out, err } = fnList(H); $('tp-err').textContent = err.join('; ');
+        drawGraph($('tp-cv'), out, { x: [+$('tp-x0').value, +$('tp-x1').value] });
+        $('tp-list').innerHTML = out.map((f, k) => `<div class="p-2 rounded-lg border border-slate-200"><b style="color:${FCOL[k % 5]}">${esc(f.nhan)}</b><div class="overflow-x-auto mt-1">${valueTable(f, [-2, -1, 0, 1, 2])}</div></div>`).join('') || '<p class="text-xs text-slate-500">Chưa có hàm nào.</p>';
+    };
+    $('tp-add').onclick = () => { const v = $('tp-in').value.trim(); if (!v) return; try { compileExpr(v); H.push({ bieu_thuc: v, nhan: 'y = ' + v }); redraw(); } catch (e) { $('tp-err').textContent = 'Biểu thức chưa đúng: ' + e.message; } };
+    $('tp-in').addEventListener('keydown', e => { if (e.key === 'Enter') $('tp-add').click(); });
+    $('tp-clr').onclick = () => { H = []; redraw(); };
+    ['tp-x0', 'tp-x1'].forEach(id => $(id).onchange = redraw);
+    H = [{ bieu_thuc: '2x + 1', nhan: 'y = 2x + 1' }]; redraw();
+    // bài đang học có hàm số → nạp sẵn vào phòng
+    window.EduMathSync = d => {
+        const dt = d?.toan?.do_thi;
+        const bai = $('tp-bai'); bai.classList.remove('hidden');
+        bai.innerHTML = `<b>Bài đang học:</b> ${esc(d.chu_de || '')}${d.toan?.bai_tap?.length ? ` — ${d.toan.bai_tap.length} bài/ví dụ trên trang (xem tab <b>Bài tập trên trang</b> ở trên)` : ''}${dt?.ham?.length ? '. Đồ thị của bài đã được nạp bên dưới.' : ''}`;
+        if (dt?.ham?.length) { H = dt.ham.slice(0, 5); if (dt.x?.length === 2) { $('tp-x0').value = dt.x[0]; $('tp-x1').value = dt.x[1]; } redraw(); }
     };
 })();
 
