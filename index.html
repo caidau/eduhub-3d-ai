@@ -1701,7 +1701,7 @@ async function analyze({ image, text, from, force }) {
             if (!x || current?.opt?.logId !== logId) return;
             if (x.kich_ban_video?.canh?.length) current.d.kich_ban_video = x.kich_ban_video;
             if (Array.isArray(x.cau_hoi) && x.cau_hoi.length) current.d.cau_hoi = x.cau_hoi;
-            addResultTabs(current.d); window.EduKho?.update(logId, current.d);
+            addResultTabs(current.d); if (current.d.mon === 'nguvan') window.EduLitSync?.(current.d); window.EduKho?.update(logId, current.d);
             setStatus(`✔ Đã phân tích xong sau ${(ms / 1000).toFixed(1)} giây; đã có thêm video ngắn và câu hỏi ôn tập.`, 'ok');
             remoteReply(from, { type: 'result', data: current.d, ms, extra: true });
         });
@@ -1720,8 +1720,15 @@ const MON = { congnghe: 'Công nghệ', toan: 'Toán học', vatly: 'Vật lí',
 let current = null, cleanup = [];
 function disposeAll() { cleanup.forEach(f => { try { f(); } catch (e) { } }); cleanup = []; window.speechSynthesis?.cancel(); }
 
+// chữ chép từ PDF hay bị tách dấu: "muô ́n biê ́t" → "muốn biết"
+function fixVi(t) {
+    if (typeof t !== 'string' || !/[̀-ͯ]/.test(t)) return t;
+    return t.normalize('NFD').replace(/([\p{L}\p{M}])[ 	 ]+(?=[̀-ͯ])/gu, '$1').replace(/([̀-ͯ]+)[ 	 ]+(ng|nh|ch|[nctmpg])(?=[\s.,;:!?)"”…]|$)/gu, '$1$2').normalize('NFC');
+}
+function fixViDeep(o) { if (!o || typeof o !== 'object') return; for (const k in o) { if (typeof o[k] === 'string') o[k] = fixVi(o[k]); else fixViDeep(o[k]); } }
 function renderResult(d, opt = {}) {
-    disposeAll(); current = { d, opt };
+    fixViDeep(d); disposeAll(); current = { d, opt };
+    if (d.mon === 'nguvan') setTimeout(() => window.EduLitSync?.(d), 0);
     const tabs = [];
     if (d.vat_the_3d?.bo_phan?.length) tabs.push(['obj', 'fa-cube', 'Mô hình 3D & bóc tách'], ['proj', 'fa-vector-square', '3 hình chiếu'], ['cut', 'fa-scissors', 'Mặt cắt']);
     if (d.nguyen_ly?.buoc?.length) tabs.push(['principle', 'fa-gears', 'Nguyên lý hoạt động']);
@@ -2454,7 +2461,9 @@ function panelRead(P, d) {
     const run = rate => {
         stop = false;
         if (voiceMode() !== 'may') { if (rate > 0.8) rate = 1; mark(-1); P.querySelectorAll('.rd-line').forEach(el => el.classList.add('bg-amber-100')); speak(lines.join('\n'), lang, rate, () => mark(-1)); return; }
-        let k = 0; const nx = () => { if (stop || k >= lines.length) { mark(-1); return; } mark(k); speak(lines[k], lang, rate, () => { k++; setTimeout(nx, en ? 250 : 450); }); }; nx();
+        // giọng Google trên Chrome hay tự ngắt câu dài rồi rơi sang giọng mặc định (nam, tiếng Anh) → chia câu ngắn, mỗi câu đều chỉ định đúng giọng
+        const chunks = []; lines.forEach((l, k) => (l.match(/[^.!?;:,]+[.!?;:,]*\s*/g) || [l]).reduce((a, s) => { if (a.length && (a[a.length - 1] + s).length < 140) a[a.length - 1] += s; else a.push(s); return a; }, []).forEach(t => t.trim() && chunks.push([k, t.trim()])));
+        let c = 0; const nx = () => { if (stop || c >= chunks.length) { mark(-1); return; } mark(chunks[c][0]); speak(chunks[c][1], lang, rate, () => { c++; setTimeout(nx, en ? 200 : 300); }); }; nx();
     };
     $('rd-play').onclick = () => run(en ? 0.9 : 0.85);
     $('rd-slow').onclick = () => run(0.65);
@@ -3496,10 +3505,14 @@ function bestVoice(lang) {
     return exact[0] || pool[0] || null;
 }
 const isChildVoice = v => !!v && /\bAna\b|Maisie/i.test(v.name);
-function sayMay(text, lang, rate, onend) {
+function sayMay(text, lang, rate, onend, opt = {}) {
     const s = window.speechSynthesis; if (!s) { onend && onend(); return; }
+    // trình duyệt nạp danh sách giọng chậm: nếu đọc ngay sẽ rơi vào giọng mặc định (thường là giọng nam tiếng Anh) → chờ nạp xong
+    if (!s.getVoices().length && !opt.waited) { let go = false; const f = () => { if (go) return; go = true; sayMay(text, lang, rate, onend, { ...opt, waited: true }); }; s.addEventListener('voiceschanged', f, { once: true }); setTimeout(f, 1500); return; }
     s.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
     const v = bestVoice(lang); if (v) u.voice = v;
+    if (!v && lang.startsWith('vi')) voiceNote('Máy này chưa có giọng tiếng Việt nên trình duyệt đọc bằng giọng khác. Hãy mở bằng Microsoft Edge (có giọng HoaiMy) hoặc chọn giọng AI ở API Key → Giọng đọc.');
+    if (opt.onboundary) u.onboundary = opt.onboundary;
     u.pitch = isChildVoice(v) ? 1 : 1.25;   // không có giọng trẻ em → nâng cao độ cho trong, trẻ hơn
     if (onend) u.onend = onend; s.speak(u);
 }
@@ -3551,11 +3564,11 @@ async function sayAI(text, lang, rate, onend) {
     ttsAudio = new Audio(url); if (onend) ttsAudio.onended = onend; await ttsAudio.play();
 }
 // một cửa duy nhất cho mọi nút "nghe" trong web (kể cả nút Anh-Mỹ / Anh-Anh / đọc chậm của thẻ Tiếng Anh cũ)
-function say(text, lang = 'vi-VN', rate = 1, onend) {
+function say(text, lang = 'vi-VN', rate = 1, onend, opt) {
     if (!text) return;
     if (voiceMode() !== 'may') {
-        sayAI(text, lang, rate, onend).catch(e => { console.warn('Giọng AI lỗi → dùng giọng máy:', e.message); voiceNote('Giọng AI chưa dùng được (' + e.message + ') — đang dùng giọng có sẵn.'); sayMay(text, lang, rate, onend); });
-    } else sayMay(text, lang, rate, onend);
+        sayAI(text, lang, rate, onend).catch(e => { console.warn('Giọng AI lỗi → dùng giọng máy:', e.message); voiceNote('Giọng AI chưa dùng được (' + e.message + ') — đang dùng giọng có sẵn.'); sayMay(text, lang, rate, onend, opt); });
+    } else sayMay(text, lang, rate, onend, opt);
 }
 speak = say;   // thay hàm speak của phần soi SGK
 window.speakText = (text, lang, rate) => say(text, lang, rate || 1);
@@ -3969,6 +3982,52 @@ if (!PHONE_CODE) {
     try { const r = await fetch('kho_du_lieu.json', { cache: 'no-store' }); if (!r.ok) return; const n = mergeById(K_KHO, await r.json()); if (n) toastMsg(`Đã nạp ${n} bài vào Kho dữ liệu — HS hỏi trang đã có sẽ nhận kết quả ngay, không cần AI.`); } catch (e) { }
 })();
 window.EduExtra = renderExtra;
+
+// ---------------- 12.5 PHÒNG NGỮ VĂN THEO ĐÚNG BÀI ĐANG HỌC (thay ví dụ cố định "Qua Đèo Ngang") ----------------
+(() => {
+    const box = () => $('lit-scene-box'), sbox = () => $('lit-script-box');
+    let orig = null;
+    // bối cảnh minh họa dựng từ từ khóa trong chính bài (không bịa nội dung): trời, núi, sông, cây, nhà, trăng, sách...
+    function sceneSVG(txt, cap) {
+        const t = (txt || '').toLowerCase(), has = re => re.test(t);
+        const night = has(/đêm|trăng|sao khuya|tối/), dusk = !night && has(/chiều|hoàng hôn|xế tà|chiều tà|ráng/);
+        const sky = night ? ['#0f172a', '#312e81'] : dusk ? ['#7c2d12', '#f59e0b'] : ['#38bdf8', '#e0f2fe'];
+        const parts = [];
+        parts.push(night ? '<circle cx="400" cy="55" r="26" fill="#fef9c3"/>' : `<circle cx="400" cy="${dusk ? 140 : 60}" r="30" fill="${dusk ? '#fde68a' : '#fde047'}" opacity=".95"/>`);
+        if (has(/núi|đèo|non|đồi|rừng/)) parts.push('<polygon points="0,200 120,80 250,200" fill="#334155"/><polygon points="170,200 320,70 500,200" fill="#1e293b"/>');
+        if (has(/sông|biển|nước|hồ|ao|thuyền|bến/)) parts.push('<rect x="0" y="185" width="500" height="30" fill="#0ea5e9" opacity=".7"/><path d="M40 198 q15 -6 30 0 M260 205 q15 -6 30 0" stroke="#e0f2fe" fill="none"/>');
+        if (has(/thuyền|đò/)) parts.push('<path d="M300 190 l50 0 l-8 10 l-34 0 z" fill="#78350f"/><line x1="325" y1="190" x2="325" y2="165" stroke="#78350f" stroke-width="2"/>');
+        if (has(/tre|cây|lá|hoa|lúa|cỏ|vườn/)) parts.push('<g fill="#15803d"><circle cx="60" cy="175" r="18"/><circle cx="85" cy="168" r="22"/><circle cx="460" cy="172" r="20"/></g><rect x="80" y="180" width="6" height="25" fill="#713f12"/>');
+        if (has(/nhà|làng|quê|chợ|mái/)) parts.push('<g><rect x="150" y="170" width="44" height="30" fill="#fef3c7"/><polygon points="145,172 172,150 199,172" fill="#b45309"/></g>');
+        if (has(/lịch sử|câu chuyện|sách|chữ|trang|thư viện|người kể/)) parts.push('<g transform="translate(175 70) scale(1.7)"><path d="M0 0 q45 -12 90 0 v60 q-45 -12 -90 0 z" fill="#fff7ed" stroke="#9a3412" stroke-width="1.5"/><line x1="45" y1="-6" x2="45" y2="54" stroke="#9a3412"/><g stroke="#64748b"><line x1="8" y1="12" x2="38" y2="10"/><line x1="8" y1="22" x2="38" y2="20"/><line x1="52" y1="10" x2="82" y2="12"/><line x1="52" y1="20" x2="82" y2="22"/></g></g>');
+        if (has(/mẹ|cha|bà|ông|em|người|học trò|thầy|cô/)) parts.push('<g fill="#111827"><circle cx="120" cy="190" r="6"/><rect x="116" y="196" width="8" height="16" rx="3"/></g>');
+        return `<svg viewBox="0 0 500 250" class="w-full h-auto rounded-lg"><defs><linearGradient id="litsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
+          <rect width="500" height="250" fill="url(#litsky)"/>${parts.join('')}<rect x="0" y="212" width="500" height="38" fill="#0f172a"/>
+          <text x="250" y="236" fill="#fde047" font-size="12" text-anchor="middle">${esc(cap.length > 70 ? cap.slice(0, 68) + '…' : cap)}</text></svg>`;
+    }
+    window.EduLitSync = d => {
+        const B = box(), S = sbox(); if (!B || !S) return;
+        if (orig == null) orig = { b: B.innerHTML, s: S.innerHTML };
+        const lines = String(d.van_ban_goc || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+        const tg = d.van_hoc?.tac_gia?.ten || '', ten = d.chu_de || 'Bài đang học';
+        const tho = /thơ|lục bát|thất ngôn|ngũ ngôn|bát cú|tứ tuyệt/i.test(d.van_hoc?.the_loai || '') || (lines.length >= 4 && lines.every(l => l.length < 60));
+        const all = [d.chu_de, d.van_ban_goc, (d.tom_tat || []).join(' '), (d.van_hoc?.y_chinh || []).join(' ')].join(' ');
+        B.className = 'rounded-2xl p-6 text-white grid grid-cols-1 lg:grid-cols-2 gap-6 items-center bg-gradient-to-br from-rose-900 via-pink-800 to-amber-700';
+        B.innerHTML = `<div class="bg-black/30 p-4 rounded-xl">${sceneSVG(all, lines[0] || ten)}<p class="text-[11px] text-pink-100 mt-2">Bối cảnh minh họa dựng từ từ ngữ có trong bài (${tho ? 'thơ' : 'văn bản'}) — mang tính gợi hình, không phải tranh gốc SGK.</p></div>
+          <div class="bg-black/40 p-5 rounded-xl space-y-3"><h3 class="text-lg font-bold text-amber-300">${esc(ten)}${tg ? ' — ' + esc(tg) : ''}</h3>
+            <p class="text-sm leading-relaxed">${lines.slice(0, 6).map(esc).join('<br>') || esc((d.tom_tat || []).slice(0, 3).join(' '))}${lines.length > 6 ? '<br>…' : ''}</p>
+            <button id="lit-sync-read" class="bg-pink-600 hover:bg-pink-500 text-white px-4 py-2 rounded-lg text-xs font-bold"><i class="fa-solid fa-volume-high mr-1"></i> ${tho ? 'Nghe ngâm thơ diễn cảm' : 'Nghe đọc diễn cảm'}</button>
+            <button id="lit-sync-orig" class="ml-2 text-[11px] underline text-pink-100">Xem ví dụ mẫu "Qua Đèo Ngang"</button></div>`;
+        $('lit-sync-read').onclick = () => window.eduSay?.(lines.join('\n') || ten, 'vi-VN', 0.85);
+        $('lit-sync-orig').onclick = () => { B.className = 'sunset-bg rounded-2xl p-6 text-white grid grid-cols-1 lg:grid-cols-2 gap-6 items-center'; B.innerHTML = orig.b; S.innerHTML = orig.s; };
+        const canh = d.kich_ban_video?.canh || [];
+        S.innerHTML = `<h4 class="font-bold text-pink-900">Kịch bản video ngắn cho bài "${esc(ten)}"${canh.length ? ` (${canh.length} cảnh)` : ''}:</h4>` +
+            (canh.length ? canh.map((c, i) => `<p>• <b>Cảnh ${i + 1}${c.bieu_tuong ? ' ' + esc(c.bieu_tuong) : ''}:</b> ${esc(c.mo_ta_hinh || '')}${c.loi_dan ? ` <i class="text-pink-800">— Lời: “${esc(c.loi_dan)}”</i>` : ''}</p>`).join('') + '<p class="text-xs text-slate-500">Xem bản chạy có hình và lời đọc ở tab <b>Video ngắn</b> phía trên.</p>'
+                : '<p class="text-slate-600"><i class="fa-solid fa-spinner fa-spin mr-1"></i> AI đang tạo kịch bản video cho bài này (vài giây sau khi có kết quả)… Nếu không có, bấm phân tích lại.</p>');
+        const btns = B.closest('section')?.querySelectorAll('button[onclick^="setLitOutput"]');
+        if (btns?.[0]) btns[0].textContent = tho ? '1. Bối cảnh & Ngâm thơ' : '1. Bối cảnh & Đọc diễn cảm';
+    };
+})();
 
     </script>
     <script>
