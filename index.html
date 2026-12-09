@@ -1565,6 +1565,7 @@ const PROMPT = `Bạn là trợ lý dạy học THCS Việt Nam (Chương trình
  "kien_thuc_can_biet": ["kiến thức nền cần nắm trước khi học/giải"],
  "vat_the_3d": null hoặc {"ten":"", "mo_ta":"", "bo_phan":[{"ten":"", "chuc_nang":"", "hinh":"box|cylinder|sphere|cone|torus|rod", "kich_thuoc":[...], "vi_tri":[x,y,z], "xoay":[độ x,độ y,độ z], "mau":"#rrggbb", "tu":[x,y,z], "den":[x,y,z]}]},
  "dung_hinh": null hoặc {"loai":"3d|2d", "diem":[{"ten":"A","toa_do":[x,y,z]}], "canh":[["A","B"]], "net_dut":[["A","C"]], "thu_tu_dung":["Mô tả từng bước dựng"]},
+ "cong_nghe": null hoặc {"loai_trang":"ban_ve|co_khi|truyen_dong|dien|do_dung_dien|trong_trot|lam_nghiep|chan_nuoi|thuy_san|thuc_pham|nha_o|trang_phuc|nghe_nghiep|khac", "noi_dung":[{"loai":"khai_niem|cau_tao|nguyen_ly|quy_trinh|an_toan|ky_thuat|lien_he", "tieu_de":"", "noi_dung":"đúng như SGK"}], "hoat_dong":[{"loai":"kham_pha|luyen_tap|van_dung|thuc_hanh|cau_hoi", "so":"", "de":"chép NGUYÊN VĂN câu hỏi / hoạt động trên trang", "goi_y":["gợi ý 1: hướng suy nghĩ","gợi ý 2: kiến thức cần dùng","gợi ý 3: gần tới câu trả lời nhưng KHÔNG nói đáp án"]}], "doc_ban_ve": null hoặc {"loai":"chi_tiet|lap|nha", "ten":"", "buoc":[{"buoc":"Khung tên", "noi_dung":"nội dung cần hiểu", "ket_qua":"điều ĐỌC ĐƯỢC trên bản vẽ trong ảnh"}]}, "mach_dien": null hoặc {"ten":"", "nguon":"220 V", "chung":[{"loai":"dong_ho|aptomat|cau_chi|cong_tac", "nhan":""}], "nhanh":[{"ten":"", "thiet_bi":[{"loai":"cong_tac|cam_bien|cau_chi|den|quat|chuong|o_cam|dong_co|tai", "nhan":""}]}]}, "truyen_dong": null hoặc {"loai":"dai|xich|banh_rang|ma_sat|tay_quay_con_truot", "dan":{"ten":"", "so":số răng hoặc đường kính hoặc null}, "bi_dan":{"ten":"", "so":null}, "n1":số vòng/phút hoặc null, "r":null, "l":null, "cong_thuc":"chép công thức trên trang nếu có"}},
  "toan": null hoặc {"loai_trang":"ly_thuyet|vi_du|bai_tap|hon_hop", "noi_dung":[{"loai":"dinh_nghia|tinh_chat|dinh_ly|cong_thuc|quy_tac|vi_du|chu_y", "tieu_de":"", "noi_dung":"đúng như SGK, công thức viết LaTeX trong $...$"}], "bai_tap":[{"so":"số hiệu như trên trang, vd 'Bài 2.15', 'Luyện tập 1', 'Ví dụ 3'", "de":"chép NGUYÊN VĂN đề, công thức LaTeX trong $...$", "dang":"dạng toán", "muc_do":"nhận biết|thông hiểu|vận dụng|vận dụng cao", "kien_thuc":["định lí / công thức / quy tắc cần dùng"], "goi_y":["Gợi ý 1: gợi mở hướng nghĩ", "Gợi ý 2: chỉ ra công thức / bước cần làm", "Gợi ý 3: sát lời giải nhưng KHÔNG ghi kết quả"], "hinh": null hoặc {cùng cấu trúc "dung_hinh"}, "tu_kiem_tra":"cách HS tự kiểm tra", "loi_hay_gap":"lỗi HS hay mắc"}], "bai_tuong_tu":[{"de":"bài luyện cùng dạng, đổi số", "dap_so":"đáp số ngắn gọn"}], "do_thi": null hoặc {"ham":[{"bieu_thuc":"viết kiểu máy tính theo x: 2*x+1, x^2/2, -0.5*x^2, sqrt(x)", "nhan":"y = 2x + 1"}], "x":[xmin, xmax], "diem":[{"ten":"A", "x":1, "y":3}]}},
  "huong_giai": null hoặc {"de_bai":"", "phan_tich":"", "buoc":["Bước 1 ...","Bước 2 ..."], "tu_kiem_tra":"cách HS tự kiểm tra kết quả của mình", "luu_y":""},
  "van_ban_goc": null hoặc "chép NGUYÊN VĂN bài thơ / đoạn văn / đoạn tiếng Anh nhìn thấy trong ảnh, giữ xuống dòng bằng 
@@ -1583,6 +1584,7 @@ const PROMPT = `Bạn là trợ lý dạy học THCS Việt Nam (Chương trình
 
 QUY TẮC THEO MÔN:
 - Công nghệ, Vật lí, Sinh học, Hóa học, Địa lí, GD địa phương, hoặc khi ảnh có một VẬT THỂ: điền "vat_the_3d" từ 3–14 bộ phận ghép từ khối cơ bản (trục y hướng lên; mặt trước nhìn từ phía +z; vật nằm trong khoảng -5..5). kich_thuoc: box=[rộng x, cao y, sâu z]; cylinder=[bán kính trên, bán kính dưới, cao]; sphere=[bán kính]; cone=[bán kính, cao]; torus=[bán kính, bán kính ống]; rod (thanh nối, liên kết hóa học, dây) dùng "tu","den" và kich_thuoc=[bán kính]. Phân tử dùng sphere cho nguyên tử + rod cho liên kết, màu nguyên tử theo quy ước (O đỏ, H trắng, C đen xám, N xanh).
+- CÔNG NGHỆ: LUÔN điền "cong_nghe". (1) "loai_trang" theo mạch kiến thức của trang. (2) "noi_dung": 2–8 mục khái niệm, cấu tạo, nguyên lí, quy trình, an toàn, yêu cầu kĩ thuật, liên hệ thực tế — đúng SGK, không thêm kiến thức ngoài trang. (3) "hoat_dong": chép MỌI câu hỏi / hộp Khám phá, Luyện tập, Vận dụng, Thực hành trên trang; mỗi câu 3 gợi ý tăng dần, KHÔNG đưa đáp án. (4) Trang có BẢN VẼ (chi tiết, lắp, nhà): điền "doc_ban_ve" theo đúng trình tự đọc SGK Công nghệ 8 — chi tiết: Khung tên → Hình biểu diễn → Kích thước → Yêu cầu kĩ thuật → Tổng hợp; lắp: Khung tên → Bảng kê → Hình biểu diễn → Kích thước → Phân tích chi tiết → Tổng hợp; nhà: Khung tên → Hình biểu diễn → Kích thước → Các bộ phận chính. "ket_qua" chỉ ghi điều ĐỌC ĐƯỢC trên ảnh, chữ/số không rõ thì ghi "Không rõ trên ảnh". (5) Trang có SƠ ĐỒ MẠCH ĐIỆN, mạng điện trong nhà, an toàn điện, cảm biến: điền "mach_dien" (thiết bị chung nối tiếp trên dây pha; mỗi nhánh song song gồm các thiết bị nối tiếp; tối đa 5 nhánh × 4 thiết bị). (6) Trang về truyền / biến đổi chuyển động: điền "truyen_dong"; số răng, đường kính, tốc độ chỉ lấy từ trang, không có thì null. Trang có máy/chi tiết cụ thể vẫn điền "vat_the_3d" như quy tắc dưới.
 - TOÁN: LUÔN điền "toan". (1) "loai_trang": trang lí thuyết, ví dụ, bài tập hay kết hợp. (2) "noi_dung": các định nghĩa, tính chất, định lí, công thức, quy tắc, chú ý có trên trang (2–8 mục, đúng SGK, không thêm kiến thức ngoài trang). (3) "bai_tap": MỖI ví dụ / câu hỏi / luyện tập / vận dụng / bài tập nhìn thấy trên trang là MỘT mục, đúng thứ tự trên trang (tối đa 8); đọc kĩ chữ in và hình vẽ; bài hình thì điền "hinh" với tọa độ thật đúng số liệu đề (hình phẳng: loai "2d", z = 0); "goi_y" đúng 3 bậc tăng dần. (4) Hàm số / đồ thị (y = ax + b, y = ax², ...): điền "do_thi". (5) "bai_tuong_tu": 2–3 bài cùng dạng có "dap_so" để HS luyện và tự chấm. Ngoài ra: bài hình chính điền "dung_hinh"; bài chính điền "huong_giai". TUYỆT ĐỐI KHÔNG ghi đáp số của các bài trên trang SGK (chỉ bài tương tự mới có đáp số).
 - Ngữ văn: điền "van_ban_goc" (nếu ảnh có thơ/văn) và "van_hoc" (ý chính, điểm nổi bật, biện pháp tu từ, tác giả). Nếu ảnh là CHÂN DUNG tác giả/nhân vật lịch sử ở bất kỳ môn nào: điền "nhan_vat". Tác giả/nhân vật có "moc" 4–6 mốc đời và sự nghiệp (năm + sự kiện, chỉ ghi điều chắc chắn).
 - NGUYÊN LÝ: khi có "vat_the_3d" là máy, thiết bị, cơ cấu, mạch điện, cơ quan cơ thể thì điền "nguyen_ly" 3–6 bước theo đường truyền chuyển động / dòng điện / dòng máu...
@@ -1751,12 +1753,17 @@ function renderResult(d, opt = {}) {
     fixViDeep(d); if (!d.kich_ban_video?.canh?.length) d.kich_ban_video = quickVideo(d); disposeAll(); current = { d, opt };
     if (d.mon === 'nguvan') setTimeout(() => window.EduLitSync?.(d), 0);
     if (d.mon === 'toan') setTimeout(() => window.EduMathSync?.(d), 0);
+    if (d.mon === 'congnghe') setTimeout(() => window.EduTechSync?.(d), 0);
     const tabs = [];
     if (d.vat_the_3d?.bo_phan?.length) tabs.push(['obj', 'fa-cube', 'Mô hình 3D & bóc tách'], ['proj', 'fa-vector-square', '3 hình chiếu'], ['cut', 'fa-scissors', 'Mặt cắt']);
     if (d.nguyen_ly?.buoc?.length) tabs.push(['principle', 'fa-gears', 'Nguyên lý hoạt động']);
     if (d.ban_do?.dia_hinh?.length) tabs.push(['map', 'fa-mountain-sun', 'Sa bàn địa hình 3D']);
     if (d.ban_nhac?.not?.length) tabs.push(['music', 'fa-music', 'Nghe & đọc nhạc']);
     if (d.van_ban_goc) tabs.push(['read', 'fa-book-open-reader', d.mon === 'tienganh' ? 'Đọc đoạn văn' : 'Đọc diễn cảm']);
+    if (d.cong_nghe?.doc_ban_ve) tabs.push(['draw', 'fa-compass-drafting', 'Đọc bản vẽ']);
+    if (d.cong_nghe?.mach_dien?.nhanh?.length) tabs.push(['circuit', 'fa-plug-circle-bolt', 'Mạch điện tương tác']);
+    if (d.cong_nghe?.truyen_dong?.loai) tabs.push(['gear', 'fa-gear', 'Truyền chuyển động']);
+    if (d.cong_nghe?.noi_dung?.length || d.cong_nghe?.hoat_dong?.length) tabs.push(['cnpage', 'fa-book', 'Nội dung trang & câu hỏi' + (d.cong_nghe.hoat_dong?.length ? ` (${d.cong_nghe.hoat_dong.length})` : '')]);
     if (d.toan?.bai_tap?.length) tabs.push(['ex', 'fa-pen-ruler', `Bài tập trên trang (${d.toan.bai_tap.length})`]);
     if (d.toan?.noi_dung?.length) tabs.push(['mpage', 'fa-book', 'Nội dung trang']);
     if (d.toan?.do_thi?.ham?.length) tabs.push(['graph', 'fa-chart-line', 'Đồ thị']);
@@ -2241,6 +2248,19 @@ function panelQuiz(P, qs) {
 // ------------------------------------------------------------------
 const DEMOS = {
   congnghe: { mon: 'congnghe', ten_mon: 'Công nghệ', lop: '8', chu_de: 'Bản vẽ kĩ thuật — Gối đỡ trục', do_tin_cay: 95,
+    cong_nghe: { loai_trang: 'ban_ve',
+      noi_dung: [{ loai: 'khai_niem', tieu_de: 'Bản vẽ chi tiết', noi_dung: 'Trình bày hình dạng, kích thước và yêu cầu kĩ thuật của chi tiết, dùng để chế tạo và kiểm tra chi tiết.' },
+        { loai: 'cau_tao', tieu_de: 'Nội dung bản vẽ chi tiết', noi_dung: 'Gồm hình biểu diễn, kích thước, yêu cầu kĩ thuật và khung tên.' },
+        { loai: 'quy_trinh', tieu_de: 'Trình tự đọc', noi_dung: 'Khung tên → Hình biểu diễn → Kích thước → Yêu cầu kĩ thuật → Tổng hợp.' },
+        { loai: 'lien_he', tieu_de: 'Trong thực tế', noi_dung: 'Thợ cơ khí đọc bản vẽ chi tiết trước khi gia công.' }],
+      hoat_dong: [{ loai: 'kham_pha', so: 'Khám phá', de: 'Bản vẽ chi tiết gồm những nội dung nào? Mỗi nội dung cho ta biết điều gì?', goi_y: ['Nhìn lần lượt các phần trên bản vẽ: hình vẽ, các con số, dòng chữ, bảng ở góc dưới.', 'Có 4 nội dung; mỗi nội dung trả lời một câu hỏi: hình dạng? to nhỏ? làm thế nào? là chi tiết gì?', 'Hình biểu diễn ↔ hình dạng; Kích thước ↔ độ lớn; Yêu cầu kĩ thuật ↔ cách gia công; còn lại là Khung tên.'] },
+        { loai: 'luyen_tap', so: 'Luyện tập', de: 'Đọc bản vẽ chi tiết gối đỡ theo trình tự đã học.', goi_y: ['Bắt đầu từ khung tên ở góc dưới bên phải.', 'Tiếp theo xem bản vẽ có những hình chiếu, hình cắt nào; rồi đọc các con số kích thước.', 'Cuối cùng tổng hợp: chi tiết có hình dạng gì, dùng để làm gì — mở tab Đọc bản vẽ để tự điền.'] }],
+      doc_ban_ve: { loai: 'chi_tiet', ten: 'Gối đỡ trục (ví dụ mẫu)', buoc: [
+        { buoc: 'Khung tên', ket_qua: 'Gối đỡ — vật liệu thép — tỉ lệ ghi ở khung tên (ví dụ mẫu).' },
+        { buoc: 'Hình biểu diễn', ket_qua: 'Hình chiếu đứng, hình chiếu bằng, hình chiếu cạnh; lỗ trục thể hiện bằng nét đứt.' },
+        { buoc: 'Kích thước', ket_qua: 'Kích thước chung dài × rộng × cao của gối đỡ; đường kính lỗ trục; kích thước đế và thân (đọc số trên bản vẽ).' },
+        { buoc: 'Yêu cầu kĩ thuật', ket_qua: 'Làm tù cạnh, mặt lỗ trục gia công nhẵn.' },
+        { buoc: 'Tổng hợp', ket_qua: 'Gồm đế hình hộp, thân đỡ và ổ trục có lỗ; dùng để đỡ trục quay trong máy.' }] } },
     quy_trinh: { ten: 'Quy trình gia công gối đỡ bằng tay (Công nghệ 8)', buoc: [
       { ten: 'Đọc bản vẽ', mo_ta: 'Đọc khung tên, hình biểu diễn, kích thước và yêu cầu kĩ thuật của gối đỡ.', dung_cu: 'Bản vẽ chi tiết', an_toan: '' },
       { ten: 'Đo và vạch dấu', mo_ta: 'Lấy dấu kích thước đế và thân gối đỡ lên phôi theo bản vẽ.', dung_cu: 'Thước lá, mũi vạch, compa, chấm dấu', an_toan: 'Cầm mũi vạch cẩn thận, không chĩa vào người khác.' },
@@ -2382,7 +2402,7 @@ if (window.__eduhubTab) window.mountScanner(window.__eduhubTab);
 // v7.0 — MỖI MÔN MỘT "PHÒNG HỌC": màu, biểu tượng, đầu ra ưu tiên riêng
 // ==================================================================
 const SUBJ = {
-    congnghe: { bg: 'from-blue-700 to-cyan-600', ic: 'fa-gears', ra: 'mô hình 3D • bóc tách • nguyên lý hoạt động • 3 hình chiếu • mặt cắt • quy trình công nghệ', order: ['obj', 'principle', 'proj', 'cut', 'proc', 'video', 'quiz'] },
+    congnghe: { bg: 'from-blue-700 to-cyan-600', ic: 'fa-gears', ra: 'đọc bản vẽ theo trình tự • mạch điện bấm được • truyền chuyển động + tính tỉ số truyền • mô hình 3D, hình chiếu, mặt cắt • quy trình • câu hỏi trên trang có gợi ý', order: ['draw', 'circuit', 'gear', 'obj', 'principle', 'proj', 'cut', 'proc', 'cnpage', 'video', 'quiz'] },
     toan: { bg: 'from-indigo-700 to-violet-600', ic: 'fa-shapes', ra: 'nội dung trang • từng bài tập + gợi ý 3 bậc • dựng hình • đồ thị • bài luyện tự chấm (không cho đáp số bài SGK)', order: ['ex', 'mpage', 'geo', 'graph', 'solve', 'video', 'quiz'] },
     vatly: { bg: 'from-sky-700 to-indigo-600', ic: 'fa-bolt', ra: 'mô hình 3D • nguyên lý hoạt động • mặt cắt • các bước thí nghiệm', order: ['obj', 'principle', 'cut', 'proc', 'solve', 'video', 'quiz'] },
     hoahoc: { bg: 'from-amber-600 to-orange-600', ic: 'fa-flask', ra: 'phân tử / dụng cụ 3D • các bước thí nghiệm an toàn', order: ['obj', 'proc', 'solve', 'video', 'quiz'] },
@@ -4338,6 +4358,316 @@ EDU_PANELS.ex = (P, d) => {
         const bai = $('tp-bai'); bai.classList.remove('hidden');
         bai.innerHTML = `<b>Bài đang học:</b> ${esc(d.chu_de || '')}${d.toan?.bai_tap?.length ? ` — ${d.toan.bai_tap.length} bài/ví dụ trên trang (xem tab <b>Bài tập trên trang</b> ở trên)` : ''}${dt?.ham?.length ? '. Đồ thị của bài đã được nạp bên dưới.' : ''}`;
         if (dt?.ham?.length) { H = dt.ham.slice(0, 5); if (dt.x?.length === 2) { $('tp-x0').value = dt.x[0]; $('tp-x1').value = dt.x[1]; } redraw(); }
+    };
+})();
+
+// ==================================================================
+// v7.9 — 01. CÔNG NGHỆ theo đặc trưng môn:
+//   • nhận dạng mạch kiến thức của trang (vẽ kĩ thuật, cơ khí, điện, trồng trọt, chăn nuôi, thực phẩm…)
+//   • câu hỏi Khám phá / Luyện tập / Vận dụng trên trang + gợi ý 3 bậc (không cho đáp án)
+//   • ĐỌC BẢN VẼ theo đúng trình tự SGK Công nghệ 8 — HS tự đọc trước rồi so sánh
+//   • MẠCH ĐIỆN tương tác: bấm công tắc, aptomat, cầu chì; thử quá tải
+//   • TRUYỀN & BIẾN ĐỔI CHUYỂN ĐỘNG: hoạt hình đai / xích / bánh răng / ma sát / tay quay – con trượt + tính tỉ số truyền + luyện tính tự chấm
+// ==================================================================
+window.EDU_PANELS = window.EDU_PANELS || {};
+const CN_TRANG = { ban_ve: 'Vẽ kĩ thuật', co_khi: 'Cơ khí – gia công', truyen_dong: 'Truyền & biến đổi chuyển động', dien: 'Kĩ thuật điện – mạng điện', do_dung_dien: 'Đồ dùng điện trong gia đình', trong_trot: 'Trồng trọt', lam_nghiep: 'Lâm nghiệp', chan_nuoi: 'Chăn nuôi', thuy_san: 'Thủy sản', thuc_pham: 'Thực phẩm & dinh dưỡng', nha_o: 'Nhà ở', trang_phuc: 'Trang phục & cắt may', nghe_nghiep: 'Nghề nghiệp', khac: 'Công nghệ' };
+const CN_LOAI = { khai_niem: ['Khái niệm', 'blue'], cau_tao: ['Cấu tạo', 'sky'], nguyen_ly: ['Nguyên lí', 'violet'], quy_trinh: ['Quy trình', 'emerald'], an_toan: ['An toàn', 'rose'], ky_thuat: ['Yêu cầu kĩ thuật', 'amber'], lien_he: ['Liên hệ thực tế', 'teal'] };
+const CN_HD = { kham_pha: ['Khám phá', 'sky'], luyen_tap: ['Luyện tập', 'indigo'], van_dung: ['Vận dụng', 'amber'], thuc_hanh: ['Thực hành', 'emerald'], cau_hoi: ['Câu hỏi', 'slate'] };
+const BV_MAU = {
+    chi_tiet: [['Khung tên', 'Tên gọi chi tiết, vật liệu, tỉ lệ'], ['Hình biểu diễn', 'Tên gọi các hình chiếu, hình cắt'], ['Kích thước', 'Kích thước chung, kích thước các phần của chi tiết'], ['Yêu cầu kĩ thuật', 'Gia công, xử lí bề mặt'], ['Tổng hợp', 'Mô tả hình dạng, cấu tạo và công dụng của chi tiết']],
+    lap: [['Khung tên', 'Tên gọi sản phẩm, tỉ lệ bản vẽ'], ['Bảng kê', 'Tên gọi chi tiết và số lượng'], ['Hình biểu diễn', 'Tên gọi các hình chiếu, hình cắt'], ['Kích thước', 'Kích thước chung, kích thước lắp giữa các chi tiết'], ['Phân tích chi tiết', 'Vị trí của các chi tiết'], ['Tổng hợp', 'Trình tự tháo, lắp và công dụng của sản phẩm']],
+    nha: [['Khung tên', 'Tên gọi ngôi nhà, tỉ lệ bản vẽ'], ['Hình biểu diễn', 'Tên gọi các hình biểu diễn (mặt bằng, mặt đứng, mặt cắt)'], ['Kích thước', 'Kích thước chung, kích thước từng bộ phận'], ['Các bộ phận chính', 'Số phòng, cửa đi, cửa sổ, các bộ phận khác']]
+};
+
+// ---------- 1. NỘI DUNG TRANG + CÂU HỎI CÓ GỢI Ý 3 BẬC ----------
+EDU_PANELS.cnpage = (P, d) => {
+    const c = d.cong_nghe || {}, N = c.noi_dung || [], H = c.hoat_dong || [];
+    P.innerHTML = `<div class="space-y-4">
+      <div class="flex flex-wrap items-center gap-2"><span class="px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-bold"><i class="fa-solid fa-gears mr-1"></i>Mạch kiến thức: ${esc(CN_TRANG[c.loai_trang] || 'Công nghệ')}</span>
+        ${N.length ? '<button id="cn-read" class="ml-auto px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold"><i class="fa-solid fa-volume-high mr-1"></i>Đọc nội dung</button>' : ''}</div>
+      ${N.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${N.map(x => { const [t, col] = CN_LOAI[x.loai] || ['Nội dung', 'slate']; return `<div class="p-4 rounded-xl bg-${col}-50 border border-${col}-200"><div class="text-[11px] font-bold uppercase text-${col}-700">${t}</div><b class="text-slate-900">${esc(x.tieu_de || '')}</b><div class="text-sm text-slate-700 mt-1">${esc(x.noi_dung || '')}</div></div>`; }).join('')}</div>` : ''}
+      ${H.length ? `<div class="space-y-2"><h3 class="font-extrabold text-slate-900"><i class="fa-solid fa-circle-question text-amber-500 mr-1"></i>Câu hỏi & hoạt động trên trang (${H.length}) — em suy nghĩ trước, bí thì mở gợi ý</h3>
+        ${H.map((h, k) => { const [t, col] = CN_HD[h.loai] || CN_HD.cau_hoi; return `<div class="p-4 rounded-xl bg-white border border-slate-200">
+          <div class="flex flex-wrap items-center gap-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-${col}-100 text-${col}-800">${t}</span><b class="text-sm">${esc(h.so || '')}</b>
+            <button data-k="${k}" class="cn-say ml-auto px-2 py-1 rounded bg-slate-100 text-[11px] font-bold"><i class="fa-solid fa-volume-high"></i></button></div>
+          <div class="text-sm mt-1 text-slate-900">${esc(h.de || '')}</div>
+          <div class="cn-h space-y-1 mt-2" data-k="${k}"></div>
+          ${(h.goi_y || []).length ? `<button data-k="${k}" class="cn-hb mt-2 px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold">Mở gợi ý 1</button>` : ''}</div>`; }).join('')}</div>` : ''}
+      ${!N.length && !H.length ? '<p class="text-sm text-slate-500">Trang này chưa có nội dung tách riêng — xem các tab khác.</p>' : ''}</div>`;
+    $('cn-read') && ($('cn-read').onclick = () => speak(N.map(x => `${x.tieu_de}. ${x.noi_dung}`).join('. ')));
+    P.querySelectorAll('.cn-say').forEach(b => b.onclick = () => speak(H[+b.dataset.k].de || ''));
+    const shown = {};
+    P.querySelectorAll('.cn-hb').forEach(b => b.onclick = () => {
+        const k = +b.dataset.k, G = H[k].goi_y || [], n = shown[k] || 0, box = P.querySelector(`.cn-h[data-k="${k}"]`);
+        if (n < G.length) box.insertAdjacentHTML('beforeend', `<div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-sm"><b>Gợi ý ${n + 1}:</b> ${esc(String(G[n]).replace(/^Gợi ý \d+:\s*/i, ''))}</div>`);
+        shown[k] = n + 1;
+        if (shown[k] >= G.length) { b.remove(); box.insertAdjacentHTML('beforeend', '<div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-sm"><b>✍ Đến đây em tự trả lời vào vở</b> hoặc trao đổi với nhóm, rồi báo cô kiểm tra.</div>'); }
+        else b.textContent = `Mở gợi ý ${shown[k] + 1}`;
+    });
+};
+
+// ---------- 2. ĐỌC BẢN VẼ THEO TRÌNH TỰ SGK ----------
+EDU_PANELS.draw = (P, d) => {
+    const b = d.cong_nghe.doc_ban_ve, loai = BV_MAU[b.loai] ? b.loai : 'chi_tiet', mau = BV_MAU[loai];
+    const S = (b.buoc?.length ? b.buoc : mau.map(([x]) => ({ buoc: x }))).map((s, k) => ({ buoc: s.buoc || mau[k]?.[0] || '', can: s.noi_dung || (mau.find(m => m[0] === s.buoc) || mau[k] || [])[1] || '', kq: s.ket_qua || 'Không rõ trên ảnh' }));
+    const ten = { chi_tiet: 'bản vẽ chi tiết', lap: 'bản vẽ lắp', nha: 'bản vẽ nhà' }[loai];
+    const mine = {}; let done = 0, logged = false;
+    P.innerHTML = `<div class="space-y-3">
+      <div class="p-4 rounded-xl bg-blue-50 border border-blue-200"><div class="font-extrabold text-blue-900"><i class="fa-solid fa-compass-drafting mr-1"></i>Đọc ${ten}${b.ten ? ': ' + esc(b.ten) : ''}</div>
+        <div class="text-xs text-slate-700 mt-1">Trình tự đọc ${ten} (SGK Công nghệ 8): <b>${S.map(s => esc(s.buoc)).join(' → ')}</b>. Em nhìn bản vẽ, <b>tự ghi</b> từng bước trước, rồi bấm <b>So sánh</b>.</div>
+        <div class="flex flex-wrap gap-2 mt-2"><button id="bv-all" class="px-3 py-1.5 rounded-lg bg-white border text-xs font-bold">Xem cả bảng (GV giảng)</button>
+          ${d.vat_the_3d?.bo_phan?.length ? '<button id="bv-3d" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold"><i class="fa-solid fa-cube mr-1"></i>Xem vật thể 3D để đối chiếu</button><button id="bv-proj" class="px-3 py-1.5 rounded-lg bg-white border text-xs font-bold">3 hình chiếu</button>' : ''}
+          <span id="bv-prog" class="text-xs font-bold text-blue-800 self-center ml-auto">Em đã đọc 0/${S.length} bước</span></div></div>
+      <div class="overflow-x-auto bg-white rounded-2xl border border-slate-200"><table class="w-full text-sm">
+        <tr class="bg-slate-100 text-slate-800"><th class="p-2 text-left w-36">Trình tự đọc</th><th class="p-2 text-left w-56">Nội dung cần hiểu</th><th class="p-2 text-left">Đọc trên bản vẽ này</th></tr>
+        ${S.map((s, k) => `<tr class="border-t align-top"><td class="p-2 font-bold">${k + 1}. ${esc(s.buoc)}</td><td class="p-2 text-slate-600 text-xs">${esc(s.can)}</td>
+          <td class="p-2" data-k="${k}"><div class="bv-self flex gap-2"><textarea rows="1" class="bv-in flex-1 p-2 rounded-lg border border-slate-300 text-sm" placeholder="Em đọc được gì?"></textarea><button data-k="${k}" class="bv-cmp px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold whitespace-nowrap">So sánh</button></div><div class="bv-kq hidden"></div></td></tr>`).join('')}
+      </table></div>
+      <p class="text-[11px] text-slate-500">Cột cuối do AI đọc từ ảnh — chữ, số nhỏ có thể đọc sai; GV đối chiếu với bản vẽ trong SGK.</p></div>`;
+    const reveal = k => {
+        const td = P.querySelector(`td[data-k="${k}"]`); if (!td || !td.querySelector('.bv-kq').classList.contains('hidden')) return;
+        const v = td.querySelector('.bv-in').value.trim(); mine[k] = v;
+        td.querySelector('.bv-self').classList.add('hidden');
+        const kq = td.querySelector('.bv-kq'); kq.classList.remove('hidden');
+        kq.innerHTML = `${v ? `<div class="text-xs text-slate-500">Em ghi: <i>${esc(v)}</i></div>` : ''}<div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-sm">${esc(S[k].kq)}</div>`;
+        if (v) done++;
+        $('bv-prog').textContent = `Em đã tự đọc ${done}/${S.length} bước`;
+        if (!logged && done === S.length) { logged = true; logQuiz({ mon: 'congnghe', chu_de: 'Đọc bản vẽ: ' + (b.ten || d.chu_de || ''), cau: 'BV', dung: 1, nguon: current?.opt?.source || 'ai' }); }
+    };
+    P.querySelectorAll('.bv-cmp').forEach(x => x.onclick = () => reveal(+x.dataset.k));
+    $('bv-all').onclick = () => S.forEach((_, k) => reveal(k));
+    $('bv-3d') && ($('bv-3d').onclick = () => window.scanShow('obj'));
+    $('bv-proj') && ($('bv-proj').onclick = () => window.scanShow('proj'));
+};
+
+// ---------- 3. MẠCH ĐIỆN TƯƠNG TÁC (sơ đồ bậc thang: dây pha trên, dây trung tính dưới) ----------
+const CN_SW = ['cong_tac', 'aptomat', 'cau_chi', 'cam_bien'], CN_LOAD = ['den', 'quat', 'chuong', 'o_cam', 'tai', 'noi_com', 'dong_co'];
+const CN_DEV = { cong_tac: 'Công tắc', aptomat: 'Aptomat', cau_chi: 'Cầu chì', cam_bien: 'Cảm biến', den: 'Đèn', quat: 'Quạt', chuong: 'Chuông', o_cam: 'Ổ cắm', dong_ho: 'Công tơ điện', tai: 'Thiết bị điện', noi_com: 'Nồi cơm điện', dong_co: 'Động cơ' };
+function cnStyle() {
+    if ($('cn-style')) return; const s = document.createElement('style'); s.id = 'cn-style';
+    s.textContent = `.cw{stroke:#94a3b8;stroke-width:3;fill:none}.cw.on{stroke:#f59e0b;stroke-dasharray:9 6;animation:cwflow .5s linear infinite}@keyframes cwflow{to{stroke-dashoffset:-15}}
+      .cn-dev{cursor:default}.cn-dev.sw{cursor:pointer}.cn-dev.sw:hover .hit{fill:rgba(59,130,246,.12)}.fan.on{animation:cnspin .6s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes cnspin{to{transform:rotate(360deg)}}
+      .bell.on{animation:cnring .15s linear infinite alternate;transform-box:fill-box;transform-origin:50% 0}@keyframes cnring{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}`;
+    document.head.appendChild(s);
+}
+function cnSym(x, on) {   // ký hiệu trong hệ tọa độ riêng: dây đi dọc từ (0,-25) đến (0,25)
+    const L = (a, b) => `<line x1="0" y1="${a}" x2="0" y2="${b}" stroke="#334155" stroke-width="3"/>`;
+    const hit = '<rect class="hit" x="-22" y="-26" width="44" height="52" rx="8" fill="transparent"/>';
+    switch (x.loai) {
+        case 'cong_tac': case 'cam_bien': case 'aptomat': {
+            const c = !!x.on, box = x.loai === 'aptomat' ? '<rect x="-14" y="-16" width="28" height="32" rx="4" fill="#e2e8f0" stroke="#475569"/>' : x.loai === 'cam_bien' ? '<path d="M10,-14 q8,14 0,28 M15,-18 q11,18 0,36" stroke="#6366f1" stroke-width="2" fill="none"/>' : '';
+            return hit + box + L(-25, -10) + L(10, 25) + '<circle cx="0" cy="-10" r="3" fill="#334155"/><circle cx="0" cy="10" r="3" fill="#334155"/>' +
+                `<line x1="0" y1="10" x2="${c ? 0 : -13}" y2="${c ? -10 : -6}" stroke="${c ? '#16a34a' : '#dc2626'}" stroke-width="4" stroke-linecap="round"/>`;
+        }
+        case 'cau_chi': return hit + L(-25, -14) + L(14, 25) + `<rect x="-7" y="-14" width="14" height="28" rx="3" fill="#fff" stroke="#475569" stroke-width="2"/>` +
+            (x.dut ? '<line x1="0" y1="-14" x2="0" y2="-3" stroke="#dc2626" stroke-width="2"/><line x1="0" y1="3" x2="0" y2="14" stroke="#dc2626" stroke-width="2"/><text x="0" y="5" text-anchor="middle" font-size="12" fill="#dc2626">✕</text>' : L(-14, 14).replace('#334155', '#475569').replace('3"', '1.5"'));
+        case 'den': return L(-25, -14) + L(14, 25) + (on ? '<circle r="26" fill="#fde047" opacity=".45"/>' : '') + `<circle r="14" fill="${on ? '#facc15' : '#fff'}" stroke="#334155" stroke-width="2"/><path d="M-10,-10L10,10M10,-10L-10,10" stroke="#334155" stroke-width="2"/>`;
+        case 'quat': return L(-25, -15) + L(15, 25) + `<circle r="15" fill="#fff" stroke="#334155" stroke-width="2"/><g class="fan ${on ? 'on' : ''}">${[0, 120, 240].map(a => `<ellipse rx="4" ry="10" cy="-6" fill="${on ? '#0ea5e9' : '#94a3b8'}" transform="rotate(${a})"/>`).join('')}<circle r="2.5" fill="#334155"/></g>`;
+        case 'chuong': return L(-25, -12) + L(12, 25) + `<g class="bell ${on ? 'on' : ''}"><path d="M-12,8 Q-12,-12 0,-12 Q12,-12 12,8 Z" fill="${on ? '#fbbf24' : '#fff'}" stroke="#334155" stroke-width="2"/><circle cy="11" r="3" fill="#334155"/></g>`;
+        case 'o_cam': return L(-25, -13) + L(13, 25) + `<rect x="-15" y="-13" width="30" height="26" rx="6" fill="${on ? '#dcfce7' : '#fff'}" stroke="${on ? '#16a34a' : '#334155'}" stroke-width="2"/><circle cx="-5" r="2.5" fill="#334155"/><circle cx="5" r="2.5" fill="#334155"/>`;
+        case 'dong_ho': return L(-25, -14) + L(14, 25) + '<circle r="14" fill="#fff" stroke="#334155" stroke-width="2"/><text y="4" text-anchor="middle" font-size="9" font-weight="bold" fill="#334155">kWh</text>';
+        case 'dong_co': return L(-25, -14) + L(14, 25) + `<circle r="14" fill="${on ? '#bfdbfe' : '#fff'}" stroke="#334155" stroke-width="2"/><text y="5" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">M</text>`;
+        default: return L(-25, -12) + L(12, 25) + `<rect x="-16" y="-12" width="32" height="24" rx="4" fill="${on ? '#fef3c7' : '#fff'}" stroke="#334155" stroke-width="2"/>`;
+    }
+}
+function renderCircuit(host, m0, opt = {}) {
+    cnStyle();
+    const prep = x => ({ ...x, loai: CN_DEV[x.loai] ? x.loai : 'tai', on: x.loai === 'aptomat' ? x.dong !== false : !!x.dong, dut: false });
+    const M = { ten: m0.ten || 'Sơ đồ mạch điện', nguon: m0.nguon || '220 V', chung: (m0.chung || []).slice(0, 4).map(prep), nhanh: (m0.nhanh || []).slice(0, 5).map(r => ({ ten: r.ten || '', tb: (r.thiet_bi || []).slice(0, 4).map(prep) })) };
+    const nm = x => x.nhan || CN_DEV[x.loai];
+    const closed = x => x.loai === 'cau_chi' ? !x.dut : CN_SW.includes(x.loai) ? x.on : true;
+    let msg = '';
+    host.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-2 overflow-x-auto"><div class="text-sm font-extrabold px-2 pt-1">${esc(M.ten)}</div><div class="cn-svg"></div></div>
+      <div class="space-y-3"><div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-slate-700"><b>Cách dùng:</b> bấm vào <b>công tắc, aptomat, cảm biến</b> để đóng/mở; bấm <b>cầu chì đứt</b> để thay dây chảy. Dây có <span class="text-amber-600 font-bold">vạch cam chạy</span> là đang có dòng điện.</div>
+        <div class="flex flex-wrap gap-2"><button class="cn-over px-3 py-2 rounded-lg bg-rose-600 text-white text-xs font-bold"><i class="fa-solid fa-bolt mr-1"></i>Thử gây quá tải / chập mạch</button>${opt.edit ? '<button class="cn-add px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold">+ Thêm nhánh</button><select class="cn-kind p-2 rounded-lg border text-xs"><option value="den">công tắc + đèn</option><option value="quat">công tắc + quạt</option><option value="o_cam">ổ cắm</option><option value="cam_bien">cảm biến + đèn</option><option value="chuong">nút nhấn + chuông</option></select><button class="cn-del px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Xóa nhánh cuối</button>' : ''}</div>
+        <div class="cn-msg"></div><div class="cn-stat space-y-1 text-sm"></div></div></div>`;
+    const draw = () => {
+        const C = M.chung, R = M.nhanh, cOK = C.every(closed);
+        R.forEach(r => r.ok = cOK && r.tb.every(closed) && r.tb.some(x => CN_LOAD.includes(x.loai)));
+        const any = R.some(r => r.ok), TOP = 50, BOT = 330, MID = (TOP + BOT) / 2, x0 = 72, xc0 = 140, gC = 95, xr0 = xc0 + C.length * gC + (C.length ? 20 : -40), gR = 140;
+        const xR = j => xr0 + j * gR, xEnd = R.length ? xR(R.length - 1) : xr0, W = Math.max(xEnd + 90, 420);
+        const seg = (x1, y1, x2, y2, on) => `<line class="cw ${on ? 'on' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+        const dev = (x, cx, cy, id, horiz, on) => `<g class="cn-dev ${CN_SW.includes(x.loai) ? 'sw' : ''}" data-id="${id}" transform="translate(${cx},${cy})${horiz ? ' rotate(-90)' : ''}">${cnSym(x, on)}</g>` +
+            (horiz ? `<text x="${cx}" y="${cy - 30}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">${esc(nm(x))}</text>` : `<text x="${cx + 24}" y="${cy + 4}" font-size="12" font-weight="bold" fill="#0f172a">${esc(nm(x))}</text>`);
+        let s = `<svg viewBox="0 0 ${W} 370" style="min-width:${Math.min(W, 900)}px" class="w-full">`;
+        // nguồn
+        s += seg(x0, TOP, x0, MID - 18, any) + seg(x0, MID + 18, x0, BOT, any) + `<circle cx="${x0}" cy="${MID}" r="18" fill="#fff" stroke="#334155" stroke-width="2"/><text x="${x0}" y="${MID + 6}" text-anchor="middle" font-size="18" fill="#334155">~</text>`;
+        s += `<text x="${x0 - 30}" y="${MID + 38}" font-size="11" fill="#475569" transform="rotate(-90 ${x0 - 30} ${MID + 38})">Nguồn ${esc(M.nguon)}</text><text x="${x0 + 6}" y="${TOP - 10}" font-size="11" fill="#dc2626" font-weight="bold">Dây pha</text><text x="${x0 + 6}" y="${BOT + 20}" font-size="11" fill="#2563eb" font-weight="bold">Dây trung tính</text>`;
+        // dây pha + thiết bị chung
+        let px = x0;
+        C.forEach((x, i) => { const cx = xc0 + i * gC; s += seg(px, TOP, cx - 25, TOP, any) + dev(x, cx, TOP, 'c' + i, true, any); px = cx + 25; });
+        R.forEach((r, j) => { const on = R.slice(j).some(q => q.ok); s += seg(px, TOP, xR(j), TOP, on) + seg(j ? xR(j - 1) : x0, BOT, xR(j), BOT, on); px = xR(j); });
+        // các nhánh song song
+        R.forEach((r, j) => {
+            const x = xR(j), n = r.tb.length, ys = r.tb.map((_, k) => TOP + (BOT - TOP) * (k + 1) / (n + 1)); let py = TOP;
+            r.tb.forEach((t, k) => { s += seg(x, py, x, ys[k] - 25, r.ok) + dev(t, x, ys[k], `r${j}-${k}`, false, r.ok); py = ys[k] + 25; });
+            s += seg(x, py, x, BOT, r.ok) + `<circle cx="${x}" cy="${TOP}" r="4" fill="#334155"/><circle cx="${x}" cy="${BOT}" r="4" fill="#334155"/>`;
+            if (r.ten) s += `<text x="${x}" y="${BOT + 34}" text-anchor="middle" font-size="11" fill="#475569">${esc(r.ten)}</text>`;
+        });
+        s += '</svg>';
+        host.querySelector('.cn-svg').innerHTML = s;
+        host.querySelectorAll('.cn-dev.sw').forEach(g => g.onclick = () => {
+            const id = g.dataset.id, x = id[0] === 'c' ? C[+id.slice(1)] : R[+id.slice(1).split('-')[0]].tb[+id.split('-')[1]];
+            if (x.loai === 'cau_chi') { if (x.dut) { x.dut = false; msg = `<b>${esc(nm(x))}</b>: đã thay dây chảy mới (phải ngắt điện trước khi thay).`; } }
+            else { x.on = !x.on; msg = ''; }
+            draw();
+        });
+        const why = r => { const b = C.find(x => !closed(x)) || r.tb.find(x => !closed(x)); return b ? `${nm(b)} ${b.loai === 'cau_chi' ? 'đã đứt' : b.loai === 'aptomat' ? 'đang ngắt' : 'đang mở'}` : 'nhánh không có thiết bị tiêu thụ điện'; };
+        host.querySelector('.cn-stat').innerHTML = R.map(r => { const L = r.tb.filter(x => CN_LOAD.includes(x.loai)).map(nm).join(', ') || r.ten || 'Nhánh';
+            return `<div class="p-2 rounded-lg ${r.ok ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50 border border-slate-200'}"><b>${esc(L)}</b>: ${r.ok ? '<span class="text-amber-700 font-bold">đang hoạt động</span>' : `không hoạt động — <span class="text-slate-600">${esc(why(r))}</span>`}</div>`; }).join('') +
+            (R.length > 1 ? '<div class="text-[11px] text-slate-500 pt-1">Các nhánh mắc <b>song song</b>: tắt nhánh này, nhánh khác vẫn hoạt động. Thiết bị trên cùng một nhánh mắc <b>nối tiếp</b>.</div>' : '');
+        host.querySelector('.cn-msg').innerHTML = msg ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm">${msg}</div>` : '';
+    };
+    host.querySelector('.cn-over').onclick = () => {
+        const C = M.chung, ap = C.find(x => x.loai === 'aptomat' && x.on), cc = C.find(x => x.loai === 'cau_chi' && !x.dut) || M.nhanh.flatMap(r => r.ok ? r.tb : []).find(x => x.loai === 'cau_chi' && !x.dut);
+        if (!M.nhanh.some(r => r.ok)) msg = 'Mạch chưa có dòng điện — hãy bật thiết bị trước rồi thử.';
+        else if (ap) { ap.on = false; msg = `⚡ <b>Quá tải!</b> ${esc(nm(ap))} <b>tự ngắt</b> để bảo vệ dây dẫn và thiết bị. Bớt thiết bị, kiểm tra xong mới bấm đóng lại.`; }
+        else if (cc) { cc.dut = true; msg = `⚡ <b>Quá tải!</b> Dây chảy trong ${esc(nm(cc))} <b>nóng chảy và đứt</b>, cắt dòng điện. Bấm vào cầu chì để thay dây chảy mới.`; }
+        else msg = '⚠ <b>Mạch này không có cầu chì hay aptomat</b> — khi quá tải, dây dẫn nóng lên có thể gây cháy. Vì vậy mạng điện trong nhà luôn phải có thiết bị bảo vệ.';
+        draw();
+    };
+    if (opt.edit) {
+        host.querySelector('.cn-add').onclick = () => {
+            if (M.nhanh.length >= 5) { msg = 'Tối đa 5 nhánh.'; draw(); return; }
+            const k = host.querySelector('.cn-kind').value, n = M.nhanh.length + 1;
+            const tb = k === 'o_cam' ? [{ loai: 'o_cam', nhan: 'Ổ cắm ' + n }] : k === 'cam_bien' ? [{ loai: 'cam_bien', nhan: 'Cảm biến' }, { loai: 'den', nhan: 'Đèn ' + n }] : k === 'chuong' ? [{ loai: 'cong_tac', nhan: 'Nút nhấn' }, { loai: 'chuong', nhan: 'Chuông' }] : [{ loai: 'cong_tac', nhan: 'K' + n }, { loai: k, nhan: (k === 'den' ? 'Đèn ' : 'Quạt ') + n }];
+            M.nhanh.push({ ten: '', tb: tb.map(prep) }); msg = ''; draw();
+        };
+        host.querySelector('.cn-del').onclick = () => { M.nhanh.pop(); msg = ''; draw(); };
+    }
+    draw();
+}
+EDU_PANELS.circuit = (P, d) => renderCircuit(P, d.cong_nghe.mach_dien, { edit: false });
+
+// ---------- 4. TRUYỀN & BIẾN ĐỔI CHUYỂN ĐỘNG ----------
+const TD_TEN = { dai: 'Truyền động đai', xich: 'Truyền động xích', banh_rang: 'Truyền động bánh răng', ma_sat: 'Truyền động ma sát (bánh ma sát)', tay_quay_con_truot: 'Cơ cấu tay quay – con trượt' };
+const fmtN = v => (Math.round(v * 100) / 100).toLocaleString('vi-VN');
+function renderGear(host, t0 = {}, opt = {}) {
+    const T = { loai: TD_TEN[t0.loai] ? t0.loai : 'dai', z1: +t0.dan?.so || 0, z2: +t0.bi_dan?.so || 0, n1: +t0.n1 || 60, r: +t0.r || 2, l: +t0.l || 5, ct: t0.cong_thuc || '' };
+    const def = { dai: [200, 100], xich: [40, 20], banh_rang: [40, 20], ma_sat: [150, 100] };
+    if (!T.z1 || !T.z2) [T.z1, T.z2] = def[T.loai] || [40, 20];
+    host.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-slate-900 rounded-2xl p-2"><canvas class="td-cv w-full rounded-xl" width="760" height="380"></canvas></div>
+      <div class="space-y-3 text-sm">
+        <select class="td-loai w-full p-2 rounded-lg border font-bold">${Object.entries(TD_TEN).map(([k, v]) => `<option value="${k}" ${k === T.loai ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        <div class="td-in grid grid-cols-2 gap-2"></div>
+        <div class="td-out p-3 rounded-xl bg-blue-50 border border-blue-200"></div>
+        ${T.ct ? `<div class="p-2 rounded-lg bg-white border text-xs"><b>Công thức trên trang sách:</b> ${esc(T.ct)}</div>` : ''}
+        <div class="p-3 rounded-xl bg-white border border-slate-200"><div class="flex items-center justify-between"><b><i class="fa-solid fa-dumbbell text-indigo-600 mr-1"></i>Luyện tính (máy chấm)</b><button class="td-new px-2 py-1 rounded bg-indigo-600 text-white text-xs font-bold">Bài mới</button></div><div class="td-ex text-sm mt-2 text-slate-500">Bấm <b>Bài mới</b> để luyện.</div></div>
+      </div></div>`;
+    const cv = host.querySelector('.td-cv'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const isCrank = () => T.loai === 'tay_quay_con_truot', unit = () => ['xich', 'banh_rang'].includes(T.loai) ? ['Z', 'răng'] : ['D', 'mm'];
+    const inputs = () => {
+        const [u, du] = unit(), f = (k, lb, v) => `<label class="text-xs font-bold text-slate-600">${lb}<input data-k="${k}" type="number" min="1" value="${v}" class="td-v mt-1 w-full p-2 rounded-lg border text-sm"></label>`;
+        host.querySelector('.td-in').innerHTML = isCrank() ? f('r', 'Bán kính tay quay r (cm)', T.r) + f('l', 'Chiều dài thanh truyền l (cm)', T.l) + f('n1', 'Tay quay n (vòng/phút)', T.n1)
+            : f('z1', `Bánh dẫn ${u}₁ (${du})`, T.z1) + f('z2', `Bánh bị dẫn ${u}₂ (${du})`, T.z2) + f('n1', 'Bánh dẫn n₁ (vòng/phút)', T.n1);
+        host.querySelectorAll('.td-v').forEach(x => x.oninput = () => { const v = +x.value; if (v > 0) { T[x.dataset.k] = v; out(); } });
+    };
+    const out = () => {
+        const o = host.querySelector('.td-out');
+        if (isCrank()) { if (T.l <= T.r) { o.innerHTML = '<b class="text-rose-600">Thanh truyền phải dài hơn tay quay (l > r).</b>'; return; }
+            o.innerHTML = `<b>Tay quay quay tròn → con trượt tịnh tiến qua lại.</b><br>Hành trình con trượt = 2r = <b>${fmtN(2 * T.r)} cm</b><br>Mỗi vòng quay, con trượt đi và về 1 lần → <b>${fmtN(T.n1)}</b> lần đi – về mỗi phút.<br><span class="text-xs text-slate-600">Ứng dụng: máy khâu đạp chân, động cơ đốt trong, máy cưa…</span>`; return; }
+        const [u] = unit(), n2 = T.n1 * T.z1 / T.z2, same = ['dai', 'xich'].includes(T.loai);
+        o.innerHTML = `<div class="text-lg font-extrabold text-blue-900">n₂ = ${fmtN(n2)} vòng/phút</div>
+          <div class="mt-1">Tỉ số truyền: i = n₂ / n₁ = ${u}₁ / ${u}₂ = ${fmtN(T.z1)} / ${fmtN(T.z2)} = <b>${fmtN(T.z1 / T.z2)}</b></div>
+          <div class="text-xs mt-1">→ n₂ = n₁ · ${u}₁ / ${u}₂ = ${fmtN(T.n1)} · ${fmtN(T.z1)} / ${fmtN(T.z2)} = ${fmtN(n2)}</div>
+          <div class="mt-1">Bánh bị dẫn quay <b>${n2 > T.n1 ? 'nhanh hơn' : n2 < T.n1 ? 'chậm hơn' : 'bằng'}</b> bánh dẫn, <b>${same ? 'cùng chiều' : 'ngược chiều'}</b>.</div>
+          <div class="text-[11px] text-slate-500 mt-1">Bánh nào ${u === 'Z' ? 'ít răng' : 'nhỏ'} hơn thì quay nhanh hơn. (Cách viết tỉ số truyền theo SGK Công nghệ 8; nếu sách em viết khác, làm theo sách.)</div>`;
+    };
+    host.querySelector('.td-loai').onchange = e => { T.loai = e.target.value; if (!isCrank()) [T.z1, T.z2] = def[T.loai]; inputs(); out(); };
+    // luyện tính
+    let ex = null;
+    host.querySelector('.td-new').onclick = () => {
+        const pick = a => a[Math.floor(Math.random() * a.length)], gear = Math.random() < .5, A = gear ? [18, 20, 24, 30, 36, 40, 45, 48, 60] : [80, 100, 120, 150, 160, 200, 240, 300], N = [30, 40, 60, 80, 90, 100, 120];
+        let z1, z2, n1, n2; do { z1 = pick(A); z2 = pick(A); n1 = pick(N); n2 = n1 * z1 / z2; } while (z1 === z2 || Math.abs(n2 * 10 - Math.round(n2 * 10)) > 1e-9);
+        ex = { n2, z1, z2, n1 };
+        const [u, du, ten] = gear ? ['Z', 'răng', pick(['bánh răng', 'xích'])] : ['D', 'mm', 'đai'];
+        host.querySelector('.td-ex').innerHTML = `Bộ truyền ${ten}: bánh dẫn ${u}₁ = ${z1} ${du}, bánh bị dẫn ${u}₂ = ${z2} ${du}. Bánh dẫn quay ${n1} vòng/phút. Tính tốc độ quay n₂ của bánh bị dẫn.
+          <div class="flex flex-wrap items-center gap-2 mt-2"><input class="td-ans p-2 rounded border w-28 text-sm" placeholder="n₂ = ?"><span class="text-xs">vòng/phút</span><button class="td-chk px-3 py-1.5 rounded bg-emerald-600 text-white text-xs font-bold">Chấm</button><span class="td-res text-sm"></span></div>`;
+        const chk = host.querySelector('.td-chk'); let logged = false;
+        chk.onclick = () => {
+            const v = parseFloat(String(host.querySelector('.td-ans').value).replace(',', '.')); if (isNaN(v)) return;
+            const ok = Math.abs(v - ex.n2) < 0.051;
+            host.querySelector('.td-res').innerHTML = ok ? '<b class="text-emerald-600">✔ Đúng rồi!</b>' : `<b class="text-rose-600">✘ Chưa đúng.</b> <span class="text-xs">Gợi ý: n₂ = n₁ · ${u}₁ / ${u}₂</span> <button class="underline text-xs">Xem đáp số</button>`;
+            host.querySelector('.td-res button')?.addEventListener('click', e => e.target.outerHTML = `<span class="text-xs">n₂ = ${ex.n1} · ${ex.z1} / ${ex.z2} = ${fmtN(ex.n2)} vòng/phút</span>`);
+            if (!logged) { logged = true; logQuiz({ mon: 'congnghe', chu_de: 'Luyện tính truyền chuyển động', cau: 'TD', dung: ok ? 1 : 0, nguon: 'luyen' }); }
+        };
+    };
+    // hoạt hình
+    let alive = true, a1 = 0, last = performance.now();
+    const wheel = (cx, cy, R, ang, col, teeth) => {
+        g.save(); g.translate(cx, cy); g.rotate(ang);
+        if (teeth) { const z = Math.min(teeth, 72), h = Math.min(10, R * 0.18); g.beginPath(); for (let i = 0; i < z * 2; i++) { const a = i * Math.PI / z, rr = i % 2 ? R - h : R; g.lineTo(rr * Math.cos(a - Math.PI / z / 2), rr * Math.sin(a - Math.PI / z / 2)); g.lineTo(rr * Math.cos(a + Math.PI / z / 2), rr * Math.sin(a + Math.PI / z / 2)); } g.closePath(); }
+        else { g.beginPath(); g.arc(0, 0, R, 0, 7); }
+        g.fillStyle = col; g.fill(); g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.stroke();
+        g.strokeStyle = 'rgba(15,23,42,.7)'; g.lineWidth = 4; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(0, 0); g.lineTo(R * 0.7 * Math.cos(i * Math.PI / 2), R * 0.7 * Math.sin(i * Math.PI / 2)); g.stroke(); }
+        g.fillStyle = '#ef4444'; g.beginPath(); g.arc(R * 0.55, 0, 5, 0, 7); g.fill();
+        g.fillStyle = '#e2e8f0'; g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill(); g.restore();
+    };
+    const lbl = (t, x, y) => { g.fillStyle = '#e2e8f0'; g.font = 'bold 15px Arial'; g.textAlign = 'center'; g.fillText(t, x, y); g.textAlign = 'left'; };
+    const frame = now => {
+        if (!alive || !host.isConnected) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        const w1 = Math.max(0.4, Math.min(4, T.n1 / 30)); a1 += w1 * dt;
+        g.fillStyle = '#0f172a'; g.fillRect(0, 0, W, H);
+        g.fillStyle = '#fbbf24'; g.font = 'bold 16px Arial'; g.fillText(TD_TEN[T.loai], 16, 28);
+        if (isCrank()) {
+            const k = 120 / Math.max(T.r, 1) > 40 ? 40 : 120 / Math.max(T.r, 1), R = Math.min(T.r * k, 110), Lr = Math.max(T.l, T.r * 1.2) * k * Math.min(1, 380 / (Math.max(T.l, T.r * 1.2) * k)), cx = 180, cy = 200;
+            const px = cx + R * Math.cos(a1), py = cy + R * Math.sin(a1), sx = px + Math.sqrt(Math.max(0, Lr * Lr - (py - cy) ** 2));
+            g.strokeStyle = '#475569'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + Lr - R - 40, cy - 28); g.lineTo(W - 20, cy - 28); g.moveTo(cx + Lr - R - 40, cy + 28); g.lineTo(W - 20, cy + 28); g.stroke();
+            g.strokeStyle = '#334155'; g.setLineDash([4, 4]); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke(); g.setLineDash([]);
+            g.strokeStyle = '#38bdf8'; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(px, py); g.stroke();
+            g.strokeStyle = '#a3e635'; g.lineWidth = 8; g.beginPath(); g.moveTo(px, py); g.lineTo(sx, cy); g.stroke(); g.lineCap = 'butt';
+            g.fillStyle = '#f59e0b'; g.fillRect(sx - 30, cy - 24, 60, 48); g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.strokeRect(sx - 30, cy - 24, 60, 48);
+            [[cx, cy], [px, py], [sx, cy]].forEach(([x, y]) => { g.fillStyle = '#e2e8f0'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); });
+            lbl('Tay quay (quay tròn)', cx, cy + R + 34); lbl('Thanh truyền', (px + sx) / 2, cy - 50); lbl('Con trượt (tịnh tiến)', Math.min(sx, W - 90), cy + 60);
+        } else {
+            const mx = Math.max(T.z1, T.z2), k = 120 / mx, R1 = Math.max(28, T.z1 * k), R2 = Math.max(28, T.z2 * k), touch = ['banh_rang', 'ma_sat'].includes(T.loai);
+            const c1 = [60 + 120, 200], c2 = [c1[0] + R1 + R2 + (touch ? (T.loai === 'banh_rang' ? -Math.min(10, Math.min(R1, R2) * .18) : 0) : 140), 200];
+            const a2 = (touch ? -1 : 1) * a1 * T.z1 / T.z2 + (T.loai === 'banh_rang' ? Math.PI / Math.min(T.z2, 72) : 0);
+            if (!touch) {
+                const d = c2[0] - c1[0], nx = (R1 - R2) / d, ny = Math.sqrt(1 - nx * nx);
+                g.strokeStyle = T.loai === 'xich' ? '#cbd5e1' : '#a16207'; g.lineWidth = T.loai === 'xich' ? 6 : 9; g.setLineDash(T.loai === 'xich' ? [7, 5] : [18, 10]); g.lineDashOffset = -a1 * R1;
+                g.beginPath(); g.moveTo(c2[0] + R2 * nx, c2[1] - R2 * ny); g.lineTo(c1[0] + R1 * nx, c1[1] - R1 * ny); g.stroke();
+                g.lineDashOffset = a1 * R1; g.beginPath(); g.moveTo(c2[0] + R2 * nx, c2[1] + R2 * ny); g.lineTo(c1[0] + R1 * nx, c1[1] + R1 * ny); g.stroke(); g.setLineDash([]);
+                g.beginPath(); g.arc(c1[0], c1[1], R1 + 3, 0, 7); g.lineWidth = T.loai === 'xich' ? 4 : 6; g.stroke(); g.beginPath(); g.arc(c2[0], c2[1], R2 + 3, 0, 7); g.stroke();
+            }
+            const teeth = ['banh_rang', 'xich'].includes(T.loai);
+            wheel(c1[0], c1[1], R1, a1, '#38bdf8', teeth ? T.z1 : 0); wheel(c2[0], c2[1], R2, a2, '#a3e635', teeth ? T.z2 : 0);
+            const [u] = unit(); lbl(`Bánh dẫn ${u}₁ = ${fmtN(T.z1)}`, c1[0], c1[1] + R1 + 34); lbl(`n₁ = ${fmtN(T.n1)} vg/ph`, c1[0], c1[1] + R1 + 54);
+            lbl(`Bánh bị dẫn ${u}₂ = ${fmtN(T.z2)}`, Math.min(c2[0], W - 110), c2[1] + R2 + 34); lbl(`n₂ = ${fmtN(T.n1 * T.z1 / T.z2)} vg/ph`, Math.min(c2[0], W - 110), c2[1] + R2 + 54);
+            if (c2[0] + R2 > W) { g.fillStyle = '#fca5a5'; g.font = '12px Arial'; g.fillText('(hình thu gọn)', W - 110, 28); }
+        }
+        requestAnimationFrame(frame);
+    };
+    inputs(); out(); requestAnimationFrame(frame);
+    const stop = () => { alive = false; };
+    if (opt.panel) cleanup.push(stop);
+    return { load: t => { Object.assign(T, { loai: TD_TEN[t.loai] ? t.loai : T.loai, n1: +t.n1 || T.n1, r: +t.r || T.r, l: +t.l || T.l }); if (+t.dan?.so && +t.bi_dan?.so) { T.z1 = +t.dan.so; T.z2 = +t.bi_dan.so; } else if (T.loai !== 'tay_quay_con_truot') [T.z1, T.z2] = def[T.loai]; host.querySelector('.td-loai').value = T.loai; inputs(); out(); } };
+}
+EDU_PANELS.gear = (P, d) => renderGear(P, d.cong_nghe.truyen_dong, { panel: true });
+
+// ---------- 5. PHÒNG THỰC HÀNH CÔNG NGHỆ: mạch điện tự lắp + truyền chuyển động (không cần mạng) ----------
+(() => {
+    const sec = $('view-congnghe'); if (!sec) return;
+    const box = document.createElement('div'); box.id = 'cn-lab'; box.className = 'bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3';
+    box.innerHTML = `<div class="flex flex-wrap items-center gap-2"><h3 class="text-lg font-bold text-slate-900 mr-auto"><i class="fa-solid fa-screwdriver-wrench text-blue-600 mr-1"></i>Phòng thực hành: Mạch điện & Truyền chuyển động (Công nghệ 8, 9)</h3>
+        <button data-m="el" class="cn-lt px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">⚡ Lắp mạch điện</button><button data-m="me" class="cn-lt px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">⚙️ Truyền chuyển động</button></div>
+      <div id="cn-bai" class="hidden p-3 rounded-xl bg-blue-50 border border-blue-200 text-sm"></div>
+      <div id="cn-el"></div><div id="cn-me" class="hidden"></div>`;
+    sec.appendChild(box);
+    const MAU = { ten: 'Mạng điện trong nhà (ví dụ) — em thêm/bớt nhánh để tự lắp', nguon: '220 V', chung: [{ loai: 'dong_ho', nhan: 'Công tơ' }, { loai: 'aptomat', nhan: 'Aptomat tổng', dong: true }],
+        nhanh: [{ ten: 'Đèn phòng khách', thiet_bi: [{ loai: 'cong_tac', nhan: 'K1' }, { loai: 'den', nhan: 'Đèn 1' }] }, { ten: 'Quạt trần', thiet_bi: [{ loai: 'cong_tac', nhan: 'K2' }, { loai: 'quat', nhan: 'Quạt' }] }, { ten: 'Ổ cắm', thiet_bi: [{ loai: 'cau_chi', nhan: 'Cầu chì' }, { loai: 'o_cam', nhan: 'Ổ cắm' }] }] };
+    renderCircuit($('cn-el'), MAU, { edit: true });
+    let gear = null;
+    const show = m => { box.querySelectorAll('.cn-lt').forEach(b => b.className = 'cn-lt px-3 py-2 rounded-xl text-xs font-bold ' + (b.dataset.m === m ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700')); $('cn-el').classList.toggle('hidden', m !== 'el'); $('cn-me').classList.toggle('hidden', m !== 'me'); if (m === 'me' && !gear) gear = renderGear($('cn-me'), { loai: 'xich' }); };
+    box.querySelectorAll('.cn-lt').forEach(b => b.onclick = () => show(b.dataset.m));
+    // bài vừa soi có mạch điện / bộ truyền → nạp vào phòng
+    window.EduTechSync = d => {
+        const c = d?.cong_nghe || {}, bai = $('cn-bai'); bai.classList.remove('hidden');
+        bai.innerHTML = `<b>Bài đang học:</b> ${esc(d.chu_de || '')}${c.loai_trang ? ' — ' + esc(CN_TRANG[c.loai_trang] || '') : ''}. ${c.mach_dien?.nhanh?.length ? 'Đã nạp <b>mạch điện</b> của bài vào phòng.' : c.truyen_dong?.loai ? 'Đã nạp <b>bộ truyền</b> của bài vào phòng.' : 'Kết quả chi tiết ở các tab phía trên (trang Soi SGK).'}`;
+        if (c.mach_dien?.nhanh?.length) { renderCircuit($('cn-el'), c.mach_dien, { edit: true }); show('el'); }
+        else if (c.truyen_dong?.loai) { show('me'); gear.load(c.truyen_dong); }
     };
 })();
 
