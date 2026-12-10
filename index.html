@@ -10569,12 +10569,13 @@ SP.fromHash(); window.addEventListener('hashchange', () => SP.fromHash());
 //     nhập 1 lần ở máy GV, tự đi kèm mọi link / mã QR gửi HS (tham số &g=).
 // ==================================================================
 const GD = (() => {
+    const DEF_CID = '338278593354-vr1qllcf7v0nv825sd93co3o7amc3bqg.apps.googleusercontent.com';   // dự án Google Cloud "EduHub" của Cô Diễm Phương (mã công khai)
     const K_CID = 'eduhub_gcid', K_FOLDER = 'eduhub_gfolder', FOLDER = 'EduHub – Sản phẩm học tập';
     const SCOPE = 'https://www.googleapis.com/auth/drive.file';
     let tok = null, exp = 0, tc = null, email = '';
     const urlCid = new URLSearchParams(location.search).get('g');
     if (urlCid && /^[\w-]+\.apps\.googleusercontent\.com$/.test(urlCid)) localStorage.setItem(K_CID, urlCid);
-    const cid = () => localStorage.getItem(K_CID) || '';
+    const cid = () => localStorage.getItem(K_CID) || DEF_CID;
     const ready = () => !!cid() && location.protocol !== 'file:';
     function setCid(v) { v = String(v || '').trim(); if (v && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(v)) return false; v ? localStorage.setItem(K_CID, v) : localStorage.removeItem(K_CID); tc = null; tok = null; return true; }
     async function token() {
@@ -10620,7 +10621,8 @@ const GD = (() => {
         const m = e?.message || '';
         if (m === 'FILE') return 'Bản chạy từ tệp (file://) không đăng nhập Google được. Mở bằng MO_EDUHUB.bat hoặc dùng bản web.';
         if (m === 'NOCID') return 'Thầy cô chưa cài "Đăng nhập Google" cho EduHub (Client ID). Nhờ thầy cô gửi lại link / mã QR mới.';
-        if (/popup_closed|popup_failed_to_open|access_denied/.test(m)) return 'Em đã đóng hoặc từ chối cửa sổ đăng nhập Google. Bấm lại và chọn tài khoản Gmail của em, cho phép EduHub lưu tệp.';
+        if (/popup_failed_to_open/.test(m)) return 'Trình duyệt chặn cửa sổ đăng nhập Google. Cho phép cửa sổ bật lên (biểu tượng ở thanh địa chỉ) rồi bấm lại.';
+        if (/popup_closed|access_denied/.test(m)) return 'Em đã đóng hoặc từ chối cửa sổ đăng nhập Google. Bấm lại và chọn tài khoản Gmail của em, cho phép EduHub lưu tệp.';
         if (/idpiframe|origin|redirect_uri|invalid_client/.test(m + (e.body || ''))) return 'Google chưa cho phép địa chỉ web này đăng nhập. Thầy cô cần thêm địa chỉ này vào "Authorized JavaScript origins" của Client ID.';
         if (e?.status === 403) return 'Google từ chối lưu (403). Có thể tài khoản trường chặn ứng dụng ngoài — thử Gmail cá nhân.';
         return 'Không lưu được vào Drive (' + esc(m) + '). Kiểm tra Internet rồi thử lại.';
@@ -10671,11 +10673,11 @@ ${qs ? '<h2>Câu hỏi ôn tập</h2><ol>' + qs + '</ol>' : ''}${sp ? '<h2>Sản
     }
     // ---------- cài đặt (máy GV) ----------
     function settingsHTML() {
-        const v = cid(), here = location.origin;
+        const v = localStorage.getItem(K_CID) || '', here = location.origin;
         return `<div class="rounded-2xl border p-4 space-y-2 bg-white"><div class="font-extrabold text-slate-900"><i class="fa-brands fa-google mr-1 text-rose-500"></i> Đăng nhập Google để HS lưu thẳng vào Drive của em</div>
           <p class="text-xs text-slate-600">Dán <b>Client ID</b> (dạng <code>…apps.googleusercontent.com</code>) Cô tạo trên Google Cloud. Đây là mã công khai, không phải mật khẩu. Sau khi lưu, mọi link / mã QR gửi HS tự mang theo mã này.</p>
-          <div class="flex flex-wrap gap-2"><input class="gd-cid flex-1 min-w-[240px] border rounded-lg px-3 py-2 text-xs font-mono" placeholder="123456789-abc...apps.googleusercontent.com" value="${esc(v)}"><button class="gd-save px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Lưu</button><button class="gd-test px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold" ${v ? '' : 'disabled'}>Thử đăng nhập</button></div>
-          <div class="gd-st text-xs font-semibold ${v ? 'text-emerald-700' : 'text-slate-500'}">${v ? '✔ Đã cài Client ID.' : 'Chưa cài — nút "Lưu vào Drive" sẽ mở tệp để HS tự lưu.'}</div>
+          <div class="flex flex-wrap gap-2"><input class="gd-cid flex-1 min-w-[240px] border rounded-lg px-3 py-2 text-xs font-mono" placeholder="123456789-abc...apps.googleusercontent.com" value="${esc(v)}"><button class="gd-save px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Lưu</button><button class="gd-test px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Thử đăng nhập</button></div>
+          <div class="gd-st text-xs font-semibold ${v ? 'text-emerald-700' : 'text-slate-500'}">${v ? '✔ Đang dùng Client ID riêng nhập ở máy này.' : '✔ Đang dùng Client ID của dự án EduHub (đã cài sẵn trong web) — không cần nhập. Chỉ dán mã khác nếu Cô tạo dự án mới.'}</div>
           <details class="text-xs text-slate-600"><summary class="cursor-pointer font-bold text-indigo-700">Cách tạo Client ID (khoảng 10 phút, làm 1 lần)</summary><ol class="list-decimal ml-5 mt-1 space-y-0.5">
             <li>Đăng nhập Gmail của Cô, mở <b>console.cloud.google.com</b> → tạo dự án mới, tên "EduHub".</li>
             <li><b>APIs &amp; Services → Library</b> → tìm <b>Google Drive API</b> → <b>Enable</b>.</li>
@@ -10686,15 +10688,15 @@ ${qs ? '<h2>Câu hỏi ôn tập</h2><ol>' + qs + '</ol>' : ''}${sp ? '<h2>Sản
     }
     function bindSettings(root) {
         const q = s => root.querySelector(s); if (!q('.gd-save')) return;
-        q('.gd-save').onclick = () => { if (!setCid(q('.gd-cid').value)) { q('.gd-st').className = 'gd-st text-xs font-semibold text-rose-600'; q('.gd-st').textContent = 'Mã không đúng dạng …apps.googleusercontent.com'; return; } q('.gd-st').className = 'gd-st text-xs font-semibold text-emerald-700'; q('.gd-st').textContent = cid() ? '✔ Đã lưu Client ID. Link / mã QR gửi HS từ giờ mang theo mã này.' : 'Đã xóa Client ID.'; q('.gd-test').disabled = !cid(); };
+        q('.gd-save').onclick = () => { if (!setCid(q('.gd-cid').value)) { q('.gd-st').className = 'gd-st text-xs font-semibold text-rose-600'; q('.gd-st').textContent = 'Mã không đúng dạng …apps.googleusercontent.com'; return; } q('.gd-st').className = 'gd-st text-xs font-semibold text-emerald-700'; q('.gd-st').textContent = cid() ? '✔ Đã lưu Client ID. Link / mã QR gửi HS từ giờ mang theo mã này.' : 'Đã xóa Client ID.'; q('.gd-test').disabled = false; };
         q('.gd-test').onclick = async () => { try { await token(); const u = await who(); q('.gd-st').className = 'gd-st text-xs font-semibold text-emerald-700'; q('.gd-st').textContent = '✔ Đăng nhập được' + (u ? ': ' + u.emailAddress : '') + '. HS đã lưu được vào Drive.'; } catch (e) { q('.gd-st').className = 'gd-st text-xs font-semibold text-rose-600'; q('.gd-st').innerHTML = explain(e); } };
     }
-    return { ready, cid, setCid, token, who, upload, shortcut, folder, saveResult, saveLab, saveProduct, settingsHTML, bindSettings, explain, resultHTML, get email() { return email; }, FOLDER };
+    return { ready, cid, setCid, token, who, upload, shortcut, folder, saveResult, saveLab, saveProduct, settingsHTML, bindSettings, explain, resultHTML, get email() { return email; }, FOLDER, DEF: DEF_CID };
 })();
 window.GD = GD;
 
 // Client ID đi kèm mọi link / mã QR gửi HS (cùng chỗ với máy chủ AI chung)
-{ const _cq = cfgQuery; cfgQuery = function () { const s = _cq(), g = GD.cid(); return g ? s + '&g=' + encodeURIComponent(g) : s; }; }
+{ const _cq = cfgQuery; cfgQuery = function () { const s = _cq(), g = GD.cid(); return g && g !== GD.DEF ? s + '&g=' + encodeURIComponent(g) : s; }; }
 
 // ---- 1) Kết quả soi SGK: nút "Lưu vào Drive của em" ----
 { const _r = renderResult; renderResult = function (d, opt) { _r(d, opt); try {
