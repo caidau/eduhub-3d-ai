@@ -3111,7 +3111,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.10-1112d';
+const EDUHUB_BUILD = '7.10-1112e';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -10812,7 +10812,7 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
     const css = document.createElement('style');
     css.textContent = `body:not(.eh-admin) .eh-adm, body:not(.eh-admin) [onclick^="openApiModal"], body:not(.eh-admin) [onclick*="switchTab('research')"],
       body:not(.eh-admin) [onclick^="LABGV.open"], body:not(.eh-admin) #sp-modal .sp-body > div.border-indigo-200, body:not(.eh-admin) #sp-modal .sp-ed,
-      body:not(.eh-admin) #sp-modal .sp-del, body:not(.eh-admin) #sp-modal .sp-body > div:has(.sp-share) { display: none !important; }
+      body:not(.eh-admin) #sp-modal .sp-del, body:not(.eh-admin) a[href*="drive.google.com/drive/folders/"], body:not(.eh-admin) #sp-head, body:not(.eh-admin) #sp-scan, body:not(.eh-admin) div:has(> button[onclick^="SP.open(current"]), body:not(.eh-admin) #sp-modal .sp-body > div:has(.sp-share) { display: none !important; }
       body.eh-admin .eh-user-only { display: none !important; }`;
     document.head.appendChild(css);
 
@@ -10898,6 +10898,7 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
                 <button class="qt-go p-3 rounded-2xl border hover:bg-slate-50 text-left" data-go="qr"><div class="font-bold"><i class="fa-solid fa-qrcode mr-1 text-indigo-600"></i> Mã QR cho HS</div><div class="text-xs text-slate-500">Chiếu mã lên TV cho cả lớp quét</div></button>
                 <button class="qt-go p-3 rounded-2xl border hover:bg-slate-50 text-left" data-go="remote"><div class="font-bold"><i class="fa-solid fa-mobile-screen mr-1 text-indigo-600"></i> Kết nối điện thoại HS</div><div class="text-xs text-slate-500">HS lia camera, TV hiện trực tiếp</div></button>
                 <button class="qt-go p-3 rounded-2xl border hover:bg-slate-50 text-left" data-go="kho"><div class="font-bold"><i class="fa-solid fa-cubes mr-1 text-indigo-600"></i> Kho sản phẩm</div><div class="text-xs text-slate-500">Thêm, sửa, gửi Kho cho HS</div></button>
+                <a class="p-3 rounded-2xl border hover:bg-slate-50 text-left block" href="https://drive.google.com/drive/folders/1km8FB6dOiza2bdMtJK35WCXT4y3mL0j_?usp=sharing" target="_blank" rel="noopener"><div class="font-bold"><i class="fa-brands fa-google-drive mr-1 text-emerald-600"></i> Kho Học Liệu Drive</div><div class="text-xs text-slate-500">Thư mục học liệu 15 môn trên Google Drive</div></a>
                 <button class="qt-go p-3 rounded-2xl border hover:bg-slate-50 text-left" data-go="api"><div class="font-bold"><i class="fa-solid fa-sliders mr-1 text-indigo-600"></i> Cài đặt máy này</div><div class="text-xs text-slate-500">Giọng đọc, đo tốc độ AI, khóa dự phòng</div></button></div></section>
             <section class="p-3 rounded-2xl bg-slate-50 border"><div class="font-extrabold text-slate-900 mb-1">3. Dự phòng khi máy chủ lỗi (chỉ máy này)</div>
               <label class="flex items-start gap-2 text-sm"><input id="qt-ul" type="checkbox" class="mt-1" ${useLocal ? 'checked' : ''} ${hasLocal ? '' : 'disabled'}><span>Dùng khóa riêng đã lưu trên máy này thay cho máy chủ. ${hasLocal ? '' : '<i class="text-slate-500">(Máy này chưa lưu khóa riêng — vào “Cài đặt máy này” để dán.)</i>'}<br><span class="text-xs text-slate-500">Chỉ có tác dụng khi đang ở chế độ quản trị; thoát quản trị là máy quay về máy chủ chung.</span></span></label></section>
@@ -10937,6 +10938,17 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
     const badge = [...document.querySelectorAll('header span')].find(s => /^v\d/.test(s.textContent.trim()));
     if (badge) { let n = 0, t = 0; badge.style.cursor = 'default'; badge.addEventListener('click', () => { const now = Date.now(); n = now - t < 900 ? n + 1 : 1; t = now; if (n >= 5) { n = 0; unlock(); } }); }
     document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && (e.key === 'Q' || e.key === 'q')) { e.preventDefault(); unlock(); } });
+})();
+
+// Lời giới thiệu cho người dùng: gọn, không nhắc kho Drive (kho Drive chỉ ở Bảng quản trị)
+(function () {
+    const doi = () => document.querySelectorAll('header *, main *').forEach(el => {
+        if (el.children.length) return;
+        const t = el.textContent.trim();
+        if (t === 'Hệ sinh thái SGK Sống đa phương thức & Kho học liệu Google Drive Dự Án') el.textContent = 'Hệ sinh thái SGK Sống đa phương thức — học 15 môn THCS cùng AI';
+        else if (t.startsWith('Đồng bộ trực tiếp với kho lưu trữ đám mây Google Drive Dự Án')) el.textContent = 'Chọn môn học hoặc quét trang SGK để học: mô hình 3D, video, cách giải, thí nghiệm ảo.';
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', doi); else doi();
 })();
 
 // ===== Mở SGK điện tử (taphuan.nxbgd.vn — NXB Giáo dục Việt Nam, đọc miễn phí, không cần đăng nhập) =====
