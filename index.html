@@ -3126,7 +3126,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.10-1112f';
+const EDUHUB_BUILD = '7.10-1112g';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -3788,9 +3788,45 @@ window.diagAI = async function () {
 };
 
 // ---------- GIỌNG ĐỌC: ưu tiên giọng bé gái; tùy chọn giọng AI "bé gái miền Nam" (Gemini TTS) ----------
-const VOICE_STORE = 'eduhub_voice';   // 'may' = giọng có sẵn trong trình duyệt | 'ai' = giọng AI Gemini
+const VOICE_STORE = 'eduhub_voice2';   // bản 1112g: mặc định chuyển sang giọng Google nữ (máy thiếu giọng Việt từng đọc bằng giọng tiếng Anh)   // 'may' = giọng có sẵn trong trình duyệt | 'ai' = giọng AI Gemini
 // 'may' = giọng có sẵn | 'nu' / 'nam' / 'be' = giọng AI miền Nam (nữ, nam, bé gái)
-const voiceMode = () => { const v = localStorage.getItem(VOICE_STORE) || 'may'; return v === 'ai' ? 'be' : v; };
+const voiceMode = () => { const v = localStorage.getItem(VOICE_STORE) || 'gg'; return v === 'ai' ? 'be' : v; };
+// ---------- GIỌNG GOOGLE NỮ: cùng một giọng trên mọi máy (máy tính, điện thoại), không cần cài giọng, không tốn lượt AI ----------
+(() => { if (!document.querySelector('meta[name="referrer"]')) { const m = document.createElement('meta'); m.name = 'referrer'; m.content = 'no-referrer'; document.head.prepend(m); } })();   // Google chỉ cho phát khi trang không gửi địa chỉ nguồn
+const GG_URL = ['https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx', 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob'];
+let ggTok = 0, ggAudio = null, ggUrlI = 0;
+function ggChunks(t) {   // Google đọc tối đa ~200 kí tự mỗi lần → cắt theo câu, rồi theo dấu phẩy, rồi theo từ
+    const out = [];
+    String(t).replace(/\s+/g, ' ').trim().split(/(?<=[.!?;:…])\s+/).forEach(c => {
+        if (c.length <= 180) return c && out.push(c);
+        let cur = ''; c.split(/(?<=,)\s+|\s+/).forEach(w => { if ((cur + ' ' + w).trim().length > 180) { cur && out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); });
+        cur && out.push(cur);
+    });
+    return out;
+}
+const ggLang = lang => lang.startsWith('vi') ? 'vi' : lang.startsWith('en') ? 'en' : lang.slice(0, 2);
+const ggSrc = (c, lang, i = ggUrlI) => GG_URL[i % 2] + '&tl=' + ggLang(lang) + '&q=' + encodeURIComponent(c);
+function sayGoogle(text, lang = 'vi-VN', rate = 1, onend, opt = {}) {
+    speechSynthesis?.cancel(); ttsAudio?.pause(); ggAudio?.pause();
+    const tok = ++ggTok, parts = ggChunks(text); let i = 0, failed = 0;
+    const next = () => {
+        if (tok !== ggTok) return;
+        if (i >= parts.length) { onend && onend(); return; }
+        const c = parts[i], a = new Audio(ggSrc(c, lang)); ggAudio = a; a.playbackRate = Math.max(0.6, Math.min(1.6, rate));
+        if (parts[i + 1]) { const p = new Audio(ggSrc(parts[i + 1], lang)); p.preload = 'auto'; }   // tải trước đoạn sau → đọc liền mạch
+        a.onended = () => { i++; next(); };
+        a.onerror = () => {
+            if (tok !== ggTok) return;
+            if (++failed === 1) { ggUrlI++; next(); return; }   // thử đường Google thứ 2
+            voiceNote('Không phát được giọng Google (mất mạng?) — đang dùng giọng có sẵn trên máy.'); sayMay(parts.slice(i).join(' '), lang, rate, onend, { ...opt, noGG: true });
+        };
+        a.play().catch(() => a.onerror());
+    };
+    next();
+}
+// mọi nút "Dừng" cũ trong web gọi speechSynthesis.cancel() → dừng luôn giọng Google
+(() => { const ss = window.speechSynthesis; if (!ss || ss.__gg) return; const c = ss.cancel.bind(ss); ss.cancel = () => { ggTok++; ggAudio?.pause(); c(); }; ss.__gg = 1; })();
+function ggPrefetch(texts, lang = 'vi-VN') { (texts || []).filter(Boolean).slice(0, 6).forEach(t => { const c = ggChunks(t)[0]; if (c) { const a = new Audio(ggSrc(c, lang)); a.preload = 'auto'; } }); }
 const AI_VOICE = {
     nu: { name: 'Sulafat', vi: 'giọng NỮ người miền Nam Việt Nam (giọng Sài Gòn – miền Tây), khoảng 25 tuổi, ấm áp, truyền cảm', en: 'a warm young woman' },
     nam: { name: 'Charon', vi: 'giọng NAM người miền Nam Việt Nam (giọng Sài Gòn – miền Tây), khoảng 30 tuổi, trầm ấm, rõ ràng', en: 'a friendly young man' },
@@ -3815,8 +3851,10 @@ function sayMay(text, lang, rate, onend, opt = {}) {
     const s = window.speechSynthesis; if (!s) { onend && onend(); return; }
     // trình duyệt nạp danh sách giọng chậm: nếu đọc ngay sẽ rơi vào giọng mặc định (thường là giọng nam tiếng Anh) → chờ nạp xong
     if (!s.getVoices().length && !opt.waited) { let go = false; const f = () => { if (go) return; go = true; sayMay(text, lang, rate, onend, { ...opt, waited: true }); }; s.addEventListener('voiceschanged', f, { once: true }); setTimeout(f, 1500); return; }
-    s.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
-    const v = bestVoice(lang); if (v) u.voice = v;
+    const v = bestVoice(lang);
+    if (!v && !opt.noGG) return sayGoogle(text, lang, rate, onend, opt);   // máy không có giọng đúng ngôn ngữ → KHÔNG để giọng tiếng Anh đọc chữ Việt
+    s.cancel(); ggTok++; ggAudio?.pause(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
+    if (v) u.voice = v;
     if (!v && lang.startsWith('vi')) voiceNote('Máy này chưa có giọng tiếng Việt nên trình duyệt đọc bằng giọng khác. Hãy mở bằng Microsoft Edge (có giọng HoaiMy).');
     if (opt.onboundary) u.onboundary = opt.onboundary;
     u.pitch = isChildVoice(v) ? 1 : 1.25;   // không có giọng trẻ em → nâng cao độ cho trong, trẻ hơn
@@ -3862,8 +3900,8 @@ async function ttsGet(text, lang, rate) {
 // tạo sẵn âm thanh trong lúc HS xem (chỉ khi chọn giọng AI) → bấm nghe là phát ngay
 // làm lần lượt (giọng AI có giới hạn lượt/phút thấp), tối đa 6 đoạn
 let ttsChain = Promise.resolve();
-function ttsPrefetch(texts, lang = 'vi-VN') { if (voiceMode() === 'may' || !getAuth()) return; (texts || []).filter(Boolean).slice(0, 6).forEach(t => { ttsChain = ttsChain.then(() => ttsGet(t, lang, 1)).catch(() => { }); }); }
-function voiceStop() { speechSynthesis?.cancel(); ttsAudio?.pause(); }
+function ttsPrefetch(texts, lang = 'vi-VN') { if (voiceMode() === 'gg') return ggPrefetch(texts, lang); if (voiceMode() === 'may' || !getAuth()) return; (texts || []).filter(Boolean).slice(0, 6).forEach(t => { ttsChain = ttsChain.then(() => ttsGet(t, lang, 1)).catch(() => { }); }); }
+function voiceStop() { speechSynthesis?.cancel(); ttsAudio?.pause(); ggTok++; ggAudio?.pause(); }
 async function sayAI(text, lang, rate, onend) {
     const url = await ttsGet(text, lang, rate);
     speechSynthesis?.cancel(); ttsAudio?.pause();
@@ -3872,6 +3910,7 @@ async function sayAI(text, lang, rate, onend) {
 // một cửa duy nhất cho mọi nút "nghe" trong web (kể cả nút Anh-Mỹ / Anh-Anh / đọc chậm của thẻ Tiếng Anh cũ)
 function say(text, lang = 'vi-VN', rate = 1, onend, opt) {
     if (!text) return;
+    if (voiceMode() === 'gg') return sayGoogle(text, lang, rate, onend, opt);
     if (voiceMode() !== 'may') {
         sayAI(text, lang, rate, onend).catch(e => { console.warn('Giọng AI lỗi → dùng giọng máy:', e.message); voiceNote('Giọng AI chưa dùng được (' + e.message + ') — đang dùng giọng có sẵn.'); sayMay(text, lang, rate, onend, opt); });
     } else sayMay(text, lang, rate, onend, opt);
@@ -3881,6 +3920,7 @@ window.speakText = (text, lang, rate) => say(text, lang, rate || 1);
 // video: không để HS chờ giọng AI — quá 2,5 giây chưa có âm thanh thì đọc ngay bằng giọng có sẵn (âm thanh AI vẫn được lưu cho lần xem sau)
 function sayFast(text, lang = 'vi-VN', rate = 1, onend, waitMs = 2500) {
     if (!text) { onend && onend(); return; }
+    if (voiceMode() === 'gg') return sayGoogle(text, lang, rate, onend);
     if (voiceMode() === 'may' || !getAuth()) return sayMay(text, lang, rate, onend);
     let fired = false;
     const tm = setTimeout(() => { if (fired) return; fired = true; voiceNote('Giọng AI chưa kịp tải — cảnh này đọc bằng giọng có sẵn; xem lại lần sau sẽ có giọng AI.'); sayMay(text, lang, rate, onend); }, waitMs);
@@ -3904,7 +3944,7 @@ function renderVoiceBox() {
     const box = $('voice-box'); if (!box) return; const m = voiceMode();
     const b = (k, t) => `<button onclick="setVoiceMode('${k}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${m === k ? 'bg-pink-600 text-white' : 'bg-white border border-slate-300 text-slate-700'}">${t}</button>`;
     box.innerHTML = `<div class="text-xs font-bold text-slate-800 mb-1"><i class="fa-solid fa-child-reaching mr-1"></i> Giọng đọc (tiếng Việt & tiếng Anh)</div>
-      <div class="flex flex-wrap gap-2">${b('may', 'Giọng có sẵn (miễn phí, giọng chuẩn)')}${b('nu', 'AI: Nữ miền Nam')}${b('nam', 'AI: Nam miền Nam')}${b('be', 'AI: Bé gái miền Nam')}</div>
+      <div class="flex flex-wrap gap-2">${b('gg', 'Giọng Google nữ (khuyên dùng — mọi máy như nhau)')}${b('may', 'Giọng có sẵn trên máy')}${b('nu', 'AI: Nữ miền Nam')}${b('nam', 'AI: Nam miền Nam')}${b('be', 'AI: Bé gái miền Nam')}</div>
       <div class="text-[11px] text-slate-500 mt-1">Giọng AI dùng lượt miễn phí của khóa Gemini (không mất tiền). EduHub tạo sẵn lời đọc ngay khi có kết quả nên bấm nghe gần như phát liền; đọc lại không tốn thêm lượt.</div>
       <div class="flex flex-wrap gap-2 mt-2"><button onclick="voiceTest('vi-VN')" class="px-2 py-1 rounded bg-slate-800 text-white text-[11px] font-bold">▶ Nghe thử tiếng Việt</button><button onclick="voiceTest('en-US')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold">▶ Nghe thử Anh-Mỹ</button><button onclick="voiceTest('en-GB')" class="px-2 py-1 rounded bg-indigo-600 text-white text-[11px] font-bold">▶ Nghe thử Anh-Anh</button></div>
       <div class="text-[11px] text-slate-600 mt-2">${voiceInfo()}</div><div id="voice-note" class="text-[11px] text-amber-700 mt-1"></div>`;
@@ -6832,7 +6872,7 @@ function renderDrill(host, n0 = {}) {
         const tick = () => { if (!host.isConnected) return stop(); if (k >= L * N) { $$('.dr-n').textContent = '✔'; $$('.dr-t').textContent = 'Hoàn thành! Hít thở sâu, thả lỏng.'; host.querySelectorAll('.dr-d').forEach(x => x.classList.remove('bg-orange-100', 'border-orange-500')); return; }
             if (k < 0) { $$('.dr-n').textContent = -k; $$('.dr-t').textContent = 'Chuẩn bị…'; ntTone(1400, 0.06, 'square', 0.15); }
             else { const b = k % N + 1, lan = Math.floor(k / N) + 1; $$('.dr-n').textContent = b; $$('.dr-t').textContent = DT[b - 1] || `Nhịp ${b}`; $$('.dr-c').textContent = `Lần ${lan}/${L}`; ntTone(b === 1 ? 1200 : 900, 0.05, 'square', 0.15);
-                if ($$('.dr-v').checked && 'speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(VN[b]); u.lang = 'vi-VN'; u.rate = 1.3; speechSynthesis.speak(u); }
+                if ($$('.dr-v').checked && 'speechSynthesis' in window) { window.eduSay ? window.eduSay(VN[b], 'vi-VN', 1.3) : (speechSynthesis.cancel(), speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(VN[b]), { lang: 'vi-VN', rate: 1.3 }))); }
                 host.querySelectorAll('.dr-d').forEach(x => { const on = +x.dataset.i === b - 1; x.classList.toggle('bg-orange-100', on); x.classList.toggle('border-orange-500', on); }); }
             k++; tm = setTimeout(tick, ms); };
         tick(); };
@@ -10996,6 +11036,24 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
     const goiSV = async (o) => { const x = await callProxy({ action: 'sgk', ...o }, { url: `https://script.google.com/macros/s/${DEF_SRV.id}/exec`, lop: DEF_SRV.lop }); if (!x.ok) throw new Error((x.j?.error?.message || 'Máy chủ lỗi').replace('[EduHub] ', '')); return x.j; };
 
     const ANH = new Map();   // ảnh trang đã lấy sẵn (tối đa 4)
+    // ---- KHO CHUNG CỦA TRƯỜNG theo trang sách: trang nào đã có bạn soi → mọi người mở lại có ngay, không gọi AI ----
+    const KHO = new Map();
+    const goiKho = async o => { const x = await callProxy({ action: 'kho', ...o }, { url: `https://script.google.com/macros/s/${DEF_SRV.id}/exec`, lop: DEF_SRV.lop }); if (!x.ok) throw new Error((x.j?.error?.message || 'Máy chủ lỗi').replace('[EduHub] ', '')); return x.j; };
+    const maTrang = (slug, i) => (String(slug).match(/\.(\d{6,12})$/) || [])[1] + '_' + (i + 1);
+    function khoGet(k) {
+        if (!KHO.has(k)) { KHO.set(k, goiKho({ op: 'get', k }).then(j => j.muc || null).catch(() => { KHO.delete(k); return null; })); if (KHO.size > 20) KHO.delete(KHO.keys().next().value); }
+        return KHO.get(k);
+    }
+    const PEND = new Map();   // mã lượt AI → trang sách, để lưu cả phần video + câu hỏi đến sau
+    function khoPut(p, data) { if (!data?.mon) return; goiKho({ op: 'put', k: p.k, data, meta: p.meta }).then(() => KHO.set(p.k, Promise.resolve({ data, meta: p.meta }))).catch(() => { }); }
+    if (window.EduKho && !EduKho.__chung) {
+        EduKho.__chung = 1;
+        const st0 = EduKho.store, up0 = EduKho.update, ic0 = EduKho.intercept;
+        EduKho.store = a => { const p = window.EH_PAGE; window.EH_PAGE = null; if (p && a?.data && a.image === p.img) { delete p.img; PEND.set(a.id, p); khoPut(p, a.data); window.__khoXong?.('chinh', a.id); } return st0(a); };
+        EduKho.update = (id, d) => { const p = PEND.get(id); if (p) { khoPut(p, d); window.__khoXong?.('them', id); } return up0(id, d); };
+        // trang lấy từ SGK điện tử: Kho chung đã kiểm tra trước → bỏ qua so ảnh cục bộ (các trang cùng sách rất giống nhau, dễ nhầm)
+        EduKho.intercept = req => (window.EH_PAGE?.img && req.image === window.EH_PAGE.img) || window.EH_FORCE ? (window.EH_FORCE = false, Promise.resolve(false)) : ic0(req);
+    }
     async function docSach(slug) {
         if (!DEF_SRV?.id) return moTrangNXB(slug);
         let md = $('sgk-reader'); md?.remove();
@@ -11017,6 +11075,7 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
             <div class="flex items-center gap-1 text-sm">Trang <input data-r="so" type="number" min="1" class="w-16 px-2 py-1.5 rounded-lg text-slate-900 font-bold text-center"> / <span data-r="tong">…</span></div>
             <button data-r="hoi" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-base shadow-lg"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Hỏi AI trang này</button>
             <button data-r="cat" class="px-4 py-3 rounded-2xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-sm"><i class="fa-solid fa-crop-simple mr-1"></i>Khoanh hình cần hỏi</button>
+            <button data-r="nap" class="eh-adm px-3 py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-400 font-bold text-xs" title="Quản trị: cho AI phân tích trước nhiều trang, lưu vào Kho chung để HS mở là có ngay"><i class="fa-solid fa-database mr-1"></i>Nạp sẵn vào Kho chung</button>
           </div>`;
         document.body.appendChild(md);
         const q = k => md.querySelector(`[data-r="${k}"]`);
@@ -11042,7 +11101,7 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
             try { localStorage.setItem('sgk_p_' + slug, i); } catch (e) { }
             [i + 1, i + 2].forEach(n => { if (RD.pages[n]) new Image().src = RD.pages[n]; });   // tải trước trang sau
             // HS dừng ở trang này hơn 1 giây → lấy sẵn ảnh gửi AI, để bấm Hỏi AI là chạy ngay
-            clearTimeout(RD.pf); const u = RD.pages[i]; RD.pf = setTimeout(() => layAnh(u).catch(() => { }), 1000);
+            clearTimeout(RD.pf); const u = RD.pages[i], k = maTrang(slug, i); RD.pf = setTimeout(() => { khoGet(k); layAnh(u).catch(() => { }); }, 1000);
         }
         const lat = d => RD && den(RD.i + d);
 
@@ -11064,8 +11123,48 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
             dong(); try { stopCamera(); } catch (e) { }
             submitImage(u); $('scan-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-        q('hoi').onclick = async () => { const u = await anhTrang(); if (u) guiAI(u); };
-        q('cat').onclick = async () => { const u = await anhTrang(); if (!u) return; const v = await window.ehCrop(u); if (v) guiAI(v); };
+        q('hoi').onclick = async () => {
+            const i = RD.i, k = maTrang(slug, i), url = RD.pages[i], sach = tenSach(slug), b = q('hoi');
+            b.disabled = true; const cu = b.innerHTML; b.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Đang tìm trong Kho…';
+            const muc = await Promise.race([khoGet(k), new Promise(r => setTimeout(() => r(null), 6000))]);
+            b.disabled = false; b.innerHTML = cu;
+            if (muc?.data) {   // trang đã có trong Kho chung → hiện ngay
+                let anh = null; try { anh = await Promise.race([layAnh(url), new Promise(r => setTimeout(() => r(null), 1500))]); } catch (e) { }
+                dong(); try { stopCamera(); } catch (e) { }
+                const m = muc.meta || {};
+                EduKho.serve({ e: { id: 'kc_' + k, data: muc.data, t: m.t || '', hs: m.hs || '', lop_hs: m.lop_hs || '', mon: muc.data.mon, chu_de: muc.data.chu_de || '' }, src: 'kho', sim: 1 }, { image: anh }, true);
+                window.__khoRedo = async () => { const v = await layAnh(url).catch(() => null); if (!v) return; window.EH_PAGE = { k, img: v, meta: { ...m, t: nowStr(), sach, trang: i + 1 } }; window.EH_FORCE = true; submitImage(v); };
+                setStatus(`<i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Mở ngay từ <b>Kho chung của trường</b> — ${esc(sach)}, trang ${i + 1}${m.t ? ` (AI phân tích lúc ${esc(m.t)}${m.hs ? ', bạn ' + esc(m.hs) + ' soi đầu tiên' : ''})` : ''}. <b>Không gọi AI, không tốn lượt.</b> <button onclick="__khoRedo()" class="underline text-xs ml-1">Phân tích lại bằng AI</button>`, 'ok');
+                $('scan-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+            }
+            const u = await anhTrang(); if (!u) return;
+            const who = window.EduUser?.tag?.() || {};
+            window.EH_PAGE = { k, img: u, meta: { t: nowStr(), hs: who.hs || '', lop_hs: who.lop_hs || '', sach, trang: i + 1 } };
+            guiAI(u);
+        };
+        // QUẢN TRỊ: nạp sẵn nhiều trang liền nhau vào Kho chung (mỗi trang tốn 2 lượt AI, trang đã có thì bỏ qua)
+        const napFn = async () => {
+            if (!RD) return; const tu = RD.i + 1, tong = RD.pages.length;
+            const den_ = parseInt(prompt(`Nạp sẵn từ trang ${tu} đến trang số mấy? (mỗi trang chưa có trong Kho tốn 2 lượt AI)`, Math.min(tong, tu + 9)), 10);
+            if (!den_ || den_ < tu) return;
+            const sach = tenSach(slug), b = q('nap'); let moi = 0, co = 0, loi = 0; RD.nap = true;
+            for (let i = tu - 1; i < Math.min(den_, tong) && RD?.nap; i++) {
+                den(i); b.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i>Trang ${i + 1}/${den_} • mới ${moi}, đã có ${co}${loi ? ', lỗi ' + loi : ''} — bấm để dừng`; b.onclick = () => { if (RD) RD.nap = false; };
+                const k = maTrang(slug, i);
+                if (await khoGet(k)) { co++; continue; }
+                const u = await layAnh(RD.pages[i]).catch(() => null); if (!u) { loi++; continue; }
+                const xong = new Promise(res => { let id = null; const t = setTimeout(() => res(false), 120000);
+                    window.__khoXong = (loai, x) => { if (loai === 'chinh') { id = x; setTimeout(() => { clearTimeout(t); res(true); }, 30000); } else if (x === id) { clearTimeout(t); res(true); } }; });
+                window.EH_PAGE = { k, img: u, meta: { t: nowStr(), hs: 'Quản trị nạp sẵn', lop_hs: '', sach, trang: i + 1 } }; window.EH_FORCE = true;
+                analyze({ image: u });
+                if (await xong) moi++; else loi++;
+                window.__khoXong = null;
+            }
+            if (RD) { RD.nap = false; b.innerHTML = `<i class="fa-solid fa-check mr-1"></i>Xong: mới ${moi}, đã có ${co}${loi ? ', lỗi ' + loi : ''}`; b.onclick = napFn; }
+        };
+        q('nap').onclick = napFn;
+        q('cat').onclick = async () => { window.EH_PAGE = null; const u = await anhTrang(); if (!u) return; const v = await window.ehCrop(u); if (v) guiAI(v); };
 
         try {
             const j = await goiSV({ op: 'pages', slug });
@@ -11131,6 +11230,15 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gan); else gan();
     setTimeout(gan, 800);
+})();
+
+// ---- LỐI CHÍNH: "Đọc SGK điện tử & hỏi AI" thay cho nút chia sẻ màn hình cũ (HS không cần điện thoại, không cần chia sẻ thẻ) ----
+(() => {
+    const b = document.querySelector('button[onclick="scanScreen()"]'); if (!b) return;
+    b.removeAttribute('onclick'); b.onclick = () => window.moSGK?.();
+    b.className = 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-4 py-3 rounded-xl font-bold text-sm shadow-lg text-left ring-4 ring-emerald-200';
+    b.innerHTML = '<i class="fa-solid fa-book-open-reader mr-1"></i> Đọc SGK điện tử &amp; hỏi AI <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-300 text-slate-900 text-[10px] align-middle">KHUYÊN DÙNG</span><span class="block text-[11px] font-medium opacity-90">60 cuốn SGK lớp 6–9 • lật trang → bấm Hỏi AI • không cần điện thoại</span>';
+    const p = b.parentElement; if (p && p.firstElementChild !== b) p.prepend(b);   // đưa lên đầu
 })();
 
 // ===== Nối với thẻ SGK điện tử: xem trực tiếp, chụp trang trái / phải / cả màn hình, khoanh vùng → AI phân tích =====
