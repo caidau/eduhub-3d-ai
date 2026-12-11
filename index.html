@@ -166,9 +166,6 @@
                     <a href="https://drive.google.com/drive/folders/1km8FB6dOiza2bdMtJK35WCXT4y3mL0j_?usp=sharing" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-xl font-bold text-xs md:text-sm shadow flex items-center gap-2">
                         <i class="fa-brands fa-google-drive"></i> Mở Kho Học Liệu Drive
                     </a>
-                    <button onclick="switchTab('scanner')" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-4 py-3 rounded-xl font-bold text-xs md:text-sm shadow flex items-center gap-2">
-                        <i class="fa-solid fa-camera"></i> Quét Trang SGK
-                    </button>
                 </div>
             </div>
 
@@ -1564,13 +1561,14 @@ window.testApiKey = async function () {
 // ------------------------------------------------------------------
 // 2. LỜI NHẮC (PROMPT) — yêu cầu AI trả về đúng cấu trúc theo từng môn
 // ------------------------------------------------------------------
-const PROMPT = `Bạn là trợ lý dạy học THCS Việt Nam (Chương trình GDPT 2018, SGK lớp 6–9). Học sinh vừa chụp một trang/hình trong SGK hoặc gõ một đoạn văn bản. Hãy nhận diện nội dung và trả về DUY NHẤT một đối tượng JSON (không thêm chữ nào khác) theo cấu trúc dưới đây. Trường nào không phù hợp với nội dung thì để null. Viết tiếng Việt có dấu, ngắn gọn, đúng kiến thức SGK; công thức toán viết LaTeX trong $...$. Nếu không chắc chắn một thông tin, ghi "(cần đối chiếu SGK)". Không bịa số liệu, năm tháng.
+const PROMPT = `Bạn là trợ lý dạy học THCS Việt Nam (Chương trình GDPT 2018, SGK lớp 6–9). Học sinh vừa chụp một trang/hình trong SGK hoặc trong MỘT TÀI LIỆU BẤT KÌ (tài liệu bồi dưỡng học sinh giỏi, sách THPT lớp 10–12, sách tham khảo, đề thi, giáo trình…) hoặc gõ một đoạn văn bản. Hãy nhận diện nội dung và trả về DUY NHẤT một đối tượng JSON (không thêm chữ nào khác) theo cấu trúc dưới đây. Trường nào không phù hợp với nội dung thì để null. Viết tiếng Việt có dấu, ngắn gọn, đúng kiến thức SGK; công thức toán viết LaTeX trong $...$. Nếu không chắc chắn một thông tin, ghi "(cần đối chiếu SGK)". Không bịa số liệu, năm tháng.
 
 {
  "mon": "một trong: congnghe|toan|vatly|hoahoc|sinhhoc|nguvan|lichsu|dialy|tienganh|gdcd|tinhoc|gddp|nghethuat|gdtc|hdtn",
  "ten_mon": "Tên môn", "can_cu_lop": null hoặc "chép NGUYÊN VĂN dòng TÊN SÁCH / chữ 'Lớp …' trên ảnh, vd 'Âm nhạc 9', 'TOÁN 8 – Tập một', 'Lớp 7' (KHÔNG lấy số bài, số chủ đề, số trang)", "lop": null hoặc số lớp lấy từ can_cu_lop, "chu_de": "Tên bài/chủ đề", "do_tin_cay": 0-100,
  "tom_tat": ["3 ý cốt lõi"],
  "kien_thuc_can_biet": ["kiến thức nền cần nắm trước khi học/giải"],
+ "tai_lieu": null hoặc {"loai":"hsg|thpt|tham_khao|de_thi|giao_trinh|khac", "ten":"tên tài liệu/sách nếu nhìn thấy, không thấy thì null", "cap":"VD: Bồi dưỡng HSG lớp 9 | THPT lớp 10 | Đề thi vào lớp 10", "do_kho":"co_ban|nang_cao|chuyen_sau", "nhan_dinh":"1–2 câu: trang này nói về gì, khó ở điểm nào so với SGK THCS", "bac_cau":[{"da_hoc":"kiến thức THCS em đã học (ghi lớp, tên bài)", "can_them":"kiến thức mới trong tài liệu cần bổ sung"}], "giai_phap":[{"loai":"hieu_bai|giai_bai|ghi_nho|luyen_tap|canh_bao", "tieu_de":"", "noi_dung":"cách AI giúp: giải thích dễ hiểu, cách làm từng bước, mẹo nhớ, lỗi hay gặp…"}], "lo_trinh":["3–5 bước tự học theo thứ tự"], "hoi_thay_co":"điều nên hỏi thầy cô để chắc chắn"},
  "vat_the_3d": null hoặc {"ten":"", "mo_ta":"", "bo_phan":[{"ten":"", "chuc_nang":"", "hinh":"box|cylinder|sphere|cone|torus|rod", "kich_thuoc":[...], "vi_tri":[x,y,z], "xoay":[độ x,độ y,độ z], "mau":"#rrggbb", "tu":[x,y,z], "den":[x,y,z]}]},
  "dung_hinh": null hoặc {"loai":"3d|2d", "diem":[{"ten":"A","toa_do":[x,y,z]}], "canh":[["A","B"]], "net_dut":[["A","C"]], "thu_tu_dung":["Mô tả từng bước dựng"]},
  "cong_nghe": null hoặc {"loai_trang":"ban_ve|co_khi|truyen_dong|dien|do_dung_dien|trong_trot|lam_nghiep|chan_nuoi|thuy_san|thuc_pham|nha_o|trang_phuc|nghe_nghiep|khac", "noi_dung":[{"loai":"khai_niem|cau_tao|nguyen_ly|quy_trinh|an_toan|ky_thuat|lien_he", "tieu_de":"", "noi_dung":"đúng như SGK"}], "hoat_dong":[{"loai":"kham_pha|luyen_tap|van_dung|thuc_hanh|cau_hoi", "so":"", "de":"chép NGUYÊN VĂN câu hỏi / hoạt động trên trang", "goi_y":["gợi ý 1: hướng suy nghĩ","gợi ý 2: kiến thức cần dùng","gợi ý 3: gần tới câu trả lời nhưng KHÔNG nói đáp án"]}], "doc_ban_ve": null hoặc {"loai":"chi_tiet|lap|nha", "ten":"", "buoc":[{"buoc":"Khung tên", "noi_dung":"nội dung cần hiểu", "ket_qua":"điều ĐỌC ĐƯỢC trên bản vẽ trong ảnh"}]}, "mach_dien": null hoặc {"ten":"", "nguon":"220 V", "chung":[{"loai":"dong_ho|aptomat|cau_chi|cong_tac", "nhan":""}], "nhanh":[{"ten":"", "thiet_bi":[{"loai":"cong_tac|cam_bien|cau_chi|den|quat|chuong|o_cam|dong_co|tai", "nhan":""}]}]}, "truyen_dong": null hoặc {"loai":"dai|xich|banh_rang|ma_sat|tay_quay_con_truot", "dan":{"ten":"", "so":số răng hoặc đường kính hoặc null}, "bi_dan":{"ten":"", "so":null}, "n1":số vòng/phút hoặc null, "r":null, "l":null, "cong_thuc":"chép công thức trên trang nếu có"}},
@@ -1625,10 +1623,11 @@ QUY TẮC THEO MÔN:
 - GIÁO DỤC THỂ CHẤT (mon "gdtc"): LUÔN điền "gdtc". "giai_doan": các giai đoạn của kĩ thuật theo đúng thứ tự trên trang (VD: chạy đà – giậm nhảy – bay trên không – tiếp đất), mỗi giai đoạn 1–4 yêu lĩnh đúng SGK. "loi": lỗi thường mắc và cách sửa nếu trang có. "an_toan" bắt buộc. "nhip" khi trang là bài thể dục / động tác theo nhịp (chép động tác từng nhịp). "tro_choi" khi trang có trò chơi vận động. Không tự đặt tiêu chuẩn thành tích, điểm số.
 - MĨ THUẬT (mon "nghethuat", trang Mĩ thuật): LUÔN điền "my_thuat". "tac_pham" khi trang có tác phẩm (tên, tác giả, chất liệu ĐÚNG như chú thích trên trang; không có thì để trống, không đoán). "yeu_to": 3–6 yếu tố tạo hình quan sát được trên hình (đường nét, hình – khối, màu sắc, đậm nhạt, bố cục, không gian, nhịp điệu, chất cảm). "thuc_hanh": khi trang hướng dẫn các bước làm sản phẩm. "cau_hoi": câu hỏi trên trang có gợi ý.
 - ÂM NHẠC: nếu ảnh có bản nhạc (bài đọc nhạc, gam, bài hát có khuông nhạc) thì điền "ban_nhac": chép LẦN LƯỢT TỪNG NỐT của bản nhạc đầu tiên trên trang (tối đa 64 nốt), đọc đúng vị trí trên khuông khóa Son: dòng kẻ phụ dưới = C4, khe dưới dòng 1 = D4, dòng 1 = E4, khe 1 = F4, dòng 2 = G4, khe 2 = A4, dòng 3 = B4, khe 3 = C5, dòng 4 = D5, khe 4 = E5, dòng 5 = F5; có dấu thăng/giáng thì ghi C#4, Bb4. "d" = số phách theo nốt đen: nốt tròn 4, trắng 2, trắng chấm dôi 3, đen 1, đen chấm dôi 1.5, móc đơn 0.5, móc kép 0.25; dấu lặng ghi "n":"R". Chỉ có tiết tấu (không cao độ) thì "n":"X". Nếu trang là lí thuyết (quãng, hợp âm, gam) thì chép các ví dụ nốt nhạc trên trang theo thứ tự.
+- TÀI LIỆU NGOÀI SGK THCS: nếu ảnh/văn bản KHÔNG phải SGK lớp 6–9 (tài liệu bồi dưỡng HSG, chuyên đề nâng cao, sách THPT, sách tham khảo, đề thi HSG / vào lớp 10, giáo trình…) thì LUÔN điền "tai_lieu": nhận diện loại và cấp; "bac_cau" 2–4 cặp nối kiến thức THCS đã học với kiến thức mới; "giai_phap" 3–6 cách hỗ trợ cụ thể theo nội dung trang (bài khó thì có mục giai_bai, phần dễ sai thì có mục canh_bao); "lo_trinh" tự học. Vẫn chọn "mon" gần nhất trong danh sách và vẫn điền khối của môn đó (toan, vat_ly, hoa_hoc, ngu_van…); bài tập thì điền "huong_giai" đầy đủ. Kiến thức vượt chương trình THCS phải giải thích từ cái HS đã biết, không bỏ bước. Trang SGK lớp 6–9 thì "tai_lieu": null.
 - QUY TẮC LỚP: "lop" CHỈ được ghi khi "can_cu_lop" là chữ THẬT SỰ nhìn thấy trên ảnh (tên sách, đầu trang, chân trang). Không thấy chữ nào ghi lớp thì "can_cu_lop": null và "lop": null — TUYỆT ĐỐI KHÔNG đoán lớp theo nội dung, không mặc định lớp 6.
 - "kich_ban_video" và "cau_hoi" luôn để null (một luồng khác tạo song song).`;
 // Luồng phụ chạy song song với luồng chính → kết quả chính hiện sớm, video + câu hỏi đến ngay sau
-const PROMPT_EXTRA = `Bạn là trợ lý dạy học THCS Việt Nam (CT GDPT 2018). Dựa vào trang SGK / văn bản học sinh gửi, trả về DUY NHẤT JSON:
+const PROMPT_EXTRA = `Bạn là trợ lý dạy học THCS Việt Nam (CT GDPT 2018). Dựa vào trang SGK / tài liệu (có thể là tài liệu HSG, sách THPT) / văn bản học sinh gửi, trả về DUY NHẤT JSON:
 {"chu_de":"tên bài / chủ đề ghi trên trang", "tom_tat":["3 ý cốt lõi của trang, mỗi ý 1 câu ngắn, đúng SGK"], "kich_ban_video":{"tieu_de":"", "canh":[{"bieu_tuong":"1 emoji", "loi_dan":"1–2 câu đọc lời", "mo_ta_hinh":"mô tả hình ảnh cảnh quay", "vung":[ymin,xmin,ymax,xmax] hoặc null}]}, "cau_hoi":[{"hoi":"", "lua_chon":["A","B","C","D"], "dap_an":0, "giai_thich":""}]}
 Nếu có ẢNH trang sách: mỗi cảnh video ghi "vung" là khung chữ nhật bao quanh HÌNH VẼ / ẢNH / SƠ ĐỒ / đoạn chữ trên trang minh họa đúng lời đọc của cảnh đó (tọa độ 0–1000 theo chiều cao, chiều rộng ảnh; các cảnh nên lấy các hình khác nhau; không có ảnh thì null). Video 4–5 cảnh, 3 câu trắc nghiệm đúng kiến thức SGK, tiếng Việt có dấu (môn Tiếng Anh thì câu hỏi bằng tiếng Anh). Không bịa số liệu.`;
 
@@ -1692,7 +1691,7 @@ function gradeFromEvidence(ev) {
     const t = String(ev || '').toLowerCase().normalize('NFC');
     if (!t.trim()) return null;
     const BOOK = 'lớp|lop|khối|grade|class|toán|ngữ văn|văn|tiếng việt|tiếng anh|english|global success|friends plus|smart world|right on|explore english|lịch sử và địa lí|lịch sử và địa lý|lịch sử|địa lí|địa lý|khoa học tự nhiên|khtn|công nghệ|tin học|giáo dục công dân|gdcd|âm nhạc|mĩ thuật|mỹ thuật|nghệ thuật|giáo dục thể chất|gdtc|hoạt động trải nghiệm(?:,? hướng nghiệp)?|hđtn|giáo dục địa phương|tài liệu giáo dục địa phương';
-    const m = t.match(new RegExp('(?:^|[^a-zà-ỹđ])(?:' + BOOK + ')' + String.raw`\s*[:\-–]?\s*([6-9])(?![0-9])`, 'u'));
+    const m = t.match(new RegExp('(?:^|[^a-zà-ỹđ])(?:' + BOOK + ')' + String.raw`\s*[:\-–]?\s*(1[0-2]|[6-9])(?![0-9])`, 'u'));
     return m ? m[1] : null;
 }
 async function analyze({ image, text, from, force }) {
@@ -1723,7 +1722,8 @@ async function analyze({ image, text, from, force }) {
         if (image && /^https?:/.test(image) && key !== 'PROXY') imgData = await window.ehAnhTrang(image);
         const img = !image ? [] : /^https?:/.test(imgData) ? [{ sgk_url: imgData }] : [{ inline_data: { mime_type: 'image/jpeg', data: imgData.split(',')[1] } }];
         const grade = $('scan-grade')?.value || '';
-        const extra0 = (hint ? `\nGợi ý: nội dung thuộc môn "${hint}".` : '') + (grade ? `\nLớp đang học: ${grade} (nếu trên ảnh ghi rõ lớp khác thì theo ảnh).` : '') + (text ? `\n\nVĂN BẢN HỌC SINH NHẬP:\n${text}` : '');
+        const extra0 = (hint ? `\nGợi ý: nội dung thuộc môn "${hint}".` : '') + (grade ? `\nLớp đang học: ${grade} (nếu trên ảnh ghi rõ lớp khác thì theo ảnh).` : '') + (text ? `\n\nVĂN BẢN HỌC SINH NHẬP:\n${text}` : '') + (window.EH_TL ? '\nNgười dùng chọn chế độ TÀI LIỆU KHÁC (HSG, THPT, tham khảo, đề thi): nếu đúng không phải SGK lớp 6–9 thì BẮT BUỘC điền "tai_lieu".' : '');
+        window.EH_TL = false;
         const parts = [{ text: PROMPT + extra0 }, ...img];
         // luồng phụ (video + câu hỏi) chạy SONG SONG, không chặn kết quả chính
         const extraP = gemini(key, m.text, [{ text: PROMPT_EXTRA + extra0 }, ...img], true, true).then(parseJSON).catch(() => null);
@@ -1792,6 +1792,25 @@ function quickVideo(d) {
     return { tieu_de: d.chu_de || 'Bài học', nhanh: true, canh: [{ bieu_tuong: ic, loi_dan: `Hôm nay chúng ta cùng tìm hiểu: ${plain(d.chu_de || 'bài học mới')}.`, mo_ta_hinh: d.chu_de || '' }]
         .concat(pts.map((p, i) => ({ bieu_tuong: ['💡', '🔎', '📝', '⭐'][i], loi_dan: plain(p), mo_ta_hinh: `Ý ${i + 1}` })))
         .concat([{ bieu_tuong: '✅', loi_dan: 'Em hãy làm câu hỏi ôn tập để kiểm tra mình đã hiểu bài chưa nhé.', mo_ta_hinh: 'Ôn tập' }]) };
+}
+// Tài liệu ngoài SGK THCS (bồi dưỡng HSG, THPT, tham khảo, đề thi): nhận diện + cầu nối kiến thức + giải pháp hỗ trợ
+const TL_LOAI = { hsg: 'Tài liệu bồi dưỡng HSG', thpt: 'Sách / tài liệu THPT', tham_khao: 'Sách tham khảo', de_thi: 'Đề thi', giao_trinh: 'Giáo trình', khac: 'Tài liệu khác' };
+const TL_KHO = { co_ban: 'Cơ bản', nang_cao: 'Nâng cao', chuyen_sau: 'Chuyên sâu' };
+const TL_GP = { hieu_bai: ['fa-lightbulb', 'Hiểu bài'], giai_bai: ['fa-list-ol', 'Cách giải'], ghi_nho: ['fa-brain', 'Mẹo ghi nhớ'], luyen_tap: ['fa-dumbbell', 'Luyện tập'], canh_bao: ['fa-triangle-exclamation', 'Dễ sai'] };
+function taiLieuCard(t) {
+    if (!t || typeof t !== 'object' || (!t.loai && !(t.giai_phap || []).length)) return '';
+    const arr = x => Array.isArray(x) ? x : [];
+    return `<div data-tl class="rounded-2xl border-2 border-fuchsia-200 bg-gradient-to-br from-fuchsia-50 to-white p-4 space-y-3 text-sm">
+      <div class="flex flex-wrap items-center gap-2"><span class="text-[11px] font-extrabold uppercase tracking-wider bg-fuchsia-600 text-white px-2.5 py-1 rounded-full"><i class="fa-solid fa-book-bookmark mr-1"></i>${esc(TL_LOAI[t.loai] || 'Tài liệu ngoài SGK')}</span>
+        ${t.cap ? `<span class="text-[11px] font-bold bg-white border border-fuchsia-200 text-fuchsia-800 px-2.5 py-1 rounded-full">${esc(t.cap)}</span>` : ''}
+        ${TL_KHO[t.do_kho] ? `<span class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">Mức: ${TL_KHO[t.do_kho]}</span>` : ''}
+        ${t.ten ? `<span class="text-[11px] text-slate-500 italic">${esc(t.ten)}</span>` : ''}</div>
+      ${t.nhan_dinh ? `<p class="text-slate-700">${esc(t.nhan_dinh)}</p>` : ''}
+      ${arr(t.bac_cau).length ? `<div><b class="text-fuchsia-900 text-xs uppercase">Cầu nối kiến thức — từ cái em đã học</b><div class="mt-1 grid gap-1.5">${arr(t.bac_cau).map(b => `<div class="flex items-stretch gap-2 text-xs"><div class="flex-1 p-2 rounded-lg bg-emerald-50 border border-emerald-200">✔ ${esc(b.da_hoc || '')}</div><div class="self-center text-fuchsia-500 font-bold">→</div><div class="flex-1 p-2 rounded-lg bg-fuchsia-50 border border-fuchsia-200">＋ ${esc(b.can_them || '')}</div></div>`).join('')}</div></div>` : ''}
+      ${arr(t.giai_phap).length ? `<div><b class="text-fuchsia-900 text-xs uppercase">AI hỗ trợ em</b><div class="mt-1 grid sm:grid-cols-2 gap-2">${arr(t.giai_phap).map(g => { const [ic, lb] = TL_GP[g.loai] || ['fa-star', 'Gợi ý']; return `<div class="p-3 rounded-xl bg-white border border-slate-200"><div class="text-xs font-bold text-fuchsia-700 mb-1"><i class="fa-solid ${ic} mr-1"></i>${lb}${g.tieu_de ? ' — ' + esc(g.tieu_de) : ''}</div><div class="text-xs text-slate-700 tex">${esc(g.noi_dung || '')}</div></div>`; }).join('')}</div></div>` : ''}
+      ${arr(t.lo_trinh).length ? `<div><b class="text-fuchsia-900 text-xs uppercase">Lộ trình tự học</b><ol class="list-decimal pl-5 text-xs text-slate-700 mt-1 space-y-0.5">${arr(t.lo_trinh).map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
+      ${t.hoi_thay_co ? `<div class="text-xs p-2 rounded-lg bg-sky-50 border border-sky-200"><b>Nên hỏi thầy cô:</b> ${esc(t.hoi_thay_co)}</div>` : ''}
+      <div class="text-[11px] text-slate-500">Nội dung vượt chương trình THCS do AI giải thích — em đối chiếu lại với tài liệu gốc và hỏi thầy cô khi chưa chắc.</div></div>`;
 }
 function renderResult(d, opt = {}) {
     fixViDeep(d); if (!d.kich_ban_video?.canh?.length) d.kich_ban_video = quickVideo(d); disposeAll(); current = { d, opt };
@@ -1912,11 +1931,13 @@ function renderResult(d, opt = {}) {
         <h3 class="text-lg font-extrabold text-slate-900">${esc(d.chu_de || '')}</h3>
         ${(d.tom_tat || []).length ? `<ul class="text-sm text-slate-700 list-disc pl-5 space-y-1">${d.tom_tat.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
         ${(d.kien_thuc_can_biet || []).length ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs"><b class="text-amber-900">Cần biết trước:</b> ${d.kien_thuc_can_biet.map(esc).join(' • ')}</div>` : ''}
+        ${taiLieuCard(d.tai_lieu)}
         <div id="scan-tabs" class="flex flex-wrap gap-2 pt-1">${tabs.map(([k, ic, lb]) => `<button data-tab="${k}" onclick="scanShow('${k}')" class="scan-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700"><i class="fa-solid ${ic} mr-1"></i>${lb}</button>`).join('')}</div>
         <div id="check-box"></div>
       </div>
       <div id="scan-panel" class="mt-4"></div>`;
     renderChecks(d, opt);
+    { const tl = $('scan-result')?.querySelector('[data-tl]'); if (tl) mathify(tl); }
     renderShareBar(d, opt);
     mathify($('scan-result'));
     if (tabs.length) window.scanShow(tabs[0][0]);
@@ -3147,7 +3168,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.10-1112h';
+const EDUHUB_BUILD = '7.10-1112i';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -11389,6 +11410,105 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
         o.insertAdjacentElement('afterend', b);
     }
     // nút riêng không cần nữa: Mở SGK đã mở sách ngay trong EduHub
+})();
+
+// ==================================================================
+// SOI TÀI LIỆU BẤT KÌ (12/2026): tài liệu bồi dưỡng HSG, sách THPT, sách tham khảo, đề thi, tệp PDF
+// AI nhận diện loại tài liệu, nối với kiến thức THCS đã học và đưa giải pháp hỗ trợ (taiLieuCard trong ai_scanner.js)
+// ==================================================================
+(function () {
+    const PDFJS = 'https://cdnjs.' + 'cloudflare.com/ajax/libs/pdf.js/3.11.174/';   // tải khi cần (bản laptop vẫn cần mạng cho PDF)
+    function guiAnh(url) {
+        try { stopCamera(); } catch (e) { }
+        window.EH_TL = true; showPreview(url);
+        analyze({ image: url, force: true });
+        $('scan-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function thuNho(src, max) {
+        const s = Math.min(1, max / Math.max(src.width, src.height)); const c = document.createElement('canvas');
+        c.width = Math.round(src.width * s); c.height = Math.round(src.height * s);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+        return c.toDataURL('image/jpeg', 0.85);
+    }
+    function moAnh(f) {
+        const img = new Image();
+        img.onload = () => { guiAnh(thuNho(img, 1600)); URL.revokeObjectURL(img.src); };   // tài liệu chữ dày: giữ 1600 px cho AI đọc rõ
+        img.src = URL.createObjectURL(f);
+    }
+    let pdfLib = null;
+    function napPdf() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if (pdfLib) return pdfLib;
+        pdfLib = new Promise((ok, loi) => {
+            const s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js';
+            s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
+            s.onerror = () => { pdfLib = null; loi(new Error('net')); };
+            document.head.appendChild(s);
+        });
+        return pdfLib;
+    }
+    async function moPdf(f) {
+        setStatus('<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang mở tệp PDF…');
+        let doc;
+        try { const lib = await napPdf(); doc = await lib.getDocument({ data: await f.arrayBuffer() }).promise; }
+        catch (e) { setStatus('Không mở được tệp PDF (cần Internet lần đầu, hoặc tệp bị khóa). Cách khác: chụp màn hình trang cần hỏi rồi bấm <b>Chụp / chọn ảnh tài liệu</b>.', 'err'); return; }
+        setStatus('Đã mở <b>' + esc(f.name) + '</b> (' + doc.numPages + ' trang). Lật đến trang cần hỏi rồi bấm <b>Hỏi AI trang này</b>.', 'ok');
+        const md = document.createElement('div');
+        md.className = 'fixed inset-0 z-[90] bg-slate-900/95 flex flex-col';
+        md.innerHTML = `<div class="flex flex-wrap items-center gap-2 p-2 bg-slate-800 text-white text-sm">
+            <b class="truncate max-w-[40%]"><i class="fa-solid fa-file-pdf text-rose-400 mr-1"></i>${esc(f.name)}</b>
+            <button data-r="lui" class="px-3 py-1.5 rounded-lg bg-slate-600 font-bold">◀</button>
+            <span>Trang <input data-r="so" type="number" min="1" max="${doc.numPages}" value="1" class="w-16 text-slate-900 rounded px-1 text-center"> / ${doc.numPages}</span>
+            <button data-r="toi" class="px-3 py-1.5 rounded-lg bg-slate-600 font-bold">▶</button>
+            <button data-r="hoi" class="px-4 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 font-extrabold"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Hỏi AI trang này</button>
+            <button data-r="dong" class="ml-auto px-3 py-1.5 rounded-lg bg-rose-600 font-bold">✕ Đóng</button></div>
+          <div data-r="khung" class="flex-1 overflow-auto flex justify-center p-2"><canvas data-r="cv" class="bg-white shadow-xl max-w-full h-auto"></canvas></div>`;
+        document.body.appendChild(md);
+        const q = r => md.querySelector(`[data-r="${r}"]`); let i = 1, ve = null;
+        async function hien(n) {
+            i = Math.max(1, Math.min(doc.numPages, n)); q('so').value = i;
+            const pg = await doc.getPage(i); const vp0 = pg.getViewport({ scale: 1 });
+            const vp = pg.getViewport({ scale: Math.min(2.2, 1800 / vp0.width) });
+            const cv = q('cv'); cv.width = vp.width; cv.height = vp.height;
+            if (ve) try { ve.cancel(); } catch (e) { }
+            ve = pg.render({ canvasContext: cv.getContext('2d'), viewport: vp });
+            try { await ve.promise; } catch (e) { }
+        }
+        const dong = () => { md.remove(); document.removeEventListener('keydown', phim); };
+        const phim = e => { if (e.key === 'ArrowRight') hien(i + 1); else if (e.key === 'ArrowLeft') hien(i - 1); else if (e.key === 'Escape') dong(); };
+        document.addEventListener('keydown', phim);
+        q('lui').onclick = () => hien(i - 1); q('toi').onclick = () => hien(i + 1);
+        q('so').onchange = () => hien(+q('so').value || 1);
+        q('dong').onclick = dong;
+        q('hoi').onclick = () => { const url = thuNho(q('cv'), 1600); dong(); guiAnh(url); };
+        hien(1);
+    }
+    window.ehMoTaiLieu = function (e) {
+        const f = e.target.files[0]; if (!f) return; e.target.value = '';
+        if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) moPdf(f); else moAnh(f);
+    };
+    function gan() {
+        const card = $('scan-card'); if (!card || $('tl-box')) return;
+        const lb = card.querySelector('input[onchange="scanFromFile(event)"]')?.closest('div'); if (!lb) return;
+        const b = document.createElement('div'); b.id = 'tl-box';
+        b.className = 'rounded-xl border-2 border-dashed border-fuchsia-300 bg-fuchsia-50 p-3 space-y-2';
+        b.innerHTML = `<div class="text-sm font-extrabold text-fuchsia-800"><i class="fa-solid fa-book-bookmark mr-1"></i>Soi tài liệu bất kì <span class="text-[11px] font-bold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full ml-1">MỚI</span></div>
+          <div class="text-[11px] text-fuchsia-900">Tài liệu bồi dưỡng HSG, sách THPT, sách tham khảo, đề thi… AI nhận ra loại tài liệu, nối với kiến thức THCS em đã học, gợi ý cách hiểu, cách giải, chỗ dễ sai và lộ trình tự học.</div>
+          <div class="flex flex-wrap gap-2">
+            <label class="cursor-pointer bg-fuchsia-600 hover:bg-fuchsia-700 text-white px-3 py-2 rounded-lg font-bold text-xs"><i class="fa-solid fa-camera mr-1"></i>Chụp / chọn ảnh tài liệu<input type="file" accept="image/*" capture="environment" onchange="ehMoTaiLieu(event)" class="hidden"></label>
+            <label class="cursor-pointer bg-white border border-fuchsia-300 text-fuchsia-700 hover:bg-fuchsia-100 px-3 py-2 rounded-lg font-bold text-xs"><i class="fa-solid fa-file-pdf mr-1"></i>Mở tệp PDF / ảnh trên máy<input type="file" accept="application/pdf,.pdf,image/*" onchange="ehMoTaiLieu(event)" class="hidden"></label>
+            <button type="button" id="tl-text" class="bg-white border border-fuchsia-300 text-fuchsia-700 hover:bg-fuchsia-100 px-3 py-2 rounded-lg font-bold text-xs"><i class="fa-solid fa-keyboard mr-1"></i>Dán đề / đoạn tài liệu</button>
+          </div>`;
+        lb.insertAdjacentElement('afterend', b);
+        $('tl-text').onclick = () => {
+            const t = $('scan-text'); const v = t?.value.trim();
+            if (!v) { t?.focus(); t?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setStatus('Dán đề bài / đoạn tài liệu vào ô <b>Hoặc gõ / dán văn bản</b>, rồi bấm lại <b>Dán đề / đoạn tài liệu</b>.', 'info'); return; }
+            try { stopCamera(); } catch (e) { }
+            window.EH_TL = true; analyze({ text: v, force: true });
+        };
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gan); else gan();
+    setTimeout(gan, 1500);
 })();
 
     </script>
