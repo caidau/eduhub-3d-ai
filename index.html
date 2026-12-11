@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduHub 3D & AI v7.9 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
+    <title>EduHub 3D & AI v7.10 - Hệ sinh thái SGK Sống 15 Môn Học THCS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -36,7 +36,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg md:text-xl font-extrabold tracking-tight">EDUHUB 3D & AI</h1>
-                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v7.9 — 15 MÔN THCS • AI SOI SGK</span>
+                        <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-md">v7.10 — 15 MÔN THCS • AI SOI SGK</span>
                     </div>
                     <p class="text-xs text-blue-100">Hệ sinh thái SGK Sống đa phương thức & Kho học liệu Google Drive Dự Án</p>
                 </div>
@@ -3110,7 +3110,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.9-1112b';
+const EDUHUB_BUILD = '7.10-1112';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
