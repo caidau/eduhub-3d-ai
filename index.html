@@ -1472,7 +1472,7 @@ async function geminiRaw(key, model, body, timeout = CALL_TIMEOUT) {
         if (e.name !== 'AbortError') throw e;
         x = { ok: false, status: 408, j: { error: { message: 'Quá ' + timeout / 1000 + ' giây không trả lời' } } };
     } finally { clearTimeout(timer); }
-    GTRACE.push(`${model.replace('gemini-', '')}: ${x.ok ? 'OK' : x.status} ${((performance.now() - t0) / 1000).toFixed(1)}s`);
+    { const u = x.j?.usageMetadata; GTRACE.push(`${model.replace('gemini-', '')}: ${x.ok ? 'OK' : x.status} ${((performance.now() - t0) / 1000).toFixed(1)}s${u ? ` (vào ${u.promptTokenCount || 0}, ra ${u.candidatesTokenCount || 0}, nghĩ ${u.thoughtsTokenCount || 0})` : ''}`); }
     return x;
 }
 // Model dự phòng khi model chính quá tải (Google báo 503/500) hoặc hết lượt theo phút (429): mỗi model có hạn mức riêng
@@ -1498,7 +1498,11 @@ async function gemini(key, model, parts, json = true, quiet = false) {
     // thứ tự: model chính → model đã đo nhanh → mọi model khác khóa này có (chậm hơn nhưng còn lượt riêng)
     const cand = [...new Set([model, ...AVAIL, ...ALL_MODELS, ...(AVAIL.length ? [] : FALLBACK_MODELS)])].filter(m => !dead.includes(m));
     const fresh = cand.filter(m => !((COOL[m] || 0) > now));
-    const models = (fresh.length ? fresh : cand).slice(0, 3);
+    const models = (fresh.length ? fresh : cand).slice(0, 4);
+    // Google hay quá tải theo TỪNG DÒNG model (cả nhóm Gemini 3 cùng báo 503) → model dự phòng thứ 2 lấy ở dòng khác (2.5)
+    const kho = m => (m.match(/gemini-(\d)/) || [])[1];
+    const khac = cand.find(m => kho(m) && kho(m) !== kho(models[0]) && !((COOL[m] || 0) > now));
+    if (khac) { const j = models.indexOf(khac); if (j !== 1) { if (j > -1) models.splice(j, 1); models.splice(1, 0, khac); models.length = Math.min(models.length, 4); } }
     // hết model để thử mà khóa chưa có danh sách đầy đủ → lấy danh sách từ Google (lượt này không tính vào hạn mức) rồi thử tiếp
     const extend = async () => {
         if (!ALL_MODELS.length && key !== 'PROXY') { try { ALL_MODELS = pickModels(await listModels(key)).avail; } catch (e) { } }
@@ -1527,6 +1531,8 @@ async function gemini(key, model, parts, json = true, quiet = false) {
             if (x.status === 429) { if (/per.?day|daily|RequestsPerDay/i.test(msg)) coolDay(models[i]); else COOL[models[i]] = Date.now() + 60000; }
             if (x.status === 408) COOL[models[i]] = Date.now() + 300000;   // model quá chậm → để cuối hàng 5 phút
             if (x.status === 429 || x.status === 408) { if (i === models.length - 1 && models.length < 5) await extend(); break; }  // hết lượt / quá chậm → đổi model ngay
+            if (x.status === 503) COOL[models[i]] = Date.now() + 90000;   // quá tải → để cuối hàng 1,5 phút cho các lần soi sau
+            if (x.status === 503 && i < models.length - 1) break;   // model đang quá tải → sang model khác ngay, không chờ
             await sleep(a ? 4000 : 1500);
         }
     }
@@ -1623,7 +1629,7 @@ QUY TẮC THEO MÔN:
 - "kich_ban_video" và "cau_hoi" luôn để null (một luồng khác tạo song song).`;
 // Luồng phụ chạy song song với luồng chính → kết quả chính hiện sớm, video + câu hỏi đến ngay sau
 const PROMPT_EXTRA = `Bạn là trợ lý dạy học THCS Việt Nam (CT GDPT 2018). Dựa vào trang SGK / văn bản học sinh gửi, trả về DUY NHẤT JSON:
-{"kich_ban_video":{"tieu_de":"", "canh":[{"bieu_tuong":"1 emoji", "loi_dan":"1–2 câu đọc lời", "mo_ta_hinh":"mô tả hình ảnh cảnh quay"}]}, "cau_hoi":[{"hoi":"", "lua_chon":["A","B","C","D"], "dap_an":0, "giai_thich":""}]}
+{"chu_de":"tên bài / chủ đề ghi trên trang", "tom_tat":["3 ý cốt lõi của trang, mỗi ý 1 câu ngắn, đúng SGK"], "kich_ban_video":{"tieu_de":"", "canh":[{"bieu_tuong":"1 emoji", "loi_dan":"1–2 câu đọc lời", "mo_ta_hinh":"mô tả hình ảnh cảnh quay"}]}, "cau_hoi":[{"hoi":"", "lua_chon":["A","B","C","D"], "dap_an":0, "giai_thich":""}]}
 Video 4–5 cảnh, 3 câu trắc nghiệm đúng kiến thức SGK, tiếng Việt có dấu (môn Tiếng Anh thì câu hỏi bằng tiếng Anh). Không bịa số liệu.`;
 
 // ------------------------------------------------------------------
@@ -1719,11 +1725,20 @@ async function analyze({ image, text, from, force }) {
         // luồng phụ (video + câu hỏi) chạy SONG SONG, không chặn kết quả chính
         const extraP = gemini(key, m.text, [{ text: PROMPT_EXTRA + extra0 }, ...img], true, true).then(parseJSON).catch(() => null);
         GTRACE = [];
+        // luồng phụ thường xong trước (~7 giây) → hiện ngay tên bài + ý chính cho HS đọc trong lúc AI dựng 3D, hình chiếu, cách giải
+        var xong = false;
+        extraP.then(x => {
+            if (xong || !x || !Array.isArray(x.tom_tat) || !x.tom_tat.length) return;
+            $('scan-result').innerHTML = `<div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50 p-5 animate-pulse-slow">
+                <div class="text-xs font-bold text-indigo-600 mb-1"><i class="fa-solid fa-bolt mr-1"></i>XEM TRƯỚC — AI đang dựng thêm mô hình 3D, hình chiếu, cách giải…</div>
+                <div class="text-xl font-extrabold text-slate-800 mb-2">${esc(x.chu_de || '')}</div>
+                <ul class="list-disc pl-5 space-y-1 text-slate-700">${x.tom_tat.slice(0, 4).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
+        });
         const once = mdl => gemini(key, mdl, parts, true, true).then(parseJSON);
         let data, usedModel = m.text;
-        try { [data, usedModel] = await race(once, m.text, m.fast, 15000); }
+        try { [data, usedModel] = await race(once, m.text, m.fast && !deadModels().includes(m.fast) ? m.fast : null, 25000); }   // gọi dự phòng chỉ khi quá 25 giây (đỡ tốn lượt)
         catch (e) { if (e instanceof SyntaxError) data = parseJSON(await gemini(key, m.text, parts)); else throw e; }
-        clearInterval(tick);
+        xong = true; clearInterval(tick);
         // lớp: chỉ tin khi AI chép được chữ ghi lớp trên ảnh; không có thì dùng lớp đang học, không có nữa thì để trống cho HS bấm chọn
         { const g = gradeFromEvidence(data.can_cu_lop); data.lop = g || grade || null; data.lop_nguon = g ? 'anh' : grade ? 'chon' : ''; }
         const ms = Math.round(performance.now() - t0);
@@ -1744,7 +1759,7 @@ async function analyze({ image, text, from, force }) {
             remoteReply(from, { type: 'result', data: current.d, ms, extra: true });
         });
     } catch (e) {
-        clearInterval(tick);
+        clearInterval(tick); xong = true;
         let em = e instanceof SyntaxError ? 'AI trả kết quả sai định dạng, hãy bấm phân tích lại.' : e.message;
         if (GTRACE.length && !em.includes('Chi tiết')) em += ' — Chi tiết: ' + GTRACE.join(' • ');
         setStatus('✘ ' + esc(em) + ' <br><span class="text-xs eh-adm">Mẹo: bấm <b>API Key → Đo tốc độ AI</b> để chọn lại model nhanh nhất.</span>', 'err'); remoteReply(from, { type: 'status', kind: 'err', msg: em });
@@ -3111,7 +3126,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.10-1112e';
+const EDUHUB_BUILD = '7.10-1112f';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -10980,6 +10995,7 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
     let RD = null;   // { slug, pages, i }
     const goiSV = async (o) => { const x = await callProxy({ action: 'sgk', ...o }, { url: `https://script.google.com/macros/s/${DEF_SRV.id}/exec`, lop: DEF_SRV.lop }); if (!x.ok) throw new Error((x.j?.error?.message || 'Máy chủ lỗi').replace('[EduHub] ', '')); return x.j; };
 
+    const ANH = new Map();   // ảnh trang đã lấy sẵn (tối đa 4)
     async function docSach(slug) {
         if (!DEF_SRV?.id) return moTrangNXB(slug);
         let md = $('sgk-reader'); md?.remove();
@@ -11005,7 +11021,7 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
         document.body.appendChild(md);
         const q = k => md.querySelector(`[data-r="${k}"]`);
         const img = q('img'), tai = q('tai');
-        const dong = () => { md.remove(); document.removeEventListener('keydown', phim); RD = null; };
+        const dong = () => { clearTimeout(RD?.pf); md.remove(); document.removeEventListener('keydown', phim); RD = null; };
         const phim = e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') lat(1); else if (e.key === 'ArrowLeft') lat(-1); else if (e.key === 'Escape') dong(); };
         document.addEventListener('keydown', phim);
         q('x').onclick = dong; q('nxb').onclick = () => moTrangNXB(slug);
@@ -11022,15 +11038,25 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
             img.onload = () => tai.classList.add('hidden');
             img.onerror = () => { tai.classList.remove('hidden'); tai.textContent = 'Không tải được trang này — thử lật trang khác.'; };
             img.src = RD.pages[i]; q('so').value = i + 1;
+            if (img.complete && img.naturalWidth) tai.classList.add('hidden');   // ảnh đã có sẵn (cùng trang) → không chờ sự kiện load
             try { localStorage.setItem('sgk_p_' + slug, i); } catch (e) { }
             [i + 1, i + 2].forEach(n => { if (RD.pages[n]) new Image().src = RD.pages[n]; });   // tải trước trang sau
+            // HS dừng ở trang này hơn 1 giây → lấy sẵn ảnh gửi AI, để bấm Hỏi AI là chạy ngay
+            clearTimeout(RD.pf); const u = RD.pages[i]; RD.pf = setTimeout(() => layAnh(u).catch(() => { }), 1000);
         }
         const lat = d => RD && den(RD.i + d);
 
+        function layAnh(u) {
+            if (!ANH.has(u)) {
+                ANH.set(u, goiSV({ op: 'img', url: u }).then(j => j.data).catch(e => { ANH.delete(u); throw e; }));
+                if (ANH.size > 4) ANH.delete(ANH.keys().next().value);
+            }
+            return ANH.get(u);
+        }
         async function anhTrang() {
             const b = q('hoi'), c = q('cat'); b.disabled = c.disabled = true; const cu = b.innerHTML;
             b.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Đang lấy trang…';
-            try { return (await goiSV({ op: 'img', url: RD.pages[RD.i] })).data; }
+            try { return await layAnh(RD.pages[RD.i]); }
             catch (e) { tai.classList.remove('hidden'); tai.innerHTML = '<span class="bg-red-600 px-3 py-2 rounded-xl">Không lấy được trang: ' + esc(e.message) + '</span>'; setTimeout(() => tai.classList.add('hidden'), 4000); return null; }
             finally { b.disabled = c.disabled = false; b.innerHTML = cu; }
         }
