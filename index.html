@@ -1402,7 +1402,8 @@ function friendlyError(status, msg = '') {
 }
 // ---- Máy chủ AI chung của trường (Google Apps Script giữ khóa) — HS/GV không cần nhập khóa ----
 const PROXY_STORE = 'eduhub_proxy';
-function proxyCfg() { try { return JSON.parse(localStorage.getItem(PROXY_STORE) || 'null'); } catch (e) { return null; } }
+const DEF_SRV = { id: 'AKfycbw2fHSxl2I8PgCFStFQftKvAjyOfKzPph4rT_uvIqqQJ01Dg9carcfCe-EjQwqn-wKy', lop: 'CAIDAU' };   // ID Web app Apps Script của trường — điền sẵn thì không ai phải cấu hình
+function proxyCfg() { let c = null; try { c = JSON.parse(localStorage.getItem(PROXY_STORE) || 'null'); } catch (e) { } return c || (DEF_SRV.id ? { url: `https://script.google.com/macros/s/${DEF_SRV.id}/exec`, id: DEF_SRV.id, lop: DEF_SRV.lop, def: 1 } : null); }
 function getAuth() { return localStorage.getItem(KEY_STORE) || (proxyCfg()?.url ? 'PROXY' : ''); }
 async function callProxy(payload, cfg = proxyCfg(), signal) {
     let r; try { r = await fetch(cfg.url, { method: 'POST', signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...payload, lop: cfg.lop || '' }) }); }
@@ -3109,7 +3110,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.9-0912';
+const EDUHUB_BUILD = '7.9-1112b';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -3679,7 +3680,7 @@ window.openClassQR = async function () {
 // ------------------------------------------------------------------
 const SCRIPT_RE = /script\.google\.com\/macros\/s\/([\w-]{20,})\/exec/;
 function proxyFromId(id, lop) { return { url: `https://script.google.com/macros/s/${id}/exec`, id, lop: lop || '' }; }
-function cfgQuery() { const c = proxyCfg(); return c?.id ? `&s=${encodeURIComponent(c.id)}${c.lop ? '&lop=' + encodeURIComponent(c.lop) : ''}` : ''; }
+function cfgQuery() { const c = proxyCfg(); return c?.id && !c.def ? `&s=${encodeURIComponent(c.id)}${c.lop ? '&lop=' + encodeURIComponent(c.lop) : ''}` : ''; }
 (function readLinkConfig() {
     const q = new URLSearchParams(location.search); const id = q.get('s');
     if (id && /^[\w-]{20,}$/.test(id)) localStorage.setItem(PROXY_STORE, JSON.stringify(proxyFromId(id, q.get('lop'))));
@@ -3912,16 +3913,35 @@ const toastMsg = (msg, cls = 'bg-emerald-600') => { const t = document.createEle
 
 // ---------------- 12.1 ĐĂNG NHẬP & LƯỢT THAM GIA ----------------
 const EduUser = (() => {
+    const ME = 'eduhub_me';
+    const dev = () => { let d = localStorage.getItem('eduhub_dev'); if (!d) { d = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); try { localStorage.setItem('eduhub_dev', d); } catch (e) { } } return d; };
+    const isPhone = () => matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820;
+    const me = () => { try { return JSON.parse(localStorage.getItem(ME) || 'null'); } catch (e) { return null; } };
+    // mở web = 1 lượt dùng, không cần tên (vai 'an' = chưa ghi tên)
+    function anon() {
+        const uid = 'an:' + dev(), all = load(K_SESS), n = all.filter(x => x.uid === uid).length + 1;
+        const s = { sid: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), uid, ten: '', lop: '', vai: 'an', luot: n, bat_dau: nowStr(), bat_dau_ms: Date.now(), ket_thuc: nowStr(), ket_thuc_ms: Date.now(), soi: 0, dung_lai: 0, cau: 0, dung: 0 };
+        all.push(s); save2(K_SESS, all); sessionStorage.setItem('eduhub_sid', s.sid); chip();
+    }
+    // điện thoại riêng: luôn nhớ tên; máy dùng chung: nhớ trong 2 giờ
+    function auto() {
+        if (sessionStorage.getItem('eduhub_sid')) return chip();
+        const m = me();
+        if (m && m.ten && (isPhone() || Date.now() - (m.t || 0) < 2 * 3600e3)) login(m.ten, m.lop, m.vai, true); else anon();
+    }
     const sidNow = () => sessionStorage.getItem('eduhub_sid') || '';
     const sess = () => { const s = sidNow(); return s && s !== 'khach' ? load(K_SESS).find(x => x.sid === s) || null : null; };
     function bump(f, n = 1) {
         const s = sidNow(); if (!s || s === 'khach') return;
         const a = load(K_SESS), r = a.find(x => x.sid === s); if (!r) return;
         r[f] = (+r[f] || 0) + n; r.ket_thuc = nowStr(); r.ket_thuc_ms = Date.now(); save2(K_SESS, a); chip();
+        if (n && window.YKAsk) YKAsk.check();
     }
     const tag = () => { const s = sess(); return s ? { hs: s.ten, lop_hs: s.lop, vai: s.vai, sid: s.sid } : { hs: '', lop_hs: '', vai: '', sid: '' }; };
-    function login(ten, lop, vai) {
+    function login(ten, lop, vai, quiet) {
         ten = normName(ten); lop = normName(lop).toUpperCase();
+        try { localStorage.setItem(ME, JSON.stringify({ ten, lop, vai, t: Date.now() })); } catch (e) { }
+        { const c = sess(); if (c && c.vai === 'an' && !(+c.soi || +c.dung_lai || +c.cau)) save2(K_SESS, load(K_SESS).filter(x => x.sid !== c.sid)); }
         const uid = (vai === 'gv' ? 'gv:' : 'hs:') + keyOf(ten) + '|' + keyOf(lop);
         const users = load(K_USERS); let u = users.find(x => x.id === uid);
         if (!u) { u = { id: uid, ten, lop, vai, tao: nowStr() }; users.push(u); save2(K_USERS, users); }
@@ -3931,15 +3951,15 @@ const EduUser = (() => {
         // lớp HS đang học → làm lớp mặc định khi ảnh không ghi lớp
         const g = (lop.match(/[6-9]/) || [])[0];
         if (vai === 'hs' && g && $('scan-grade')) { $('scan-grade').value = g; try { localStorage.setItem('eduhub_grade', g); } catch (e) { } }
-        chip(); toastMsg(`Chào ${ten}! Đây là lượt tham gia thứ ${n} của ${vai === 'gv' ? 'thầy/cô' : 'em'}.`);
+        chip(); if (!quiet) toastMsg(`Chào ${ten}! Máy sẽ nhớ tên ${vai === 'gv' ? 'thầy/cô' : 'em'} cho lần sau.`);
         if (window.__eduhubTab === 'research') renderResearch();
     }
     function logout(ask = true) {
         const s = sess();
         if (s) { bump('cau', 0); }
-        sessionStorage.removeItem('eduhub_sid'); chip();
-        if (s && ask) openYKien({ ten: s.ten, lop: s.lop, vai: s.vai, after: () => showLogin() });
-        else showLogin();
+        sessionStorage.removeItem('eduhub_sid'); localStorage.removeItem(ME);
+        if (s && ask) openYKien({ ten: s.ten, lop: s.lop, vai: s.vai, after: () => anon() });
+        else anon();
     }
     function showLogin() {
         if (PHONE_CODE) return;
@@ -3948,8 +3968,8 @@ const EduUser = (() => {
         m = document.createElement('div'); m.id = 'login-modal'; m.className = 'fixed inset-0 z-[60] bg-slate-900/70 flex items-center justify-center p-4';
         m.innerHTML = `<div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
           <div class="text-center"><div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl"><i class="fa-solid fa-user-graduate"></i></div>
-            <h3 class="text-xl font-extrabold text-slate-900 mt-2">Đăng nhập lượt học</h3>
-            <p class="text-xs text-slate-500">Mỗi lần đăng nhập được tính là <b>1 lượt tham gia</b>. Kết quả câu hỏi của em được ghi lại để xem <b>em tiến bộ</b> qua các lần học.</p></div>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-2">Ghi tên (không bắt buộc)</h3>
+            <p class="text-xs text-slate-500">Không ghi tên vẫn dùng đủ mọi chức năng. Ghi tên để cô xem <b>em tiến bộ</b> qua các lần học; máy <b>nhớ tên cho lần sau</b>, không phải nhập lại.</p></div>
           <div class="grid grid-cols-2 gap-2 text-sm font-bold">
             <label class="lg-vai flex items-center justify-center gap-2 p-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 cursor-pointer"><input type="radio" name="lg-vai" value="hs" checked class="hidden"><i class="fa-solid fa-child-reaching"></i> Học sinh</label>
             <label class="lg-vai flex items-center justify-center gap-2 p-2 rounded-xl border-2 border-slate-200 cursor-pointer"><input type="radio" name="lg-vai" value="gv" class="hidden"><i class="fa-solid fa-chalkboard-user"></i> Giáo viên</label>
@@ -3960,8 +3980,8 @@ const EduUser = (() => {
           <div><label class="text-xs font-bold text-slate-700" id="lg-lop-lb">Lớp</label>
             <input id="lg-lop" placeholder="VD: 9A1" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm"></div>
           <p id="lg-err" class="text-xs text-rose-600 hidden"></p>
-          <button id="lg-go" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold"><i class="fa-solid fa-right-to-bracket mr-1"></i> Vào học</button>
-          <button id="lg-skip" class="w-full text-xs text-slate-500 underline">Chỉ xem thử (không tính lượt, không ghi tiến bộ)</button>
+          <button id="lg-go" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold"><i class="fa-solid fa-check mr-1"></i> Lưu tên</button>
+          <button id="lg-skip" class="w-full text-xs text-slate-500 underline">Bỏ qua — dùng luôn, không cần tên</button>
         </div>`;
         document.body.appendChild(m);
         const vai = () => m.querySelector('input[name=lg-vai]:checked').value;
@@ -3978,7 +3998,7 @@ const EduUser = (() => {
             m.remove(); login(ten, lop, v);
         };
         $('lg-go').onclick = go; m.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
-        $('lg-skip').onclick = () => { sessionStorage.setItem('eduhub_sid', 'khach'); m.remove(); chip(); };
+        $('lg-skip').onclick = () => { m.remove(); if (!sessionStorage.getItem('eduhub_sid')) anon(); };
         setTimeout(() => $('lg-ten')?.focus(), 50);
     }
     function chip() {
@@ -3989,14 +4009,14 @@ const EduUser = (() => {
             bar.prepend(c);
         }
         const s = sess();
-        c.innerHTML = (s
+        c.innerHTML = (s && s.vai !== 'an'
             ? `<span class="px-2.5 py-1.5 rounded-lg bg-white/15 border border-white/20 text-xs font-semibold" title="Lượt tham gia thứ ${s.luot} • bắt đầu ${esc(s.bat_dau)}"><i class="fa-solid ${s.vai === 'gv' ? 'fa-chalkboard-user' : 'fa-user-graduate'} text-amber-300 mr-1"></i>${esc(s.ten)}${s.lop ? ' • ' + esc(s.lop) : ''} • lượt ${s.luot}</span>
                <button onclick="EduUser.logout()" class="px-2.5 py-1.5 rounded-lg bg-rose-500/80 hover:bg-rose-500 text-xs font-bold" title="Kết thúc lượt học, nhường máy cho bạn khác"><i class="fa-solid fa-right-from-bracket"></i> Kết thúc</button>`
-            : `<button onclick="EduUser.showLogin()" class="px-2.5 py-1.5 rounded-lg bg-white text-indigo-700 text-xs font-bold"><i class="fa-solid fa-right-to-bracket mr-1"></i>Đăng nhập</button>`)
+            : `<button onclick="EduUser.showLogin()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold" title="Không bắt buộc — để cô xem tiến bộ của em"><i class="fa-solid fa-user-pen text-amber-300 mr-1"></i>Ghi tên</button>`)
             + `<button onclick="openYKien()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold"><i class="fa-solid fa-comment-dots text-amber-300 mr-1"></i>Góp ý</button>`;
     }
     addEventListener('pagehide', () => bump('cau', 0));
-    return { sess, bump, tag, login, logout, showLogin, chip };
+    return { sess, bump, tag, login, logout, showLogin, chip, auto, anon, me, dev };
 })();
 window.EduUser = EduUser;
 
@@ -4116,40 +4136,79 @@ window.EduKho = EduKho;
 { const r0 = window.scanReview; window.scanReview = v => { r0?.(v); const id = current?.opt?.logId; if (id) EduKho.mark(id, v === 'sai' ? { bad: true, ok: false } : v === 'dung' ? { ok: true, bad: false } : { ok: false, bad: false }); }; }
 
 // ---------------- 12.3 Ý KIẾN GV & HS ----------------
+const YK_Q = [['de_dung', 'Trang web dễ sử dụng'], ['hung_thu', 'Em / thầy cô thấy hứng thú khi học bằng EduHub'], ['hieu_bai', 'Giúp hiểu bài hơn so với chỉ đọc SGK'], ['tin_cay', 'Nội dung AI đưa ra đúng với SGK, đáng tin'], ['dung_tiep', 'Sẽ tiếp tục dùng và giới thiệu cho bạn bè / đồng nghiệp']];
+const YK_VAI = { hs: 'Học sinh', gv: 'Giáo viên', ph: 'Phụ huynh' };
+const YK_SOLAN = { '1': 'Lần đầu', '2-5': '2–5 lần', '6+': 'Trên 5 lần' };
+const YK_NOI = { lop: 'Trên lớp', nha: 'Ở nhà' };
+const YK_TB = { dt: 'Điện thoại', mt: 'Máy tính', tv: 'Tivi lớp' };
+const YK_THICH = { soi: 'Soi SGK / máy quét lia', '3d': 'Mô hình 3D, hình chiếu', tn: 'Thí nghiệm ảo', video: 'Video có lời đọc', cau: 'Câu hỏi ôn tập', phong: 'Phòng thực hành', drive: 'Lưu vào Drive' };
 function openYKien(pre = {}) {
-    const s = EduUser.sess(); pre = { ten: s?.ten || '', lop: s?.lop || '', vai: s?.vai || 'hs', ...pre };
+    const s = EduUser.sess(), last = (() => { try { return JSON.parse(localStorage.getItem('eduhub_yk_me') || '{}'); } catch (e) { return {}; } })();
+    pre = { ten: s?.ten || '', lop: s?.lop || '', vai: s?.vai && s.vai !== 'an' ? s.vai : (last.vai || ''), ...pre };
+    const A = { vai: pre.vai || '', khoi: last.khoi || ((pre.lop || '').match(/[6-9]/) || [''])[0], mon_day: last.mon_day || '', so_lan: '', noi: [], tb: [], mon_dung: [], thich: '' };
     let m = $('yk-modal'); if (m) m.remove();
-    m = document.createElement('div'); m.id = 'yk-modal'; m.className = 'fixed inset-0 z-[65] bg-slate-900/70 flex items-center justify-center p-4';
-    const Q = [['de_dung', 'Trang web dễ sử dụng'], ['hung_thu', 'Em/thầy cô thấy hứng thú khi học bằng EduHub'], ['hieu_bai', 'Giúp hiểu bài hơn so với chỉ đọc SGK']];
-    m.innerHTML = `<div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-3 max-h-[92vh] overflow-auto">
-      <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold text-slate-900"><i class="fa-solid fa-comment-dots text-indigo-600 mr-1"></i>Góp ý sau khi sử dụng</h3><button id="yk-x" class="text-slate-400 text-xl"><i class="fa-solid fa-xmark"></i></button></div>
-      <div class="grid grid-cols-3 gap-2 text-xs">
-        <select id="yk-vai" class="p-2 rounded-lg border border-slate-300"><option value="hs">Học sinh</option><option value="gv">Giáo viên</option></select>
-        <input id="yk-ten" value="${esc(pre.ten)}" placeholder="Họ tên" class="col-span-1 p-2 rounded-lg border border-slate-300">
-        <input id="yk-lop" value="${esc(pre.lop)}" placeholder="Lớp / môn dạy" class="p-2 rounded-lg border border-slate-300"></div>
-      <label class="flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" id="yk-an"> Không hiện tên khi trích làm ý kiến tiêu biểu (chỉ ghi "HS lớp …")</label>
-      <p class="text-xs text-slate-600">Chấm 1 (hoàn toàn không đồng ý) → 5 (hoàn toàn đồng ý):</p>
-      ${Q.map(([k, t]) => `<div class="flex items-center justify-between gap-2 text-sm"><span>${t}</span><span class="yk-star flex gap-1" data-k="${k}">${[1, 2, 3, 4, 5].map(i => `<button data-v="${i}" class="w-8 h-8 rounded-lg border border-slate-300 text-xs font-bold">${i}</button>`).join('')}</span></div>`).join('')}
-      <textarea id="yk-nd" rows="4" placeholder="Em/thầy cô thích phần nào nhất? Phần nào khó dùng, cần sửa? Học bằng EduHub khác gì so với trước?" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm"></textarea>
+    m = document.createElement('div'); m.id = 'yk-modal'; m.className = 'fixed inset-0 z-[65] bg-slate-900/70 flex items-center justify-center p-3';
+    const chips = (k, obj, multi) => `<div class="yk-g flex flex-wrap gap-1.5" data-k="${k}" data-m="${multi ? 1 : ''}">${Object.entries(obj).map(([v, t]) => `<button type="button" data-v="${v}" class="yk-c px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold">${t}</button>`).join('')}</div>`;
+    const row = (lb, body, cls = '') => `<div class="space-y-1 ${cls}"><div class="text-[11px] font-bold text-slate-600 uppercase">${lb}</div>${body}</div>`;
+    m.innerHTML = `<div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[94vh] overflow-auto">
+      <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold text-slate-900"><i class="fa-solid fa-comment-dots text-indigo-600 mr-1"></i>Khảo sát 1 phút</h3><button id="yk-x" class="text-slate-400 text-xl"><i class="fa-solid fa-xmark"></i></button></div>
+      <p class="text-xs text-slate-500 -mt-2">Chỉ cần bấm chọn. Không bắt buộc ghi tên.</p>
+      ${row('Bạn là *', chips('vai', YK_VAI))}
+      ${row('Khối lớp *', chips('khoi', { 6: 'Lớp 6', 7: 'Lớp 7', 8: 'Lớp 8', 9: 'Lớp 9' }), 'yk-hs')}
+      ${row('Môn dạy', `<select id="yk-monday" class="w-full p-2 rounded-lg border border-slate-300 text-xs"><option value="">— chọn môn —</option>${Object.entries(MON).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select>`, 'yk-gv hidden')}
+      ${row('Trường', `<input id="yk-truong" value="${esc(last.truong || 'Trường TH&THCS Cái Dầu')}" class="w-full p-2 rounded-lg border border-slate-300 text-xs">`)}
+      ${row('Đã dùng EduHub', chips('so_lan', YK_SOLAN))}
+      <div class="grid grid-cols-2 gap-3">${row('Dùng ở đâu', chips('noi', YK_NOI, 1))}${row('Thiết bị', chips('tb', YK_TB, 1))}</div>
+      ${row('Môn đã dùng', chips('mon_dung', MON, 1))}
+      <div class="space-y-1.5"><div class="text-[11px] font-bold text-slate-600 uppercase">Mức đồng ý * <span class="normal-case font-normal">(1 = hoàn toàn không đồng ý → 5 = hoàn toàn đồng ý)</span></div>
+      ${YK_Q.map(([k, t]) => `<div class="flex items-center justify-between gap-2 text-sm"><span class="text-xs sm:text-sm">${t}</span><span class="yk-star flex gap-1 shrink-0" data-k="${k}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-v="${i}" class="w-8 h-8 rounded-lg border border-slate-300 text-xs font-bold">${i}</button>`).join('')}</span></div>`).join('')}</div>
+      ${row('Thích nhất', chips('thich', YK_THICH))}
+      <textarea id="yk-nd" rows="3" placeholder="Nhận xét thêm (không bắt buộc): thích phần nào, phần nào khó dùng, học bằng EduHub khác gì trước đây?" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm"></textarea>
+      <div class="grid grid-cols-2 gap-2 text-xs"><input id="yk-ten" value="${esc(pre.ten)}" placeholder="Họ tên (không bắt buộc)" class="p-2 rounded-lg border border-slate-300"><input id="yk-lop" value="${esc(pre.lop)}" placeholder="Lớp (VD 9A1) — không bắt buộc" class="p-2 rounded-lg border border-slate-300"></div>
+      <label class="flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" id="yk-an" checked> Không hiện tên khi trích làm ý kiến tiêu biểu</label>
       <p id="yk-err" class="text-xs text-rose-600 hidden"></p>
-      <div class="flex gap-2"><button id="yk-ok" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">Gửi góp ý</button><button id="yk-skip" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Bỏ qua</button></div>
-      <p class="text-[11px] text-slate-500">Góp ý được lưu trên máy này để nhóm nghiên cứu tổng hợp; không gửi đi đâu.</p></div>`;
-    document.body.appendChild(m); $('yk-vai').value = pre.vai === 'gv' ? 'gv' : 'hs';
+      <div class="flex gap-2"><button id="yk-ok" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">Gửi khảo sát</button><button id="yk-skip" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Để sau</button></div>
+      <p class="text-[11px] text-slate-500">Phiếu lưu trên máy này để nhóm nghiên cứu tổng hợp; không gửi đi đâu, không thu thập email hay số điện thoại.</p></div>`;
+    document.body.appendChild(m);
+    const paint = g => g.querySelectorAll('.yk-c').forEach(b => { const v = A[g.dataset.k], on = Array.isArray(v) ? v.includes(b.dataset.v) : v === b.dataset.v; b.className = `yk-c px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${on ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-300 text-slate-700'}`; });
+    const showVai = () => { m.querySelector('.yk-hs').classList.toggle('hidden', A.vai !== 'hs'); m.querySelector('.yk-gv').classList.toggle('hidden', A.vai !== 'gv'); };
+    m.querySelectorAll('.yk-g').forEach(g => { g.querySelectorAll('.yk-c').forEach(b => b.onclick = () => { const k = g.dataset.k, v = b.dataset.v; if (g.dataset.m) { A[k] = A[k].includes(v) ? A[k].filter(x => x !== v) : A[k].concat(v); } else A[k] = A[k] === v ? '' : v; paint(g); if (k === 'vai') showVai(); }); paint(g); });
+    $('yk-monday').value = A.mon_day; showVai();
     const sc = {};
     m.querySelectorAll('.yk-star').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => { sc[g.dataset.k] = +b.dataset.v; g.querySelectorAll('button').forEach(x => { const on = +x.dataset.v <= sc[g.dataset.k]; x.className = `w-8 h-8 rounded-lg border text-xs font-bold ${on ? 'bg-amber-400 border-amber-500 text-slate-900' : 'border-slate-300'}`; }); }));
     const close = () => { m.remove(); pre.after?.(); };
     $('yk-x').onclick = close; $('yk-skip').onclick = close;
     $('yk-ok').onclick = () => {
-        const nd = $('yk-nd').value.trim(), er = $('yk-err');
-        if (nd.length < 10) { er.textContent = 'Viết ít nhất một câu nhận xét (từ 10 kí tự).'; er.classList.remove('hidden'); return; }
-        if (Q.some(([k]) => !sc[k])) { er.textContent = 'Chấm đủ 3 câu (bấm số 1–5).'; er.classList.remove('hidden'); return; }
-        const a = load(K_YK); a.push({ id: Date.now().toString(36), t: nowStr(), vai: $('yk-vai').value, ten: normName($('yk-ten').value), lop: normName($('yk-lop').value), an_ten: $('yk-an').checked, ...sc, noi_dung: nd, tieu_bieu: false, sid: EduUser.tag().sid });
-        save2(K_YK, a); toastMsg('Cảm ơn góp ý! Nhóm nghiên cứu sẽ đọc và cải tiến.'); close(); renderHomeYK();
+        const er = $('yk-err'), bad = t => { er.textContent = t; er.classList.remove('hidden'); };
+        if (!A.vai) return bad('Chọn "Bạn là" (Học sinh / Giáo viên / Phụ huynh).');
+        if (A.vai === 'hs' && !A.khoi) return bad('Chọn khối lớp của em.');
+        if (YK_Q.some(([k]) => !sc[k])) return bad(`Chấm đủ ${YK_Q.length} câu mức đồng ý (bấm số 1–5).`);
+        const truong = normName($('yk-truong').value), mon_day = $('yk-monday').value;
+        const lop = normName($('yk-lop').value) || (A.vai === 'hs' ? 'Khối ' + A.khoi : A.vai === 'gv' ? (MON[mon_day] || '') : '');
+        const a = load(K_YK); a.push({ id: Date.now().toString(36), t: nowStr(), vai: A.vai, ten: normName($('yk-ten').value), lop, khoi: A.vai === 'hs' ? A.khoi : '', mon_day: A.vai === 'gv' ? mon_day : '', truong, so_lan: A.so_lan, noi: A.noi, tb: A.tb, mon_dung: A.mon_dung, thich: A.thich, an_ten: $('yk-an').checked, ...sc, noi_dung: $('yk-nd').value.trim(), tieu_bieu: false, sid: EduUser.tag().sid, dev: EduUser.dev() });
+        save2(K_YK, a);
+        try { localStorage.setItem('eduhub_yk_me', JSON.stringify({ vai: A.vai, khoi: A.khoi, mon_day, truong })); localStorage.setItem('eduhub_yk_done', Date.now()); } catch (e) { }
+        toastMsg('Cảm ơn! Ý kiến giúp nhóm nghiên cứu cải tiến EduHub.'); close(); renderHomeYK();
         if (window.__eduhubTab === 'research') renderResearch();
     };
 }
-window.openYKien = openYKien;
-const ykName = y => y.an_ten || !y.ten ? (y.vai === 'gv' ? 'Giáo viên' + (y.lop ? ' ' + y.lop : '') : 'HS lớp ' + (y.lop || '…')) : (y.vai === 'gv' ? 'GV ' : 'HS ') + y.ten + (y.lop ? ' — ' + y.lop : '');
+// mời khảo sát nhẹ nhàng sau khi đã dùng thật (không chặn màn hình): tối đa 1 lần / 3 ngày, đã làm thì 14 ngày sau mới mời lại
+const YKAsk = (() => {
+    let shown = false;
+    const ok = () => { if (shown || PHONE_CODE || $('yk-modal') || $('yk-ask')) return false; const n = Date.now(), d = +localStorage.getItem('eduhub_yk_done') || 0, a = +localStorage.getItem('eduhub_yk_ask') || 0; return n - d > 14 * 864e5 && n - a > 3 * 864e5; };
+    function show() {
+        if (!ok()) return; shown = true; try { localStorage.setItem('eduhub_yk_ask', Date.now()); } catch (e) { }
+        const c = document.createElement('div'); c.id = 'yk-ask'; c.className = 'fixed bottom-4 right-4 z-[55] max-w-xs bg-white rounded-2xl shadow-2xl border border-indigo-200 p-4 space-y-2';
+        c.innerHTML = '<div class="text-sm font-bold text-slate-900"><i class="fa-solid fa-comment-dots text-indigo-600 mr-1"></i>Dành 1 phút khảo sát?</div><p class="text-xs text-slate-600">Chỉ bấm chọn, không cần ghi tên. Giúp nhóm nghiên cứu cải tiến EduHub.</p><div class="flex gap-2"><button class="ya-ok flex-1 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Làm khảo sát</button><button class="ya-no px-3 py-2 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">Để sau</button></div>';
+        document.body.appendChild(c);
+        c.querySelector('.ya-ok').onclick = () => { c.remove(); openYKien(); }; c.querySelector('.ya-no').onclick = () => c.remove();
+    }
+    const check = () => { const s = EduUser.sess(); if (s && ((+s.soi || 0) + (+s.dung_lai || 0) >= 2 || +s.cau >= 3)) setTimeout(show, 4000); };
+    setTimeout(() => { if (document.visibilityState === 'visible') show(); }, 10 * 60e3);   // dùng được 10 phút
+    return { check, show };
+})();
+window.openYKien = openYKien; window.YKAsk = YKAsk;
+const ykName = y => y.vai === 'ph' ? 'Phụ huynh' + (y.ten && !y.an_ten ? ' ' + y.ten : '') : y.an_ten || !y.ten ? (y.vai === 'gv' ? 'Giáo viên' + (y.lop ? ' ' + y.lop : '') : 'HS ' + (/^Khối/.test(y.lop || '') ? (y.lop || '').replace('Khối', 'khối') : 'lớp ' + (y.lop || '…'))) : (y.vai === 'gv' ? 'GV ' : 'HS ') + y.ten + (y.lop ? ' — ' + y.lop : '');
 window.ykStar = id => { const a = load(K_YK), y = a.find(x => x.id === id); if (y) { y.tieu_bieu = !y.tieu_bieu; save2(K_YK, a); renderResearch(); renderHomeYK(); } };
 window.ykDel = id => { if (!confirm('Xóa góp ý này?')) return; save2(K_YK, load(K_YK).filter(x => x.id !== id)); renderResearch(); renderHomeYK(); };
 function renderHomeYK() {
@@ -4168,7 +4227,7 @@ function renderHomeYK() {
 window.saveKT = (uid, f, v) => { const a = load(K_USERS), u = a.find(x => x.id === uid); if (!u) return; v = String(v).replace(',', '.').trim(); u[f] = v === '' ? '' : Math.max(0, Math.min(10, +v)); save2(K_USERS, a); renderResearch(); };
 function renderExtra(root) {
     const S = load(K_SESS), U = load(K_USERS), H = load(K_HITS), KHO = load(K_KHO), YK = load(K_YK), LOGS = load(LOG);
-    const hsS = S.filter(x => x.vai === 'hs'), gvS = S.filter(x => x.vai === 'gv');
+    const hsS = S.filter(x => x.vai === 'hs'), gvS = S.filter(x => x.vai === 'gv'), anS = S.filter(x => x.vai === 'an');
     const mins = S.map(x => (x.ket_thuc_ms - x.bat_dau_ms) / 60000).filter(x => x > 0 && x < 240);
     const tile = (lb, v, sub = '', c = 'text-slate-900') => `<div class="p-4 rounded-xl bg-white border border-slate-200"><div class="text-[11px] font-bold text-slate-500 uppercase">${lb}</div><div class="text-2xl font-extrabold ${c}">${v}</div><div class="text-[11px] text-slate-500">${sub}</div></div>`;
     const sec = (ic, t, body, sub = '') => `<div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-3"><h3 class="font-extrabold text-slate-900"><i class="fa-solid ${ic} text-indigo-600 mr-1"></i>${t}</h3>${sub ? `<p class="text-xs text-slate-500 -mt-2">${sub}</p>` : ''}${body}</div>`;
@@ -4199,15 +4258,18 @@ function renderExtra(root) {
     const kAi = LOGS.length, kReuse = H.length;
     // ý kiến
     const avY = (arr, k) => { const v = arr.map(x => +x[k]).filter(Boolean); return v.length ? (Math.round(v.reduce((s, x) => s + x, 0) / v.length * 10) / 10).toString().replace('.', ',') : '—'; };
-    const ykRow = (lb, arr) => `<tr class="border-t border-slate-100"><td class="p-2 font-bold">${lb}</td><td class="p-2 text-center">${arr.length}</td><td class="p-2 text-center">${avY(arr, 'de_dung')}</td><td class="p-2 text-center">${avY(arr, 'hung_thu')}</td><td class="p-2 text-center">${avY(arr, 'hieu_bai')}</td></tr>`;
+    const agr = (arr, k) => { const v = arr.map(x => +x[k]).filter(Boolean); return v.length ? Math.round(v.filter(x => x >= 4).length * 100 / v.length) + '%' : ''; };
+    const ykRow = (lb, arr) => arr.length ? `<tr class="border-t border-slate-100"><td class="p-2 font-bold">${lb}</td><td class="p-2 text-center">${arr.length}</td>${YK_Q.map(([k]) => `<td class="p-2 text-center">${avY(arr, k)}<div class="text-[10px] text-emerald-700">${agr(arr, k) && agr(arr, k) + ' đồng ý'}</div></td>`).join('')}</tr>` : '';
+    const cnt = (f, dict) => { const c = {}; YK.forEach(y => [].concat(y[f] || []).forEach(v => { if (v !== '') c[v] = (c[v] || 0) + 1; })); const e = Object.entries(c).sort((a, b) => b[1] - a[1]); return e.length ? e.map(([v, n]) => `<span class="inline-block px-2 py-0.5 m-0.5 rounded bg-slate-100">${esc((dict && dict[v]) || v)}: <b>${n}</b></span>`).join('') : '<span class="text-slate-400">—</span>'; };
     const box = document.createElement('div'); box.className = 'space-y-4'; box.id = 'research-extra';
     box.innerHTML =
-        sec('fa-users', 'Lượt tham gia (mỗi lần đăng nhập = 1 lượt)', `<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-            ${tile('Lượt tham gia của HS', hsS.length, `${new Set(hsS.map(x => x.uid)).size} học sinh khác nhau`)}
+        sec('fa-users', 'Lượt tham gia (mỗi lần mở web = 1 lượt)', `<div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+            ${tile('Tổng lượt mở web', S.length, `${anS.length} lượt chưa ghi tên • ${new Set(anS.map(x => x.uid)).size} thiết bị`)}
+            ${tile('Lượt tham gia của HS (có tên)', hsS.length, `${new Set(hsS.map(x => x.uid)).size} học sinh khác nhau`)}
             ${tile('Lượt tham gia của GV', gvS.length, `${new Set(gvS.map(x => x.uid)).size} giáo viên`)}
-            ${tile('Thời gian TB mỗi lượt', mins.length ? String(Math.round(mins.reduce((s, x) => s + x, 0) / mins.length * 10) / 10).replace('.', ',') + ' phút' : '—', 'từ đăng nhập đến thao tác cuối')}
+            ${tile('Thời gian TB mỗi lượt', mins.length ? String(Math.round(mins.reduce((s, x) => s + x, 0) / mins.length * 10) / 10).replace('.', ',') + ' phút' : '—', 'từ lúc mở web đến thao tác cuối')}
             ${tile('Lượt soi / hỏi trong các lượt', S.reduce((s, x) => s + (+x.soi || 0) + (+x.dung_lai || 0), 0), `${S.reduce((s, x) => s + (+x.cau || 0), 0)} câu hỏi đã trả lời`)}</div>`,
-            'Đăng nhập bằng họ tên + lớp ở góc trên. Bấm "Kết thúc" khi xong để nhường máy cho bạn khác.')
+            'Mở web là tự tính 1 lượt, không bắt buộc ghi tên. HS bấm "Ghi tên" (góc trên) để theo dõi tiến bộ; máy nhớ tên cho lần sau. Máy dùng chung: bấm "Kết thúc" khi xong.')
         + sec('fa-chart-line', 'Tiến bộ của từng học sinh qua các lượt học', `<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             ${tile('HS có ≥ 2 lượt làm câu hỏi', two.length, `trên ${users.length} HS đã đăng nhập`)}
             ${tile('Tỉ lệ đúng TB: lượt đầu → lượt gần nhất', two.length ? `${av(two.map(r => r.first))}% → ${av(two.map(r => r.last))}%` : '—', 'chỉ tính HS có ≥ 2 lượt')}
@@ -4225,12 +4287,16 @@ function renderExtra(root) {
             <div class="flex flex-wrap gap-2 text-xs"><button onclick="exportKho()" class="px-3 py-2 rounded-lg bg-slate-800 text-white font-bold"><i class="fa-solid fa-download mr-1"></i>Xuất kho (JSON)</button>
               <label class="px-3 py-2 rounded-lg bg-slate-200 font-bold cursor-pointer"><i class="fa-solid fa-upload mr-1"></i>Nhập kho từ máy khác<input type="file" accept=".json" class="hidden" onchange="importKho(event)"></label></div>`,
             'Mỗi lần AI phân tích ảnh/câu hỏi, kết quả tự vào kho. Ảnh giống hệt (VD: cùng ảnh SGK điện tử GV gửi cả lớp) hoặc câu hỏi gần trùng chữ → trả ngay. Ảnh tự chụp → máy đề nghị tối đa 3 bài cùng khối lớp, HS nhìn ảnh nhỏ xác nhận đúng trang mới dùng. Không tốn lượt AI, vẫn được đếm. Bài GV chấm Sai không bao giờ được dùng lại.')
-        + sec('fa-comments', 'Ý kiến của giáo viên và học sinh', `<div class="bg-white rounded-xl border border-slate-200 overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-2 text-left">Nhóm</th><th class="p-2">Số phiếu</th><th class="p-2">Dễ sử dụng (TB/5)</th><th class="p-2">Hứng thú (TB/5)</th><th class="p-2">Hiểu bài hơn (TB/5)</th></tr></thead>
-            <tbody>${ykRow('Học sinh', YK.filter(y => y.vai === 'hs'))}${ykRow('Giáo viên', YK.filter(y => y.vai === 'gv'))}</tbody></table></div>
+        + sec('fa-comments', 'Ý kiến của giáo viên và học sinh', `<div class="bg-white rounded-xl border border-slate-200 overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-2 text-left">Nhóm</th><th class="p-2">Số phiếu</th>${['Dễ sử dụng', 'Hứng thú', 'Hiểu bài hơn', 'AI đúng, đáng tin', 'Sẽ dùng tiếp'].map(t => `<th class="p-2 font-semibold">${t} (TB/5)</th>`).join('')}</tr></thead>
+            <tbody>${['6', '7', '8', '9'].map(k => ykRow('HS lớp ' + k, YK.filter(y => y.vai === 'hs' && (y.khoi || ((y.lop || '').match(/[6-9]/) || [])[0]) === k))).join('')}${ykRow('HS (chưa rõ khối)', YK.filter(y => y.vai === 'hs' && !(y.khoi || ((y.lop || '').match(/[6-9]/) || [])[0])))}${ykRow('<span class="text-indigo-700">Tất cả học sinh</span>', YK.filter(y => y.vai === 'hs'))}${ykRow('Giáo viên', YK.filter(y => y.vai === 'gv'))}${ykRow('Phụ huynh', YK.filter(y => y.vai === 'ph'))}${ykRow('<span class="text-indigo-700">Tổng</span>', YK)}</tbody></table></div>
+            ${YK.length ? `<div class="bg-white rounded-xl border border-slate-200 p-3 text-xs space-y-1.5"><p class="font-bold text-slate-600">Thông tin người trả lời (${YK.length} phiếu từ ${new Set(YK.map(y => y.dev || y.sid || y.id)).size} thiết bị)</p>
+              <div><b>Trường:</b> ${cnt('truong')}</div><div><b>Số lần đã dùng:</b> ${cnt('so_lan', YK_SOLAN)}</div><div><b>Dùng ở đâu:</b> ${cnt('noi', YK_NOI)}</div><div><b>Thiết bị:</b> ${cnt('tb', YK_TB)}</div>
+              <div><b>Môn đã dùng:</b> ${cnt('mon_dung', MON)}</div><div><b>GV dạy môn:</b> ${cnt('mon_day', MON)}</div><div><b>Thích nhất:</b> ${cnt('thich', YK_THICH)}</div>
+              <p class="text-slate-500">"% đồng ý" = tỉ lệ phiếu chấm 4 hoặc 5.</p></div>` : ''}
             <div class="space-y-2 max-h-96 overflow-auto">${YK.length ? YK.slice().reverse().map(y => `<div class="p-3 rounded-xl bg-white border ${y.tieu_bieu ? 'border-amber-400' : 'border-slate-200'} text-xs flex gap-2">
-              <div class="flex-1"><b>${esc(ykName(y))}</b> <span class="text-slate-400">• ${esc(y.t)} • ${y.de_dung}/${y.hung_thu}/${y.hieu_bai}</span><p class="text-slate-700 mt-1">${esc(y.noi_dung)}</p></div>
-              <button onclick="ykStar('${y.id}')" class="px-2 rounded-lg ${y.tieu_bieu ? 'bg-amber-400 text-slate-900' : 'bg-slate-100 text-slate-500'} font-bold whitespace-nowrap" title="Chọn làm ý kiến tiêu biểu (hiện ở trang chủ)"><i class="fa-solid fa-star"></i> ${y.tieu_bieu ? 'Tiêu biểu' : 'Chọn'}</button>
-              <button onclick="ykDel('${y.id}')" class="text-slate-400 hover:text-rose-600 px-1"><i class="fa-solid fa-trash"></i></button></div>`).join('') : '<p class="text-xs text-slate-500">Chưa có góp ý. Bấm <b>Góp ý</b> ở góc trên, hoặc HS góp ý khi bấm <b>Kết thúc</b> lượt học.</p>'}</div>
+              <div class="flex-1"><b>${esc(ykName(y))}</b> <span class="text-slate-400">• ${esc(y.t)} • ${YK_Q.map(([k]) => y[k] || '–').join('/')}${y.truong ? ' • ' + esc(y.truong) : ''}</span><p class="text-slate-700 mt-1">${esc(y.noi_dung) || '<i class="text-slate-400">(chỉ chấm điểm, không nhận xét)</i>'}</p></div>
+              <button onclick="ykStar('${y.id}')" ${y.noi_dung ? '' : 'disabled style="opacity:.4"'} class="px-2 rounded-lg ${y.tieu_bieu ? 'bg-amber-400 text-slate-900' : 'bg-slate-100 text-slate-500'} font-bold whitespace-nowrap" title="Chọn làm ý kiến tiêu biểu (hiện ở trang chủ)"><i class="fa-solid fa-star"></i> ${y.tieu_bieu ? 'Tiêu biểu' : 'Chọn'}</button>
+              <button onclick="ykDel('${y.id}')" class="text-slate-400 hover:text-rose-600 px-1"><i class="fa-solid fa-trash"></i></button></div>`).join('') : '<p class="text-xs text-slate-500">Chưa có góp ý. Bấm <b>Góp ý</b> ở góc trên. Máy cũng tự mời khảo sát (không chặn màn hình) sau khi người dùng đã soi 2 trang hoặc dùng 10 phút.</p>'}</div>
             <button onclick="openYKien()" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i>Thêm góp ý</button>`,
             'GV bấm ⭐ để chọn ý kiến tiêu biểu — ý kiến được chọn hiện ở cuối trang chủ (15 Môn). Ý kiến ghi đúng nguyên văn người viết.')
         + `<div class="flex flex-wrap gap-2"><button onclick="exportExtraCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-file-excel mr-1"></i> Xuất CSV: lượt tham gia, tiến bộ, kho, ý kiến</button>
@@ -4261,10 +4327,11 @@ window.importAllJSON = e => {
 window.exportExtraCSV = () => {
     const day = new Date().toISOString().slice(0, 10), U = load(K_USERS);
     const s = [['Lượt thứ', 'Vai trò', 'Họ tên', 'Lớp', 'Bắt đầu', 'Thao tác cuối', 'Số phút', 'Lượt soi bằng AI', 'Lượt lấy từ kho', 'Câu đã trả lời', 'Câu đúng', 'Tỉ lệ đúng (%)']]
-        .concat(load(K_SESS).map(x => [x.luot, x.vai === 'gv' ? 'GV' : 'HS', x.ten, x.lop, x.bat_dau, x.ket_thuc, Math.round((x.ket_thuc_ms - x.bat_dau_ms) / 6000) / 10, x.soi, x.dung_lai, x.cau, x.dung, x.cau ? Math.round(x.dung * 100 / x.cau) : '']));
+        .concat(load(K_SESS).map(x => [x.luot, x.vai === 'gv' ? 'GV' : x.vai === 'an' ? 'Chưa ghi tên' : 'HS', x.ten, x.lop, x.bat_dau, x.ket_thuc, Math.round((x.ket_thuc_ms - x.bat_dau_ms) / 6000) / 10, x.soi, x.dung_lai, x.cau, x.dung, x.cau ? Math.round(x.dung * 100 / x.cau) : '']));
     const kt = [['Họ tên', 'Lớp', 'Điểm KT trước', 'Điểm KT sau']].concat(U.filter(u => u.vai === 'hs').map(u => [u.ten, u.lop, u.kt_truoc ?? '', u.kt_sau ?? '']));
     const h = [['Thời điểm', 'Nguồn', 'Môn', 'Chủ đề', 'Độ giống (%)', 'Kiểu', 'HS', 'Lớp']].concat(load(K_HITS).map(x => [x.t, x.nguon, MON[x.mon] || x.mon, x.chu_de, x.do_giong, x.kieu === 'anh' ? 'Ảnh' : 'Văn bản', x.hs, x.lop_hs]));
-    const y = [['Thời điểm', 'Vai trò', 'Họ tên', 'Lớp/môn', 'Dễ sử dụng', 'Hứng thú', 'Hiểu bài hơn', 'Nội dung', 'Tiêu biểu']].concat(load(K_YK).map(x => [x.t, x.vai === 'gv' ? 'GV' : 'HS', x.an_ten ? '(ẩn tên)' : x.ten, x.lop, x.de_dung, x.hung_thu, x.hieu_bai, x.noi_dung, x.tieu_bieu ? 'x' : '']));
+    const L = (v, d) => [].concat(v || []).map(x => (d && d[x]) || x).join('; ');
+    const y = [['Thời điểm', 'Vai trò', 'Họ tên', 'Lớp/môn', 'Khối', 'Môn dạy', 'Trường', 'Số lần đã dùng', 'Dùng ở đâu', 'Thiết bị', 'Môn đã dùng', 'Thích nhất'].concat(YK_Q.map(q => q[1])).concat(['Nhận xét', 'Tiêu biểu', 'Mã thiết bị'])].concat(load(K_YK).map(x => [x.t, YK_VAI[x.vai] || x.vai, x.an_ten ? '(ẩn tên)' : x.ten, x.lop, x.khoi || '', MON[x.mon_day] || '', x.truong || '', YK_SOLAN[x.so_lan] || '', L(x.noi, YK_NOI), L(x.tb, YK_TB), L(x.mon_dung, MON), YK_THICH[x.thich] || ''].concat(YK_Q.map(q => x[q[0]] ?? '')).concat([x.noi_dung, x.tieu_bieu ? 'x' : '', x.dev || ''])));
     [[`EduHub_LuotThamGia_${day}.csv`, s], [`EduHub_DiemKiemTra_${day}.csv`, kt], [`EduHub_DungLaiKho_${day}.csv`, h], [`EduHub_YKien_${day}.csv`, y]]
         .forEach(([n, r], i) => setTimeout(() => download(n, csv(r), 'text/csv;charset=utf-16le'), i * 400));
 };
@@ -4272,7 +4339,7 @@ window.exportExtraCSV = () => {
 // ---------------- khởi động ----------------
 if (!PHONE_CODE) {
     EduUser.chip(); renderHomeYK();
-    if (!sessionStorage.getItem('eduhub_sid')) setTimeout(() => { if (!sessionStorage.getItem('eduhub_sid') && !$('api-modal')?.offsetParent) EduUser.showLogin(); }, 900);
+    EduUser.auto();
     if (window.__eduhubTab === 'research') renderResearch();
 }
 // Tự nạp kho của GV: tệp kho_du_lieu.json đặt cạnh index.html (laptop HS chạy MO_EDUHUB.bat hoặc trên GitHub)
@@ -10202,8 +10269,8 @@ const LABREC = (() => {
     function kl(r, s) { r.kl = cut(String(s || ''), 800); touch(r); }
     async function send(api, r) {
         const box = api.q('.lb-kq');
-        if (!r.hs) { box.innerHTML = `<div class="mt-2 p-3 rounded-xl bg-emerald-50 border border-emerald-300 space-y-2"><div class="text-sm font-bold">Ghi họ tên và lớp để cô biết bài của em:</div><input class="lb-nm w-full p-2 rounded-lg border text-sm" placeholder="Họ tên, ví dụ: Nguyễn Văn A"><input class="lb-lp w-full p-2 rounded-lg border text-sm" placeholder="Lớp, ví dụ: 8A1"><button class="lb-go px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Tiếp tục gửi</button></div>`;
-            box.querySelector('.lb-go').onclick = () => { const n = box.querySelector('.lb-nm').value.trim(), l = box.querySelector('.lb-lp').value.trim().toUpperCase(); if (n.length < 3 || !l) { box.querySelector(n.length < 3 ? '.lb-nm' : '.lb-lp').focus(); return; } r.hs = n; r.lop_hs = l; send(api, r); }; return; }
+        if (!r.hs) { box.innerHTML = `<div class="mt-2 p-3 rounded-xl bg-emerald-50 border border-emerald-300 space-y-2"><div class="text-sm font-bold">Ghi họ tên và lớp để cô biết bài của em (chỉ hỏi 1 lần, máy nhớ cho lần sau):</div><input class="lb-nm w-full p-2 rounded-lg border text-sm" placeholder="Họ tên, ví dụ: Nguyễn Văn A"><input class="lb-lp w-full p-2 rounded-lg border text-sm" placeholder="Lớp, ví dụ: 8A1"><button class="lb-go px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Tiếp tục gửi</button></div>`;
+            box.querySelector('.lb-go').onclick = () => { const n = box.querySelector('.lb-nm').value.trim(), l = box.querySelector('.lb-lp').value.trim().toUpperCase(); if (n.length < 3 || !l) { box.querySelector(n.length < 3 ? '.lb-nm' : '.lb-lp').focus(); return; } r.hs = n; r.lop_hs = l; if (window.EduUser) EduUser.login(n, l, 'hs', true); send(api, r); }; return; }
         if (!r.st.length && !r.errs.length && !r.rows.length) { box.innerHTML = '<div class="mt-1 text-amber-700">Em làm thí nghiệm trước rồi mới gửi kết quả nhé.</div>'; return; }
         r.kt_ms = Date.now(); r.kt = nowStr(); persist(r);
         const o = pub(r); o.rows = o.rows.slice(-20); const code = await packLesson({ kq: 1, r: o });
@@ -10216,7 +10283,7 @@ const LABREC = (() => {
     }
     function ui(api, r) {
         api.q('.lb-send').onclick = () => send(api, r);
-        if (!r.hs && window.EduUser) { const d = document.createElement('div'); d.className = 'lb-who text-xs p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900'; d.innerHTML = 'Em chưa đăng nhập — kết quả thí nghiệm sẽ không ghi tên em. <button class="underline font-bold">Đăng nhập</button> (hoặc bấm "Gửi kết quả cho cô" khi làm xong).'; d.querySelector('button').onclick = () => { EduUser.showLogin(); const h = setInterval(() => { if (!api.M.isConnected) return clearInterval(h); if (tagOf().hs) { clearInterval(h); d.remove(); touch(r); } }, 700); }; api.q('main').prepend(d); }
+        if (!r.hs && window.EduUser?.me()?.ten) { const mm = EduUser.me(); r.hs = mm.ten; r.lop_hs = mm.lop || ''; }
     }
     return { start, msg, log, step, rows, kl, ui, persist, pub };
 })();
