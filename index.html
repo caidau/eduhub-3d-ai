@@ -10971,12 +10971,85 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
     const lop = () => $('scan-grade')?.value || localStorage.getItem('eduhub_grade') || '';
     const monSel = () => $('scan-subject')?.value || '';
     const hop = (lp, mon) => (SACH[lp] || []).filter(([t]) => (MON[mon] || []).some(k => t.startsWith(k)));
-    const moSach = slug => {
-        window.open(HTS + slug, '_blank', 'noopener');
-        try { setStatus(window.matchMedia('(pointer:fine)').matches && navigator.mediaDevices?.getDisplayMedia
-            ? 'Đã mở sách ở thẻ mới. Lật đến trang cần hỏi → quay lại đây bấm <b>Đưa trang SGK vào</b> → chọn thẻ sách → <b>Chia sẻ</b>.'
-            : 'Đã mở sách. Đến trang cần hỏi → chụp màn hình → quay lại EduHub bấm <b>Chụp / chọn ảnh</b> và chọn ảnh vừa chụp.'); } catch (e) { }
-    };
+    const tenSach = slug => { for (const g in SACH) for (const [t, u] of SACH[g]) if (u === slug) return t; return 'SGK'; };
+    const moSach = slug => docSach(slug);
+    const moTrangNXB = slug => window.open(HTS + slug, '_blank', 'noopener');
+
+    // ===== Trình đọc SGK ngay trong EduHub: lật trang → 1 nút Hỏi AI =====
+    // Ảnh trang hiện trực tiếp từ taphuan.nxbgd.vn; khi hỏi AI, máy chủ của trường lấy ảnh trang giúp (trình duyệt bị chặn đọc ảnh trang khác).
+    let RD = null;   // { slug, pages, i }
+    const goiSV = async (o) => { const x = await callProxy({ action: 'sgk', ...o }, { url: `https://script.google.com/macros/s/${DEF_SRV.id}/exec`, lop: DEF_SRV.lop }); if (!x.ok) throw new Error((x.j?.error?.message || 'Máy chủ lỗi').replace('[EduHub] ', '')); return x.j; };
+
+    async function docSach(slug) {
+        if (!DEF_SRV?.id) return moTrangNXB(slug);
+        let md = $('sgk-reader'); md?.remove();
+        md = document.createElement('div'); md.id = 'sgk-reader';
+        md.className = 'fixed inset-0 z-[100] bg-slate-900 flex flex-col text-white';
+        md.innerHTML = `
+          <div class="flex items-center gap-2 px-3 py-2 bg-slate-950/80">
+            <button data-r="x" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-sm"><i class="fa-solid fa-arrow-left mr-1"></i>Đóng</button>
+            <div class="flex-1 min-w-0 font-extrabold text-sm sm:text-base truncate"><i class="fa-solid fa-book-open-reader text-emerald-400 mr-1"></i>${esc(tenSach(slug))}</div>
+            <button data-r="nxb" class="hidden sm:inline px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs" title="Mở trên trang của NXB Giáo dục Việt Nam">Trang NXB <i class="fa-solid fa-up-right-from-square ml-1"></i></button>
+          </div>
+          <div class="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden select-none" data-r="khung">
+            <img data-r="img" class="max-h-full max-w-full object-contain bg-white shadow-2xl" alt="Trang SGK" draggable="false">
+            <div data-r="tai" class="absolute inset-0 flex items-center justify-center text-sm text-slate-300"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang mở sách…</div>
+            <button data-r="lui" class="absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 w-12 h-16 rounded-2xl bg-black/40 hover:bg-black/60 text-2xl"><i class="fa-solid fa-chevron-left"></i></button>
+            <button data-r="toi" class="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 w-12 h-16 rounded-2xl bg-black/40 hover:bg-black/60 text-2xl"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+          <div class="px-3 py-2 bg-slate-950/80 flex flex-wrap items-center justify-center gap-2">
+            <div class="flex items-center gap-1 text-sm">Trang <input data-r="so" type="number" min="1" class="w-16 px-2 py-1.5 rounded-lg text-slate-900 font-bold text-center"> / <span data-r="tong">…</span></div>
+            <button data-r="hoi" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-base shadow-lg"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Hỏi AI trang này</button>
+            <button data-r="cat" class="px-4 py-3 rounded-2xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-sm"><i class="fa-solid fa-crop-simple mr-1"></i>Khoanh hình cần hỏi</button>
+          </div>`;
+        document.body.appendChild(md);
+        const q = k => md.querySelector(`[data-r="${k}"]`);
+        const img = q('img'), tai = q('tai');
+        const dong = () => { md.remove(); document.removeEventListener('keydown', phim); RD = null; };
+        const phim = e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') lat(1); else if (e.key === 'ArrowLeft') lat(-1); else if (e.key === 'Escape') dong(); };
+        document.addEventListener('keydown', phim);
+        q('x').onclick = dong; q('nxb').onclick = () => moTrangNXB(slug);
+        q('lui').onclick = () => lat(-1); q('toi').onclick = () => lat(1);
+        q('so').onchange = () => den(parseInt(q('so').value, 10) - 1);
+        // vuốt trên điện thoại
+        let x0 = null; const k = q('khung');
+        k.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+        k.addEventListener('touchend', e => { if (x0 == null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) lat(d < 0 ? 1 : -1); x0 = null; });
+
+        function den(i) {
+            if (!RD) return; i = Math.max(0, Math.min(RD.pages.length - 1, i || 0)); RD.i = i;
+            tai.classList.remove('hidden'); tai.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải trang…';
+            img.onload = () => tai.classList.add('hidden');
+            img.onerror = () => { tai.classList.remove('hidden'); tai.textContent = 'Không tải được trang này — thử lật trang khác.'; };
+            img.src = RD.pages[i]; q('so').value = i + 1;
+            try { localStorage.setItem('sgk_p_' + slug, i); } catch (e) { }
+            [i + 1, i + 2].forEach(n => { if (RD.pages[n]) new Image().src = RD.pages[n]; });   // tải trước trang sau
+        }
+        const lat = d => RD && den(RD.i + d);
+
+        async function anhTrang() {
+            const b = q('hoi'), c = q('cat'); b.disabled = c.disabled = true; const cu = b.innerHTML;
+            b.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Đang lấy trang…';
+            try { return (await goiSV({ op: 'img', url: RD.pages[RD.i] })).data; }
+            catch (e) { tai.classList.remove('hidden'); tai.innerHTML = '<span class="bg-red-600 px-3 py-2 rounded-xl">Không lấy được trang: ' + esc(e.message) + '</span>'; setTimeout(() => tai.classList.add('hidden'), 4000); return null; }
+            finally { b.disabled = c.disabled = false; b.innerHTML = cu; }
+        }
+        function guiAI(u) {
+            dong(); try { stopCamera(); } catch (e) { }
+            submitImage(u); $('scan-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        q('hoi').onclick = async () => { const u = await anhTrang(); if (u) guiAI(u); };
+        q('cat').onclick = async () => { const u = await anhTrang(); if (!u) return; const v = await window.ehCrop(u); if (v) guiAI(v); };
+
+        try {
+            const j = await goiSV({ op: 'pages', slug });
+            RD = { slug, pages: j.pages, i: 0 }; q('tong').textContent = j.pages.length;
+            den(parseInt(localStorage.getItem('sgk_p_' + slug) || '0', 10));
+        } catch (e) {
+            tai.innerHTML = `Không mở được sách (${esc(e.message)}). <button class="underline font-bold ml-1">Mở trên trang NXB</button>`;
+            tai.querySelector('button').onclick = () => moTrangNXB(slug);
+        }
+    }
     const moDanhMuc = lp => window.open('https://taphuan.nxbgd.vn/tap-huan?grade=' + lp, '_blank', 'noopener');
 
     function nhan() {
@@ -11004,7 +11077,7 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
           <div class="flex gap-2 mb-3">${[6, 7, 8, 9].map(g => `<button data-lop="${g}" class="px-3 py-1.5 rounded-full text-sm font-bold border ${String(g) === String(lp) ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">Lớp ${g}</button>`).join('')}</div>
           ${ds.length ? `<div class="grid sm:grid-cols-2 gap-2">${sx.map(([t, s]) => `<button data-slug="${s}" class="text-left px-3 py-2.5 rounded-xl border text-sm font-semibold ${uu.includes(s) ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}"><i class="fa-solid fa-book mr-2 ${uu.includes(s) ? 'text-emerald-600' : 'text-slate-400'}"></i>${t}</button>`).join('')}</div>`
                 : `<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">Chưa có sách lớp ${lp}. <button data-dm="${lp}" class="underline font-bold">Mở danh mục sách lớp ${lp}</button></div>`}
-          <p class="text-[11px] text-slate-500 mt-3">Sách giáo khoa điện tử bộ <b>Kết nối tri thức với cuộc sống</b> trên trang <b>taphuan.nxbgd.vn</b> của NXB Giáo dục Việt Nam — đọc miễn phí, mở ở thẻ mới. Trên laptop: mở sách xong bấm <b>Soi SGK điện tử trên màn hình</b> để AI phân tích trang đang xem.</p></div>`;
+          <p class="text-[11px] text-slate-500 mt-3">Sách giáo khoa điện tử bộ <b>Kết nối tri thức với cuộc sống</b> trên trang <b>taphuan.nxbgd.vn</b> của NXB Giáo dục Việt Nam — đọc miễn phí ngay trong EduHub. Lật đến trang cần học → bấm <b>Hỏi AI trang này</b>.</p></div>`;
         md.querySelector('[data-x]').onclick = () => md.remove();
         md.querySelectorAll('[data-lop]').forEach(x => x.onclick = () => moBang(x.dataset.lop));
         md.querySelectorAll('[data-slug]').forEach(x => x.onclick = () => { moSach(x.dataset.slug); md.remove(); });
@@ -11096,8 +11169,16 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
     function khoanh() {
         const w = vid.videoWidth, h = vid.videoHeight; if (!w) return;
         const anh = document.createElement('canvas'); anh.width = w; anh.height = h; anh.getContext('2d').drawImage(vid, 0, 0);
+        window.ehCrop(anh).then(u => { if (u) gui(u); });
+    }
+    // Khoanh vùng trên một ảnh (canvas hoặc dataURL) → trả về dataURL vùng đã khoanh (null nếu hủy)
+    window.ehCrop = async function (src) {
+        let anh = src;
+        if (typeof src === 'string') { const im = new Image(); im.src = src; await im.decode(); anh = document.createElement('canvas'); anh.width = im.naturalWidth; anh.height = im.naturalHeight; anh.getContext('2d').drawImage(im, 0, 0); }
+        const w = anh.width;
+        return new Promise(xong => {
         const md = document.createElement('div');
-        md.className = 'fixed inset-0 z-[95] bg-slate-900/85 flex flex-col items-center justify-center p-3 gap-2';
+        md.className = 'fixed inset-0 z-[120] bg-slate-900/85 flex flex-col items-center justify-center p-3 gap-2';
         md.innerHTML = `<div class="text-white text-sm font-bold"><i class="fa-solid fa-crop-simple mr-1"></i>Kéo chuột quanh hình / bài cần hỏi</div>
           <div class="relative inline-block leading-none"><img class="block rounded-lg select-none" style="max-width:94vw;max-height:calc(100vh - 120px);touch-action:none" draggable="false">
           <div data-box class="absolute border-4 border-amber-400 bg-amber-300/20 hidden pointer-events-none"></div></div>
@@ -11116,16 +11197,17 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
             ok.disabled = r.w < 20 || r.h < 20;
         });
         img.addEventListener('pointerup', () => { a = null; });
-        md.querySelector('[data-no]').onclick = () => md.remove();
+        md.querySelector('[data-no]').onclick = () => { md.remove(); xong(null); };
         ok.onclick = () => {
             const k = w / img.getBoundingClientRect().width;
             const v = { x: Math.round(r.x * k), y: Math.round(r.y * k), w: Math.round(r.w * k), h: Math.round(r.h * k) };
             const c = document.createElement('canvas'), s = Math.min(2, 1800 / Math.max(v.w, v.h));  // phóng to vùng nhỏ cho AI đọc rõ
             c.width = Math.round(v.w * s); c.height = Math.round(v.h * s);
             c.getContext('2d').drawImage(anh, v.x, v.y, v.w, v.h, 0, 0, c.width, c.height);
-            md.remove(); gui(c.toDataURL('image/jpeg', 0.9));
+            md.remove(); xong(c.toDataURL('image/jpeg', 0.9));
         };
-    }
+        });
+    };
 
     window.scanScreen = async function () {
         if (!SUPPORT) { setStatus('Máy này không nối được thẻ SGK. Hãy chụp màn hình trang sách rồi bấm <b>Chụp / chọn ảnh</b> chọn ảnh đó (máy tính: Win+Shift+S rồi Ctrl+V tại đây).', 'err'); return; }
@@ -11150,7 +11232,7 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
         b.innerHTML = '<i class="fa-solid fa-link mr-1"></i>Đưa trang SGK vào';
         o.insertAdjacentElement('afterend', b);
     }
-    setTimeout(gan, 900); setTimeout(gan, 2500);
+    // nút riêng không cần nữa: Mở SGK đã mở sách ngay trong EduHub
 })();
 
     </script>
