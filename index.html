@@ -3111,7 +3111,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.10-1112c';
+const EDUHUB_BUILD = '7.10-1112d';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -10959,7 +10959,12 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
     const lop = () => $('scan-grade')?.value || localStorage.getItem('eduhub_grade') || '';
     const monSel = () => $('scan-subject')?.value || '';
     const hop = (lp, mon) => (SACH[lp] || []).filter(([t]) => (MON[mon] || []).some(k => t.startsWith(k)));
-    const moSach = slug => window.open(HTS + slug, '_blank', 'noopener');
+    const moSach = slug => {
+        window.open(HTS + slug, '_blank', 'noopener');
+        try { setStatus(window.matchMedia('(pointer:fine)').matches && navigator.mediaDevices?.getDisplayMedia
+            ? 'Đã mở sách ở thẻ mới. Lật đến trang cần hỏi → quay lại đây bấm <b>Đưa trang SGK vào</b> → chọn thẻ sách → <b>Chia sẻ</b>.'
+            : 'Đã mở sách. Đến trang cần hỏi → chụp màn hình → quay lại EduHub bấm <b>Chụp / chọn ảnh</b> và chọn ảnh vừa chụp.'); } catch (e) { }
+    };
     const moDanhMuc = lp => window.open('https://taphuan.nxbgd.vn/tap-huan?grade=' + lp, '_blank', 'noopener');
 
     function nhan() {
@@ -11015,6 +11020,125 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gan); else gan();
     setTimeout(gan, 800);
+})();
+
+// ===== Nối với thẻ SGK điện tử: xem trực tiếp, chụp trang trái / phải / cả màn hình, khoanh vùng → AI phân tích =====
+// Thay cho scanScreen chụp-một-lần: giữ kết nối, HS/GV lật trang bên thẻ sách rồi quay lại bấm chụp bao nhiêu lần cũng được.
+(function () {
+    let st = null, vid = null;
+    const $ = id => document.getElementById(id);
+    const SUPPORT = !!navigator.mediaDevices?.getDisplayMedia && !(typeof IS_PHONE !== 'undefined' && IS_PHONE);
+
+    function khung() {
+        let p = $('sgk-live'); if (p) return p;
+        p = document.createElement('div'); p.id = 'sgk-live';
+        p.className = 'hidden rounded-2xl border-2 border-violet-300 bg-violet-50 p-3 space-y-2';
+        p.innerHTML = `<div class="flex items-center justify-between gap-2">
+            <b class="text-sm text-violet-900"><i class="fa-solid fa-link mr-1"></i>Đang nối với thẻ SGK</b>
+            <button data-a="stop" class="text-xs px-2 py-1 rounded-lg bg-white border border-violet-300 text-violet-700 hover:bg-violet-100">Ngắt</button></div>
+          <video id="sgk-live-v" playsinline muted class="w-full max-h-72 object-contain rounded-xl bg-slate-900"></video>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button data-a="L" class="px-2 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold"><i class="fa-solid fa-book-open mr-1"></i>Trang trái</button>
+            <button data-a="R" class="px-2 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold"><i class="fa-solid fa-book-open mr-1"></i>Trang phải</button>
+            <button data-a="cut" class="px-2 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold"><i class="fa-solid fa-crop-simple mr-1"></i>Khoanh vùng</button>
+            <button data-a="all" class="px-2 py-2 rounded-xl bg-white border border-violet-300 text-violet-800 hover:bg-violet-100 text-xs font-bold"><i class="fa-solid fa-expand mr-1"></i>Cả màn hình</button></div>
+          <p class="text-[11px] text-violet-900/80">Lật đến trang cần hỏi ở thẻ SGK (thanh chia sẻ của Chrome có nút chuyển thẻ) → quay lại đây bấm chụp. <b>Khoanh vùng</b>: kéo chuột quanh hình / bài tập cần hỏi để AI phân tích đúng phần đó.</p>`;
+        p.addEventListener('click', e => {
+            const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+            if (a === 'stop') return ngat();
+            if (a === 'cut') return khoanh();
+            gui(chup(a));
+        });
+        const pv = $('scan-preview'); pv?.parentElement?.insertBefore(p, pv);
+        return p;
+    }
+
+    function ngat() {
+        st?.getTracks().forEach(t => t.stop()); st = null;
+        $('sgk-live')?.classList.add('hidden');
+        if (vid) vid.srcObject = null;
+    }
+
+    // chụp khung hình hiện tại; L/R: nửa trái/phải của vùng nội dung (sách trải 2 trang)
+    function chup(kieu, vung) {
+        const w = vid.videoWidth, h = vid.videoHeight; if (!w) return null;
+        let x = 0, y = 0, cw = w, ch = h;
+        if (vung) ({ x, y, w: cw, h: ch } = vung);
+        else if (kieu === 'L' || kieu === 'R') {
+            const top = Math.round(h * 0.07);                 // bỏ thanh công cụ trình đọc sách
+            y = top; ch = h - top; cw = Math.round(w / 2); x = kieu === 'L' ? 0 : w - cw;
+        }
+        const s = Math.min(1, 1800 / Math.max(cw, ch)), c = document.createElement('canvas');
+        c.width = Math.round(cw * s); c.height = Math.round(ch * s);
+        c.getContext('2d').drawImage(vid, x, y, cw, ch, 0, 0, c.width, c.height);
+        return c.toDataURL('image/jpeg', 0.88);
+    }
+    function gui(url) {
+        if (!url) { setStatus('Chưa nhận được hình từ thẻ SGK — đợi 1 giây rồi bấm lại.', 'err'); return; }
+        try { stopCamera(); } catch (e) { }
+        submitImage(url);
+        $('scan-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // khoanh vùng trên khung hình đứng yên
+    function khoanh() {
+        const w = vid.videoWidth, h = vid.videoHeight; if (!w) return;
+        const anh = document.createElement('canvas'); anh.width = w; anh.height = h; anh.getContext('2d').drawImage(vid, 0, 0);
+        const md = document.createElement('div');
+        md.className = 'fixed inset-0 z-[95] bg-slate-900/85 flex flex-col items-center justify-center p-3 gap-2';
+        md.innerHTML = `<div class="text-white text-sm font-bold"><i class="fa-solid fa-crop-simple mr-1"></i>Kéo chuột quanh hình / bài cần hỏi</div>
+          <div class="relative inline-block leading-none"><img class="block rounded-lg select-none" style="max-width:94vw;max-height:calc(100vh - 120px);touch-action:none" draggable="false">
+          <div data-box class="absolute border-4 border-amber-400 bg-amber-300/20 hidden pointer-events-none"></div></div>
+          <div class="flex gap-2"><button data-ok disabled class="px-4 py-2 rounded-xl bg-amber-400 text-slate-900 font-bold text-sm disabled:opacity-40">Phân tích vùng này</button>
+          <button data-no class="px-4 py-2 rounded-xl bg-white text-slate-800 font-bold text-sm">Hủy</button></div>`;
+        document.body.appendChild(md);
+        const img = md.querySelector('img'), box = md.querySelector('[data-box]'), ok = md.querySelector('[data-ok]');
+        img.src = anh.toDataURL('image/jpeg', 0.9);
+        let a = null, r = null;
+        const pt = e => { const b = img.getBoundingClientRect(); return { x: Math.max(0, Math.min(b.width, e.clientX - b.left)), y: Math.max(0, Math.min(b.height, e.clientY - b.top)) }; };
+        img.addEventListener('pointerdown', e => { a = pt(e); img.setPointerCapture(e.pointerId); box.classList.remove('hidden'); });
+        img.addEventListener('pointermove', e => {
+            if (!a) return; const b = pt(e);
+            r = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
+            Object.assign(box.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+            ok.disabled = r.w < 20 || r.h < 20;
+        });
+        img.addEventListener('pointerup', () => { a = null; });
+        md.querySelector('[data-no]').onclick = () => md.remove();
+        ok.onclick = () => {
+            const k = w / img.getBoundingClientRect().width;
+            const v = { x: Math.round(r.x * k), y: Math.round(r.y * k), w: Math.round(r.w * k), h: Math.round(r.h * k) };
+            const c = document.createElement('canvas'), s = Math.min(2, 1800 / Math.max(v.w, v.h));  // phóng to vùng nhỏ cho AI đọc rõ
+            c.width = Math.round(v.w * s); c.height = Math.round(v.h * s);
+            c.getContext('2d').drawImage(anh, v.x, v.y, v.w, v.h, 0, 0, c.width, c.height);
+            md.remove(); gui(c.toDataURL('image/jpeg', 0.9));
+        };
+    }
+
+    window.scanScreen = async function () {
+        if (!SUPPORT) { setStatus('Máy này không nối được thẻ SGK. Hãy chụp màn hình trang sách rồi bấm <b>Chụp / chọn ảnh</b> chọn ảnh đó (máy tính: Win+Shift+S rồi Ctrl+V tại đây).', 'err'); return; }
+        if (st && st.active) { khung().classList.remove('hidden'); khung().scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+        try {
+            st = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser' }, audio: false, selfBrowserSurface: 'exclude', surfaceSwitching: 'include', preferCurrentTab: false });
+            const p = khung(); vid = $('sgk-live-v'); vid.srcObject = st; await vid.play();
+            p.classList.remove('hidden');
+            st.getVideoTracks()[0].addEventListener('ended', ngat);
+            try { window.focus(); } catch (e) { }
+            setStatus('Đã nối với thẻ SGK. Lật đến trang cần hỏi rồi bấm <b>Trang trái</b>, <b>Trang phải</b> hoặc <b>Khoanh vùng</b>.');
+            p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (e) { st = null; if (e.name !== 'NotAllowedError') setStatus('Không nối được thẻ SGK (' + esc(e.name) + ').', 'err'); }
+    };
+
+    // Nút "Đưa trang SGK vào" ngay cạnh nút Mở SGK (máy tính)
+    function gan() {
+        const o = $('sgk-open'); if (!o || $('sgk-noi') || !SUPPORT) return;
+        const b = document.createElement('button');
+        b.id = 'sgk-noi'; b.type = 'button'; b.onclick = () => window.scanScreen();
+        b.className = 'ml-1 px-3 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold whitespace-nowrap';
+        b.innerHTML = '<i class="fa-solid fa-link mr-1"></i>Đưa trang SGK vào';
+        o.insertAdjacentElement('afterend', b);
+    }
+    setTimeout(gan, 900); setTimeout(gan, 2500);
 })();
 
     </script>
