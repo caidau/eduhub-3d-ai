@@ -1403,8 +1403,9 @@ function friendlyError(status, msg = '') {
 // ---- Máy chủ AI chung của trường (Google Apps Script giữ khóa) — HS/GV không cần nhập khóa ----
 const PROXY_STORE = 'eduhub_proxy';
 const DEF_SRV = { id: 'AKfycbw2fHSxl2I8PgCFStFQftKvAjyOfKzPph4rT_uvIqqQJ01Dg9carcfCe-EjQwqn-wKy', lop: 'CAIDAU' };   // ID Web app Apps Script của trường — điền sẵn thì không ai phải cấu hình
-function proxyCfg() { let c = null; try { c = JSON.parse(localStorage.getItem(PROXY_STORE) || 'null'); } catch (e) { } return c || (DEF_SRV.id ? { url: `https://script.google.com/macros/s/${DEF_SRV.id}/exec`, id: DEF_SRV.id, lop: DEF_SRV.lop, def: 1 } : null); }
-function getAuth() { return localStorage.getItem(KEY_STORE) || (proxyCfg()?.url ? 'PROXY' : ''); }
+const EH_ADMIN = () => sessionStorage.getItem('eduhub_admin') === '1';   // v7.10: chỉ chế độ quản trị mới được dùng cấu hình/khóa riêng
+function proxyCfg() { if (DEF_SRV.id && !EH_ADMIN()) return { url: `https://script.google.com/macros/s/${DEF_SRV.id}/exec`, id: DEF_SRV.id, lop: DEF_SRV.lop, def: 1 }; let c = null; try { c = JSON.parse(localStorage.getItem(PROXY_STORE) || 'null'); } catch (e) { } return c || (DEF_SRV.id ? { url: `https://script.google.com/macros/s/${DEF_SRV.id}/exec`, id: DEF_SRV.id, lop: DEF_SRV.lop, def: 1 } : null); }
+function getAuth() { if (DEF_SRV.id && !(EH_ADMIN() && localStorage.getItem('eduhub_use_local') === '1')) return 'PROXY'; return localStorage.getItem(KEY_STORE) || (proxyCfg()?.url ? 'PROXY' : ''); }
 async function callProxy(payload, cfg = proxyCfg(), signal) {
     let r; try { r = await fetch(cfg.url, { method: 'POST', signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...payload, lop: cfg.lop || '' }) }); }
     catch (e) { if (e.name === 'AbortError') throw e; throw new Error('Không gọi được máy chủ AI của trường (kiểm tra Internet hoặc địa chỉ máy chủ).'); }
@@ -1695,9 +1696,9 @@ async function analyze({ image, text, from, force }) {
     if (window.EduKho && await window.EduKho.intercept({ image, text, from, force })) { pending = null; return; }
     const key = getAuth();
     if (!key) {
-        if (!IS_PHONE) { window.openApiModal?.(); const st = $('api-test-status'); if (st) st.innerHTML = '<span class="text-amber-700">Ảnh trang SGK đang chờ. Dán khóa → <b>Kiểm tra khóa</b> → <b>Lưu cấu hình</b>, hệ thống sẽ tự phân tích ngay.</span>'; }
-        setStatus('Chưa có khóa Gemini API nên AI chưa đọc được ảnh thật. Bấm <b>Cấu hình API Key</b>, hoặc bấm một <b>Ví dụ mẫu</b> bên dưới để xem cách hệ thống hoạt động.', 'err');
-        remoteReply(from, { type: 'status', kind: 'err', msg: 'Màn hình lớp chưa cấu hình khóa API — nhờ giáo viên bấm "API Key" trên máy tính.' });
+        if (!IS_PHONE && EH_ADMIN()) { window.openApiModal?.(); const st = $('api-test-status'); if (st) st.innerHTML = '<span class="text-amber-700">Ảnh trang SGK đang chờ. Dán khóa → <b>Kiểm tra khóa</b> → <b>Lưu cấu hình</b>, hệ thống sẽ tự phân tích ngay.</span>'; }
+        setStatus('AI của trường chưa sẵn sàng (kiểm tra Internet, tải lại trang hoặc báo giáo viên phụ trách). Trong lúc chờ, bấm một <b>Ví dụ mẫu</b> bên dưới để xem cách hệ thống hoạt động.', 'err');
+        remoteReply(from, { type: 'status', kind: 'err', msg: 'Màn hình lớp chưa kết nối được AI — nhờ giáo viên kiểm tra.' });
         return;
     }
     const hint = $('scan-subject').value;
@@ -1746,7 +1747,7 @@ async function analyze({ image, text, from, force }) {
         clearInterval(tick);
         let em = e instanceof SyntaxError ? 'AI trả kết quả sai định dạng, hãy bấm phân tích lại.' : e.message;
         if (GTRACE.length && !em.includes('Chi tiết')) em += ' — Chi tiết: ' + GTRACE.join(' • ');
-        setStatus('✘ ' + esc(em) + ' <br><span class="text-xs">Mẹo: bấm <b>API Key → Đo tốc độ AI</b> để chọn lại model nhanh nhất.</span>', 'err'); remoteReply(from, { type: 'status', kind: 'err', msg: em });
+        setStatus('✘ ' + esc(em) + ' <br><span class="text-xs eh-adm">Mẹo: bấm <b>API Key → Đo tốc độ AI</b> để chọn lại model nhanh nhất.</span>', 'err'); remoteReply(from, { type: 'status', kind: 'err', msg: em });
     }
 }
 
@@ -2720,7 +2721,7 @@ function panelRead(P, d) {
       <div class="space-y-3">
         <button id="rd-play" class="w-full px-4 py-3 rounded-xl bg-rose-600 text-white font-extrabold"><i class="fa-solid fa-play mr-1"></i> ${en ? 'Nghe đọc đoạn văn' : 'Nghe đọc diễn cảm'}</button>
         <div class="flex gap-2"><button id="rd-slow" class="flex-1 px-3 py-2 rounded-lg bg-white border text-xs font-bold">Đọc chậm</button><button id="rd-stop" class="flex-1 px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">■ Dừng</button></div>
-        <div class="text-[11px] text-slate-500">Giọng đọc chọn ở <b>API Key → Giọng đọc</b> (giọng nữ / nam / bé gái miền Nam). Dòng đang đọc được tô sáng để HS đọc theo.</div>
+        <div class="eh-adm text-[11px] text-slate-500">Giọng đọc chọn ở <b>API Key → Giọng đọc</b> (giọng nữ / nam / bé gái miền Nam). Dòng đang đọc được tô sáng để HS đọc theo.</div>
         ${d.van_hoc?.y_chinh?.length ? card('Ý chính', list(d.van_hoc.y_chinh), 'pink') : ''}</div></div>`;
     let stop = false;
     const mark = k => P.querySelectorAll('.rd-line').forEach(el => el.className = 'rd-line px-2 rounded transition-colors ' + (+el.dataset.k === k ? 'bg-amber-200 font-bold text-rose-900' : ''));
@@ -3110,7 +3111,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.10-1112';
+const EDUHUB_BUILD = '7.10-1112b';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -3667,7 +3668,7 @@ window.openClassQR = async function () {
 (function () {
     const hdr = document.querySelector('header .flex.flex-wrap.items-center.gap-2'); if (!hdr || IS_PHONE || PHONE_CODE) return;
     const b = document.createElement('button'); b.className = 'px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs md:text-sm font-medium transition border border-white/20';
-    b.innerHTML = '<i class="fa-solid fa-qrcode mr-1"></i> Mã QR cho HS'; b.onclick = () => window.openClassQR();
+    b.classList.add('eh-adm'); b.innerHTML = '<i class="fa-solid fa-qrcode mr-1"></i> Mã QR cho HS'; b.onclick = () => window.openClassQR();
     hdr.appendChild(b);
 })();
 // ?mon=toan → mở thẳng thẻ môn
@@ -3801,7 +3802,7 @@ function sayMay(text, lang, rate, onend, opt = {}) {
     if (!s.getVoices().length && !opt.waited) { let go = false; const f = () => { if (go) return; go = true; sayMay(text, lang, rate, onend, { ...opt, waited: true }); }; s.addEventListener('voiceschanged', f, { once: true }); setTimeout(f, 1500); return; }
     s.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
     const v = bestVoice(lang); if (v) u.voice = v;
-    if (!v && lang.startsWith('vi')) voiceNote('Máy này chưa có giọng tiếng Việt nên trình duyệt đọc bằng giọng khác. Hãy mở bằng Microsoft Edge (có giọng HoaiMy) hoặc chọn giọng AI ở API Key → Giọng đọc.');
+    if (!v && lang.startsWith('vi')) voiceNote('Máy này chưa có giọng tiếng Việt nên trình duyệt đọc bằng giọng khác. Hãy mở bằng Microsoft Edge (có giọng HoaiMy).');
     if (opt.onboundary) u.onboundary = opt.onboundary;
     u.pitch = isChildVoice(v) ? 1 : 1.25;   // không có giọng trẻ em → nâng cao độ cho trong, trẻ hơn
     if (onend) u.onend = onend; s.speak(u);
@@ -10799,6 +10800,144 @@ document.addEventListener('click', e => {
 LAB.catalog($('view-vatly'), 'vatly', 'Phòng thí nghiệm ảo Vật lí — KHTN 6, 7, 8, 9');
 LAB.catalog($('view-hoahoc'), 'hoahoc', 'Phòng thí nghiệm ảo Hóa học — KHTN 6, 7, 8, 9');
 LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học — KHTN 6, 7, 8, 9');
+
+// ---------------- 14. QUẢN TRỊ (v7.10): giao diện người dùng gọn • Bảng quản trị có mã PIN (kiểm tra tại máy chủ) ----------------
+// Người dùng thường: chỉ thấy Quét trang SGK, 15 Môn, Kho, Góp ý — không có API Key, Số liệu NC, Mã QR, cấu hình máy chủ.
+// Người quản trị (cô + HS dự thi): mở EduHub với #quantri (hoặc bấm 5 lần vào nhãn phiên bản) → nhập mã PIN.
+// Mã PIN được máy chủ kiểm tra; sai 5 lần thì khóa 15 phút. Quyền quản trị chỉ giữ trong thẻ trình duyệt đang mở.
+(function () {
+    const AK = 'eduhub_admin', PK = 'eduhub_admin_pin', UL = 'eduhub_use_local';
+    const isA = () => sessionStorage.getItem(AK) === '1';
+    const H = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const css = document.createElement('style');
+    css.textContent = `body:not(.eh-admin) .eh-adm, body:not(.eh-admin) [onclick^="openApiModal"], body:not(.eh-admin) [onclick*="switchTab('research')"],
+      body:not(.eh-admin) [onclick^="LABGV.open"], body:not(.eh-admin) #sp-modal .sp-body > div.border-indigo-200, body:not(.eh-admin) #sp-modal .sp-ed,
+      body:not(.eh-admin) #sp-modal .sp-del, body:not(.eh-admin) #sp-modal .sp-body > div:has(.sp-share) { display: none !important; }
+      body.eh-admin .eh-user-only { display: none !important; }`;
+    document.head.appendChild(css);
+
+    function srv() { return { url: `https://script.google.com/macros/s/${DEF_SRV.id}/exec`, lop: DEF_SRV.lop }; }
+    async function call(op, extra = {}, pin = sessionStorage.getItem(PK) || '') {
+        if (!DEF_SRV.id) throw new Error('Web chưa gắn máy chủ AI chung.');
+        let r; try { r = await fetch(srv().url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin', op, pin, lop: srv().lop, ...extra }) }); }
+        catch (e) { throw new Error('Không gọi được máy chủ (cần Internet).'); }
+        const j = await r.json().catch(() => ({ error: { message: 'Máy chủ trả về dữ liệu lạ.' } }));
+        if (j.error) throw new Error(String(j.error.message || 'Lỗi').replace('[EduHub] ', ''));
+        return j;
+    }
+    function apply() {
+        document.body.classList.toggle('eh-admin', isA());
+        if (!isA() && window.__eduhubTab === 'research' && window.switchTab) switchTab('home');
+        const hdr = document.querySelector('header .flex.flex-wrap.items-center.gap-2');
+        if (hdr && !document.getElementById('qt-chip')) {
+            hdr.insertAdjacentHTML('afterbegin', `<button id="qt-chip" class="eh-adm px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs md:text-sm font-extrabold shadow"><i class="fa-solid fa-shield-halved mr-1"></i> Quản trị</button>`);
+            document.getElementById('qt-chip').onclick = () => panel();
+        }
+    }
+    function modal(id, inner) {
+        document.getElementById(id)?.remove();
+        const M = document.createElement('div'); M.id = id; M.className = 'fixed inset-0 z-[95] bg-slate-900/70 overflow-y-auto p-2 md:p-6';
+        M.innerHTML = inner; document.body.appendChild(M);
+        M.addEventListener('click', e => { if (e.target === M || e.target.closest('.qt-x')) M.remove(); });
+        return M;
+    }
+
+    // ---- mở khóa bằng mã PIN ----
+    function unlock() {
+        if (isA()) return panel();
+        const M = modal('qt-pin', `<div class="max-w-sm mx-auto mt-[12vh] bg-white rounded-3xl shadow-2xl overflow-hidden">
+          <div class="p-5 bg-gradient-to-r from-slate-800 to-rose-700 text-white"><div class="text-lg font-extrabold"><i class="fa-solid fa-shield-halved mr-1"></i> Vào chế độ quản trị</div>
+            <div class="text-xs opacity-90">Chỉ dành cho giáo viên phụ trách và học sinh dự thi.</div></div>
+          <div class="p-5 space-y-3"><input id="qt-pin-in" type="password" autocomplete="off" placeholder="Mã PIN quản trị" class="w-full p-3 rounded-xl border-2 border-slate-300 text-lg tracking-widest text-center">
+            <div id="qt-pin-msg" class="text-xs min-h-[1rem]"></div>
+            <div class="flex gap-2"><button id="qt-pin-ok" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">Vào quản trị</button><button class="qt-x px-4 rounded-xl bg-slate-100 font-bold">Hủy</button></div></div></div>`);
+        const inp = M.querySelector('#qt-pin-in'), msg = M.querySelector('#qt-pin-msg'), ok = M.querySelector('#qt-pin-ok');
+        const go = async () => {
+            const pin = inp.value.trim(); if (!pin) return;
+            ok.disabled = true; msg.innerHTML = '<span class="text-slate-500">Đang kiểm tra với máy chủ…</span>';
+            try { const j = await call('stat', {}, pin); sessionStorage.setItem(AK, '1'); sessionStorage.setItem(PK, pin); M.remove(); apply(); panel(j); }
+            catch (e) { msg.innerHTML = '<span class="text-rose-600 font-semibold">' + H(e.message) + '</span>'; ok.disabled = false; inp.select(); }
+        };
+        ok.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => inp.focus(), 50);
+    }
+
+    // ---- Bảng quản trị ----
+    function statHTML(j) {
+        if (!j) return '<div class="text-sm text-slate-500">Đang tải tình trạng máy chủ…</div>';
+        const pct = Math.min(100, Math.round(100 * j.hom_nay / Math.max(1, j.han))), mx = Math.max(1, ...j.tuan.map(t => t.luot));
+        return `<div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200"><div class="text-[11px] font-bold text-emerald-700 uppercase">Máy chủ AI</div><div class="text-lg font-extrabold text-emerald-800">✔ Hoạt động</div></div>
+            <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200"><div class="text-[11px] font-bold text-indigo-700 uppercase">Lượt AI hôm nay</div><div class="text-lg font-extrabold">${j.hom_nay} / ${j.han}</div>
+              <div class="h-1.5 rounded bg-indigo-100 mt-1"><div class="h-1.5 rounded ${pct > 85 ? 'bg-rose-500' : 'bg-indigo-500'}" style="width:${pct}%"></div></div></div>
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200"><div class="text-[11px] font-bold text-amber-700 uppercase">Khóa AI (ẩn)</div><div class="text-lg font-extrabold">${j.co_khoa ? '••••' + H(j.duoi_khoa.slice(1)) : '✘ Chưa có'}</div></div>
+            <div class="p-3 rounded-2xl bg-slate-50 border"><div class="text-[11px] font-bold text-slate-600 uppercase">Mã lớp</div><div class="text-lg font-extrabold">${H(j.lop || '—')}</div></div></div>
+          <div class="mt-3"><div class="text-xs font-bold text-slate-600 mb-1">Lượt AI 7 ngày gần đây</div><div class="flex items-end gap-2 h-20">${j.tuan.map(t => `<div class="flex-1 flex flex-col items-center justify-end h-full"><div class="text-[10px] font-bold">${t.luot}</div><div class="w-full rounded-t bg-indigo-400" style="height:${Math.max(3, Math.round(56 * t.luot / mx))}px"></div><div class="text-[10px] text-slate-500">${t.ngay}</div></div>`).join('')}</div></div>
+          ${j.thongbao ? `<div class="mt-2 p-2 rounded-xl bg-emerald-50 text-emerald-800 text-sm font-semibold">${H(j.thongbao)}</div>` : ''}
+          ${j.nhat_ky?.length ? `<details class="mt-2 text-xs text-slate-600"><summary class="cursor-pointer font-bold">Nhật ký thay đổi (${j.nhat_ky.length})</summary><ul class="list-disc ml-5 mt-1">${j.nhat_ky.map(s => `<li>${H(s)}</li>`).join('')}</ul></details>` : ''}`;
+    }
+    function panel(j0) {
+        if (!isA()) return unlock();
+        const hasLocal = !!localStorage.getItem(KEY_STORE), useLocal = localStorage.getItem(UL) === '1';
+        const M = modal('qt-modal', `<div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden">
+          <div class="p-5 bg-gradient-to-r from-slate-800 to-rose-700 text-white flex items-start gap-3"><div class="flex-1"><div class="text-xl font-extrabold"><i class="fa-solid fa-shield-halved mr-1"></i> Bảng quản trị EduHub</div>
+            <div class="text-xs opacity-90">Chỉ người có mã PIN mới vào được. Người dùng thường không thấy bảng này, không xem được khóa và không đổi được lượt.</div></div>
+            <button class="qt-x w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 font-bold">✕</button></div>
+          <div class="p-5 space-y-5">
+            <section><div class="font-extrabold text-slate-900 mb-2">1. Máy chủ AI của trường</div><div id="qt-stat">${statHTML(j0)}</div>
+              <div class="flex flex-wrap gap-2 mt-3">
+                <button class="qt-op px-3 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold" data-op="test"><i class="fa-solid fa-stethoscope mr-1"></i> Kiểm tra AI</button>
+                <button class="qt-op px-3 py-2 rounded-xl bg-slate-100 text-sm font-bold" data-op="stat"><i class="fa-solid fa-rotate mr-1"></i> Làm mới</button>
+                <button id="qt-lim-b" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold"><i class="fa-solid fa-gauge mr-1"></i> Đổi giới hạn lượt/ngày</button>
+                <button id="qt-key-b" class="px-3 py-2 rounded-xl bg-amber-500 text-white text-sm font-bold"><i class="fa-solid fa-key mr-1"></i> Thay khóa AI</button></div>
+              <div id="qt-lim" class="hidden mt-2 flex flex-wrap items-center gap-2 p-3 rounded-xl bg-indigo-50"><span class="text-sm font-semibold">Số lượt AI tối đa mỗi ngày (10–1500):</span><input id="qt-lim-in" type="number" min="10" max="1500" class="w-28 p-2 rounded-lg border"><button id="qt-lim-ok" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold">Lưu</button></div>
+              <div id="qt-key" class="hidden mt-2 p-3 rounded-xl bg-amber-50 space-y-2"><div class="text-xs text-amber-900">Dán khóa Gemini mới (lấy ở aistudio.google.com/apikey bằng Gmail của cô). Máy chủ thử khóa trước, khóa hỏng thì <b>không thay</b>. Khóa chỉ lưu trên máy chủ, không lưu trên máy này.</div>
+                <div class="flex gap-2"><input id="qt-key-in" type="password" autocomplete="off" placeholder="Khóa mới" class="flex-1 p-2 rounded-lg border"><button id="qt-key-ok" class="px-3 py-2 rounded-lg bg-amber-500 text-white text-sm font-bold">Thử & thay</button></div></div>
+              <div id="qt-msg" class="text-sm font-semibold mt-2 min-h-[1rem]"></div></section>
+            <section><div class="font-extrabold text-slate-900 mb-2">2. Công cụ giáo viên</div><div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                <button class="qt-go p-3 rounded-2xl border hover:bg-slate-50 text-left" data-go="research"><div class="font-bold"><i class="fa-solid fa-chart-column mr-1 text-indigo-600"></i> Số liệu NC</div><div class="text-xs text-slate-500">Lượt dùng, kết quả HS, khảo sát, CSV</div></button>
+                <button class="qt-go p-3 rounded-2xl border hover:bg-slate-50 text-left" data-go="qr"><div class="font-bold"><i class="fa-solid fa-qrcode mr-1 text-indigo-600"></i> Mã QR cho HS</div><div class="text-xs text-slate-500">Chiếu mã lên TV cho cả lớp quét</div></button>
+                <button class="qt-go p-3 rounded-2xl border hover:bg-slate-50 text-left" data-go="remote"><div class="font-bold"><i class="fa-solid fa-mobile-screen mr-1 text-indigo-600"></i> Kết nối điện thoại HS</div><div class="text-xs text-slate-500">HS lia camera, TV hiện trực tiếp</div></button>
+                <button class="qt-go p-3 rounded-2xl border hover:bg-slate-50 text-left" data-go="kho"><div class="font-bold"><i class="fa-solid fa-cubes mr-1 text-indigo-600"></i> Kho sản phẩm</div><div class="text-xs text-slate-500">Thêm, sửa, gửi Kho cho HS</div></button>
+                <button class="qt-go p-3 rounded-2xl border hover:bg-slate-50 text-left" data-go="api"><div class="font-bold"><i class="fa-solid fa-sliders mr-1 text-indigo-600"></i> Cài đặt máy này</div><div class="text-xs text-slate-500">Giọng đọc, đo tốc độ AI, khóa dự phòng</div></button></div></section>
+            <section class="p-3 rounded-2xl bg-slate-50 border"><div class="font-extrabold text-slate-900 mb-1">3. Dự phòng khi máy chủ lỗi (chỉ máy này)</div>
+              <label class="flex items-start gap-2 text-sm"><input id="qt-ul" type="checkbox" class="mt-1" ${useLocal ? 'checked' : ''} ${hasLocal ? '' : 'disabled'}><span>Dùng khóa riêng đã lưu trên máy này thay cho máy chủ. ${hasLocal ? '' : '<i class="text-slate-500">(Máy này chưa lưu khóa riêng — vào “Cài đặt máy này” để dán.)</i>'}<br><span class="text-xs text-slate-500">Chỉ có tác dụng khi đang ở chế độ quản trị; thoát quản trị là máy quay về máy chủ chung.</span></span></label></section>
+            <div class="flex flex-wrap gap-2 justify-between items-center border-t pt-4"><div class="text-xs text-slate-500">Quyền quản trị chỉ giữ trong thẻ trình duyệt này; đóng thẻ là tự thoát.</div>
+              <button id="qt-out" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold"><i class="fa-solid fa-right-from-bracket mr-1"></i> Thoát quản trị</button></div>
+          </div></div>`);
+        const msg = M.querySelector('#qt-msg'), box = M.querySelector('#qt-stat');
+        const run = async (op, extra) => {
+            msg.innerHTML = '<span class="text-slate-500">Đang làm việc với máy chủ…</span>';
+            try { const j = await call(op, extra); box.innerHTML = statHTML(j); msg.innerHTML = ''; return j; }
+            catch (e) { msg.innerHTML = '<span class="text-rose-600">✘ ' + H(e.message) + '</span>'; if (/Sai mã|quá 5 lần/.test(e.message)) { sessionStorage.removeItem(AK); sessionStorage.removeItem(PK); apply(); } }
+        };
+        M.querySelectorAll('.qt-op').forEach(b => b.onclick = () => run(b.dataset.op));
+        M.querySelector('#qt-lim-b').onclick = () => { M.querySelector('#qt-lim').classList.toggle('hidden'); M.querySelector('#qt-lim-in').focus(); };
+        M.querySelector('#qt-key-b').onclick = () => { M.querySelector('#qt-key').classList.toggle('hidden'); M.querySelector('#qt-key-in').focus(); };
+        M.querySelector('#qt-lim-ok').onclick = () => { const n = +M.querySelector('#qt-lim-in').value; if (!(n >= 10 && n <= 1500)) { msg.innerHTML = '<span class="text-rose-600">Nhập số từ 10 đến 1500.</span>'; return; } run('set_limit', { n }).then(j => j && M.querySelector('#qt-lim').classList.add('hidden')); };
+        M.querySelector('#qt-key-ok').onclick = () => { const i = M.querySelector('#qt-key-in'), k = i.value.trim(); if (!k) return; run('set_key', { key: k }).then(j => { i.value = ''; if (j) M.querySelector('#qt-key').classList.add('hidden'); }); };
+        M.querySelector('#qt-ul').onchange = e => { localStorage.setItem(UL, e.target.checked ? '1' : '0'); toastMsg(e.target.checked ? 'Máy này đang dùng khóa riêng (dự phòng).' : 'Máy này dùng lại máy chủ AI chung.'); };
+        M.querySelectorAll('.qt-go').forEach(b => b.onclick = () => {
+            M.remove(); const g = b.dataset.go;
+            if (g === 'research') switchTab('research');
+            else if (g === 'qr') window.openClassQR?.();
+            else if (g === 'remote') { switchTab('scanner'); window.remoteHost?.(); }
+            else if (g === 'kho') window.SP?.open?.();
+            else if (g === 'api') window.openApiModal?.();
+        });
+        M.querySelector('#qt-out').onclick = () => { sessionStorage.removeItem(AK); sessionStorage.removeItem(PK); M.remove(); apply(); toastMsg('Đã thoát chế độ quản trị.'); };
+        if (!j0) run('stat');
+    }
+    window.EduAdmin = { open: unlock, panel, isAdmin: isA };
+
+    // ---- lối vào ẩn: #quantri, ?quantri, bấm 5 lần vào nhãn phiên bản, Ctrl+Shift+Q ----
+    apply();
+    const want = () => location.hash === '#quantri' || new URLSearchParams(location.search).has('quantri');
+    if (want()) setTimeout(() => { history.replaceState(null, '', location.pathname); unlock(); }, 300);
+    window.addEventListener('hashchange', () => { if (location.hash === '#quantri') { history.replaceState(null, '', location.pathname + location.search); unlock(); } });
+    const badge = [...document.querySelectorAll('header span')].find(s => /^v\d/.test(s.textContent.trim()));
+    if (badge) { let n = 0, t = 0; badge.style.cursor = 'default'; badge.addEventListener('click', () => { const now = Date.now(); n = now - t < 900 ? n + 1 : 1; t = now; if (n >= 5) { n = 0; unlock(); } }); }
+    document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && (e.key === 'Q' || e.key === 'q')) { e.preventDefault(); unlock(); } });
+})();
 
     </script>
     <script>
