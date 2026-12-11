@@ -1629,8 +1629,8 @@ QUY TẮC THEO MÔN:
 - "kich_ban_video" và "cau_hoi" luôn để null (một luồng khác tạo song song).`;
 // Luồng phụ chạy song song với luồng chính → kết quả chính hiện sớm, video + câu hỏi đến ngay sau
 const PROMPT_EXTRA = `Bạn là trợ lý dạy học THCS Việt Nam (CT GDPT 2018). Dựa vào trang SGK / văn bản học sinh gửi, trả về DUY NHẤT JSON:
-{"chu_de":"tên bài / chủ đề ghi trên trang", "tom_tat":["3 ý cốt lõi của trang, mỗi ý 1 câu ngắn, đúng SGK"], "kich_ban_video":{"tieu_de":"", "canh":[{"bieu_tuong":"1 emoji", "loi_dan":"1–2 câu đọc lời", "mo_ta_hinh":"mô tả hình ảnh cảnh quay"}]}, "cau_hoi":[{"hoi":"", "lua_chon":["A","B","C","D"], "dap_an":0, "giai_thich":""}]}
-Video 4–5 cảnh, 3 câu trắc nghiệm đúng kiến thức SGK, tiếng Việt có dấu (môn Tiếng Anh thì câu hỏi bằng tiếng Anh). Không bịa số liệu.`;
+{"chu_de":"tên bài / chủ đề ghi trên trang", "tom_tat":["3 ý cốt lõi của trang, mỗi ý 1 câu ngắn, đúng SGK"], "kich_ban_video":{"tieu_de":"", "canh":[{"bieu_tuong":"1 emoji", "loi_dan":"1–2 câu đọc lời", "mo_ta_hinh":"mô tả hình ảnh cảnh quay", "vung":[ymin,xmin,ymax,xmax] hoặc null}]}, "cau_hoi":[{"hoi":"", "lua_chon":["A","B","C","D"], "dap_an":0, "giai_thich":""}]}
+Nếu có ẢNH trang sách: mỗi cảnh video ghi "vung" là khung chữ nhật bao quanh HÌNH VẼ / ẢNH / SƠ ĐỒ / đoạn chữ trên trang minh họa đúng lời đọc của cảnh đó (tọa độ 0–1000 theo chiều cao, chiều rộng ảnh; các cảnh nên lấy các hình khác nhau; không có ảnh thì null). Video 4–5 cảnh, 3 câu trắc nghiệm đúng kiến thức SGK, tiếng Việt có dấu (môn Tiếng Anh thì câu hỏi bằng tiếng Anh). Không bịa số liệu.`;
 
 // ------------------------------------------------------------------
 // 3. GIAO DIỆN QUÉT: camera trực tiếp, ảnh, văn bản
@@ -1718,7 +1718,10 @@ async function analyze({ image, text, from, force }) {
         setStatus('<i class="fa-solid fa-spinner fa-spin mr-1"></i> AI đang đọc trang SGK...');
         remoteReply(from, { type: 'status', msg: 'Màn hình lớp đã nhận ảnh, AI đang phân tích...' });
         const m = await getModels(key);
-        const img = image ? [{ inline_data: { mime_type: 'image/jpeg', data: image.split(',')[1] } }] : [];
+        // trang SGK điện tử: chỉ gửi địa chỉ ảnh, máy chủ trường tự lấy ảnh gắn vào (nhanh hơn); khóa riêng thì đổi ra dữ liệu ảnh
+        let imgData = image;
+        if (image && /^https?:/.test(image) && key !== 'PROXY') imgData = await window.ehAnhTrang(image);
+        const img = !image ? [] : /^https?:/.test(imgData) ? [{ sgk_url: imgData }] : [{ inline_data: { mime_type: 'image/jpeg', data: imgData.split(',')[1] } }];
         const grade = $('scan-grade')?.value || '';
         const extra0 = (hint ? `\nGợi ý: nội dung thuộc môn "${hint}".` : '') + (grade ? `\nLớp đang học: ${grade} (nếu trên ảnh ghi rõ lớp khác thì theo ảnh).` : '') + (text ? `\n\nVĂN BẢN HỌC SINH NHẬP:\n${text}` : '');
         const parts = [{ text: PROMPT + extra0 }, ...img];
@@ -2296,12 +2299,30 @@ function panelVideo(P, kb, opt) {
     ttsPrefetch(scenes.map(s => s.loi_dan));   // giọng AI: tạo sẵn lời đọc các cảnh trong lúc xem
     const cv = $('vid-cv'), W = 1280, H = 720; cv.width = W; cv.height = H; const g = cv.getContext('2d');
     const imgs = []; let idx = 0, t0 = performance.now(), alive = true, playing = false;
+    // HÌNH THẬT TỪ TRANG SGK: mỗi cảnh phóng to đúng vùng hình AI chỉ ra (không có vùng → lia dần từ trên xuống trang sách)
+    let page = null; const pageSrc = opt.image || current?.opt?.image;
+    if (pageSrc) { const im = new Image(); im.onload = () => { page = im; }; im.src = pageSrc; }
+    const vungOf = i => { const v = scenes[i]?.vung; if (Array.isArray(v) && v.length === 4 && v.every(x => isFinite(+x))) { let [y0, x0, y1, x1] = v.map(x => Math.max(0, Math.min(1000, +x)) / 1000); if (y1 - y0 > .04 && x1 - x0 > .04) return [x0, y0, x1, y1]; }
+        const n = scenes.length, h = 1 / Math.min(Math.max(n, 1), 3), y = n > 1 ? i / (n - 1) * (1 - h) : 0; return [0, y, 1, y + h]; };
+    function drawPage(k) {
+        const [x0, y0, x1, y1] = vungOf(idx), pw = page.naturalWidth, ph = page.naturalHeight;
+        let sx = x0 * pw, sy = y0 * ph, sw = (x1 - x0) * pw, sh = (y1 - y0) * ph;
+        const pad = 0.06; sx -= sw * pad; sy -= sh * pad; sw *= 1 + 2 * pad; sh *= 1 + 2 * pad;   // chừa lề cho dễ nhìn
+        const z = 1 + Math.min(k, 8) * 0.015, cx = sx + sw / 2, cy = sy + sh / 2; sw /= z; sh /= z; sx = cx - sw / 2; sy = cy - sh / 2;
+        g.fillStyle = '#0f172a'; g.fillRect(0, 0, W, H);
+        g.save(); g.globalAlpha = .25; g.drawImage(page, 0, 0, W, H); g.restore();   // nền mờ là cả trang
+        const sc = Math.min((W - 40) / sw, (H - 170) / sh), dw = sw * sc, dh = sh * sc, dx = (W - dw) / 2, dy = 50 + (H - 180 - dh) / 2;
+        g.fillStyle = '#fff'; g.fillRect(dx - 6, dy - 6, dw + 12, dh + 12);
+        g.drawImage(page, sx, sy, sw, sh, dx, dy, dw, dh);
+        g.font = '48px "Segoe UI Emoji", "Apple Color Emoji", sans-serif'; g.fillText(scenes[idx]?.bieu_tuong || '', W - 80, 100);
+    }
     const hues = [210, 25, 160, 280, 340, 45];
     function wrap(text, maxW) { const words = String(text).split(' '); const lines = []; let l = ''; words.forEach(w => { const tt = l ? l + ' ' + w : w; if (g.measureText(tt).width > maxW && l) { lines.push(l); l = w; } else l = tt; }); if (l) lines.push(l); return lines; }
     function draw(now) {
         if (!alive) return; const s = scenes[idx] || {}; const k = (now - t0) / 1000;
         const zoom = 1 + Math.min(k, 8) * 0.02;
-        if (imgs[idx]) { const im = imgs[idx]; const sc = Math.max(W / im.width, H / im.height) * zoom; g.drawImage(im, (W - im.width * sc) / 2, (H - im.height * sc) / 2, im.width * sc, im.height * sc); }
+        if (!imgs[idx] && page) drawPage(k);
+        else if (imgs[idx]) { const im = imgs[idx]; const sc = Math.max(W / im.width, H / im.height) * zoom; g.drawImage(im, (W - im.width * sc) / 2, (H - im.height * sc) / 2, im.width * sc, im.height * sc); }
         else {
             const h = hues[idx % hues.length]; const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, `hsl(${h},70%,25%)`); gr.addColorStop(1, `hsl(${(h + 40) % 360},75%,55%)`); g.fillStyle = gr; g.fillRect(0, 0, W, H);
             for (let i = 0; i < 18; i++) { g.fillStyle = `hsla(${h + i * 9},90%,80%,.08)`; g.beginPath(); g.arc((i * 211 + k * 30 * (i % 3 + 1)) % (W + 200) - 100, (i * 137) % H, 40 + (i % 5) * 25, 0, 7); g.fill(); }
@@ -2925,7 +2946,7 @@ async function runVerification(key, model, d, image, text, logId, attempt = 0) {
     box.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> AI phản biện đang soát lỗi kiến thức' + (attempt ? ' (lần ' + (attempt + 1) + ')' : '') + '...';
     try {
         const parts = [{ text: VERIFY_PROMPT + (text ? `\n\nVĂN BẢN GỐC:\n${text}` : '') + `\n\nKẾT QUẢ CẦN PHẢN BIỆN:\n${JSON.stringify(d)}` }];
-        if (image) parts.push({ inline_data: { mime_type: 'image/jpeg', data: image.split(',')[1] } });
+        if (image) parts.push(/^https?:/.test(image) ? { sgk_url: image } : { inline_data: { mime_type: 'image/jpeg', data: image.split(',')[1] } });   // trang SGK điện tử: máy chủ tự gắn ảnh
         const v = parseJSON(await gemini(key, model, parts, true, true));
         const loi = Array.isArray(v.loi) ? v.loi : [];
         if (current?.opt?.logId === logId) current.opt.verify = v;
@@ -3126,7 +3147,7 @@ const PHONE_CODE = new URLSearchParams(location.search).get('phone');
 let peer = null, hostConns = [], phoneConn = null, queue = [], busy = false, phoneSeq = 0;
 let phoneMon = '', phoneDone = false, phoneEndTimer = null;   // điện thoại: môn đang học; đã xong phiên (tự thoát) chưa
 let liveCall = null, liveStream = null, hostLive = null, liveTimer = null, frameTimer = null;
-const EDUHUB_BUILD = '7.10-1112g';
+const EDUHUB_BUILD = '7.10-1112h';
 // Tự phát hiện bản web mới (trình duyệt hay giữ bản cũ trong bộ nhớ đệm → laptop và điện thoại lệch phiên bản)
 (async function checkUpdate() {
     try {
@@ -4197,7 +4218,7 @@ const YK_VAI = { hs: 'Học sinh', gv: 'Giáo viên', ph: 'Phụ huynh' };
 const YK_SOLAN = { '1': 'Lần đầu', '2-5': '2–5 lần', '6+': 'Trên 5 lần' };
 const YK_NOI = { lop: 'Trên lớp', nha: 'Ở nhà' };
 const YK_TB = { dt: 'Điện thoại', mt: 'Máy tính', tv: 'Tivi lớp' };
-const YK_THICH = { soi: 'Soi SGK / máy quét lia', '3d': 'Mô hình 3D, hình chiếu', tn: 'Thí nghiệm ảo', video: 'Video có lời đọc', cau: 'Câu hỏi ôn tập', phong: 'Phòng thực hành', drive: 'Lưu vào Drive' };
+const YK_THICH = { sgk: 'Đọc SGK điện tử & hỏi AI', soi: 'Soi SGK / máy quét lia', '3d': 'Mô hình 3D, hình chiếu', tn: 'Thí nghiệm ảo', video: 'Video có lời đọc', cau: 'Câu hỏi ôn tập', phong: 'Phòng thực hành', drive: 'Lưu vào Drive' };
 function openYKien(pre = {}) {
     const s = EduUser.sess(), last = (() => { try { return JSON.parse(localStorage.getItem('eduhub_yk_me') || '{}'); } catch (e) { return {}; } })();
     pre = { ten: s?.ten || '', lop: s?.lop || '', vai: s?.vai && s.vai !== 'an' ? s.vai : (last.vai || ''), ...pre };
@@ -11044,6 +11065,7 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
         if (!KHO.has(k)) { KHO.set(k, goiKho({ op: 'get', k }).then(j => j.muc || null).catch(() => { KHO.delete(k); return null; })); if (KHO.size > 20) KHO.delete(KHO.keys().next().value); }
         return KHO.get(k);
     }
+    window.ehAnhTrang = u => goiSV({ op: 'img', url: u }).then(j => j.data);   // dùng khi không qua máy chủ trường (khóa riêng)
     const PEND = new Map();   // mã lượt AI → trang sách, để lưu cả phần video + câu hỏi đến sau
     function khoPut(p, data) { if (!data?.mon) return; goiKho({ op: 'put', k: p.k, data, meta: p.meta }).then(() => KHO.set(p.k, Promise.resolve({ data, meta: p.meta }))).catch(() => { }); }
     if (window.EduKho && !EduKho.__chung) {
@@ -11101,7 +11123,7 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
             try { localStorage.setItem('sgk_p_' + slug, i); } catch (e) { }
             [i + 1, i + 2].forEach(n => { if (RD.pages[n]) new Image().src = RD.pages[n]; });   // tải trước trang sau
             // HS dừng ở trang này hơn 1 giây → lấy sẵn ảnh gửi AI, để bấm Hỏi AI là chạy ngay
-            clearTimeout(RD.pf); const u = RD.pages[i], k = maTrang(slug, i); RD.pf = setTimeout(() => { khoGet(k); layAnh(u).catch(() => { }); }, 1000);
+            clearTimeout(RD.pf); const k = maTrang(slug, i); RD.pf = setTimeout(() => khoGet(k), 800);   // xem trước Kho chung; ảnh chỉ lấy về khi Khoanh hình
         }
         const lat = d => RD && den(RD.i + d);
 
@@ -11129,16 +11151,16 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
             const muc = await Promise.race([khoGet(k), new Promise(r => setTimeout(() => r(null), 6000))]);
             b.disabled = false; b.innerHTML = cu;
             if (muc?.data) {   // trang đã có trong Kho chung → hiện ngay
-                let anh = null; try { anh = await Promise.race([layAnh(url), new Promise(r => setTimeout(() => r(null), 1500))]); } catch (e) { }
+                const anh = url;   // ảnh trang hiện thẳng từ NXB (xem trước + video dùng hình thật)
                 dong(); try { stopCamera(); } catch (e) { }
                 const m = muc.meta || {};
                 EduKho.serve({ e: { id: 'kc_' + k, data: muc.data, t: m.t || '', hs: m.hs || '', lop_hs: m.lop_hs || '', mon: muc.data.mon, chu_de: muc.data.chu_de || '' }, src: 'kho', sim: 1 }, { image: anh }, true);
-                window.__khoRedo = async () => { const v = await layAnh(url).catch(() => null); if (!v) return; window.EH_PAGE = { k, img: v, meta: { ...m, t: nowStr(), sach, trang: i + 1 } }; window.EH_FORCE = true; submitImage(v); };
+                window.__khoRedo = async () => { const v = url; window.EH_PAGE = { k, img: v, meta: { ...m, t: nowStr(), sach, trang: i + 1 } }; window.EH_FORCE = true; submitImage(v); };
                 setStatus(`<i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Mở ngay từ <b>Kho chung của trường</b> — ${esc(sach)}, trang ${i + 1}${m.t ? ` (AI phân tích lúc ${esc(m.t)}${m.hs ? ', bạn ' + esc(m.hs) + ' soi đầu tiên' : ''})` : ''}. <b>Không gọi AI, không tốn lượt.</b> <button onclick="__khoRedo()" class="underline text-xs ml-1">Phân tích lại bằng AI</button>`, 'ok');
                 $('scan-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 return;
             }
-            const u = await anhTrang(); if (!u) return;
+            const u = url;   // không tải ảnh về máy: máy chủ trường tự lấy ảnh trang gửi AI
             const who = window.EduUser?.tag?.() || {};
             window.EH_PAGE = { k, img: u, meta: { t: nowStr(), hs: who.hs || '', lop_hs: who.lop_hs || '', sach, trang: i + 1 } };
             guiAI(u);
@@ -11153,7 +11175,7 @@ LAB.catalog($('view-sinhhoc'), 'sinhhoc', 'Phòng thí nghiệm ảo Sinh học 
                 den(i); b.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i>Trang ${i + 1}/${den_} • mới ${moi}, đã có ${co}${loi ? ', lỗi ' + loi : ''} — bấm để dừng`; b.onclick = () => { if (RD) RD.nap = false; };
                 const k = maTrang(slug, i);
                 if (await khoGet(k)) { co++; continue; }
-                const u = await layAnh(RD.pages[i]).catch(() => null); if (!u) { loi++; continue; }
+                const u = RD.pages[i];
                 const xong = new Promise(res => { let id = null; const t = setTimeout(() => res(false), 120000);
                     window.__khoXong = (loai, x) => { if (loai === 'chinh') { id = x; setTimeout(() => { clearTimeout(t); res(true); }, 30000); } else if (x === id) { clearTimeout(t); res(true); } }; });
                 window.EH_PAGE = { k, img: u, meta: { t: nowStr(), hs: 'Quản trị nạp sẵn', lop_hs: '', sach, trang: i + 1 } }; window.EH_FORCE = true;
